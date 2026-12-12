@@ -30,6 +30,21 @@ export function useHassActions() {
   return useHassStore().actions;
 }
 
+/** Calls a service on some entities. Resolves to false when it fails: Home Assistant shows why. */
+export function useEntityService() {
+  const { callService } = useHassActions();
+
+  return (domain: string, service: string, entityId: string | string[]): Promise<boolean> =>
+    callService(domain, service, {}, { entity_id: entityId }).then(
+      () => true,
+      () => false,
+    );
+}
+
+export function isAvailable(entity: HassEntity | undefined): entity is HassEntity {
+  return entity !== undefined && entity.state !== "unavailable";
+}
+
 /** For websocket calls the actions don't cover: history, statistics, energy. */
 export function useConnection() {
   return useHassStore().connection;

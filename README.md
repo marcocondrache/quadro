@@ -44,6 +44,15 @@ assumptions are in `src/features/heating/heating-settings.ts`:
   heat pump's weather curve asks for: `base + slope * (base - outside)`, up to
   `maximum`. Copy the values from the heat pump's menu.
 
+### Controls
+
+The controls view draws the two gates of the intercom over a third render, made
+by `mise run artwork:controls`. The entities are in
+`src/features/controls/controls-settings.ts`.
+
+Both gates ask for a confirmation first. No sensor says whether they are open,
+so the view only shows that the command was sent.
+
 ## Deployment
 
 Releases publish `ghcr.io/marcocondrache/nido`: nginx serving the build on

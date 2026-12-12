@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from "./routes/__root"
 import { Route as IndexRouteImport } from "./routes/index"
+import { Route as ComandiRouteImport } from "./routes/comandi"
 import { Route as EnergiaRouteImport } from "./routes/energia"
 import { Route as RiscaldamentoRouteImport } from "./routes/riscaldamento"
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
   path: "/",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComandiRoute = ComandiRouteImport.update({
+  id: "/comandi",
+  path: "/comandi",
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnergiaRoute = EnergiaRouteImport.update({
@@ -31,30 +37,34 @@ const RiscaldamentoRoute = RiscaldamentoRouteImport.update({
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
+  "/comandi": typeof ComandiRoute
   "/energia": typeof EnergiaRoute
   "/riscaldamento": typeof RiscaldamentoRoute
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
+  "/comandi": typeof ComandiRoute
   "/energia": typeof EnergiaRoute
   "/riscaldamento": typeof RiscaldamentoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   "/": typeof IndexRoute
+  "/comandi": typeof ComandiRoute
   "/energia": typeof EnergiaRoute
   "/riscaldamento": typeof RiscaldamentoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: "/" | "/energia" | "/riscaldamento"
+  fullPaths: "/" | "/comandi" | "/energia" | "/riscaldamento"
   fileRoutesByTo: FileRoutesByTo
-  to: "/" | "/energia" | "/riscaldamento"
-  id: "__root__" | "/" | "/energia" | "/riscaldamento"
+  to: "/" | "/comandi" | "/energia" | "/riscaldamento"
+  id: "__root__" | "/" | "/comandi" | "/energia" | "/riscaldamento"
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ComandiRoute: typeof ComandiRoute
   EnergiaRoute: typeof EnergiaRoute
   RiscaldamentoRoute: typeof RiscaldamentoRoute
 }
@@ -66,6 +76,13 @@ declare module "@tanstack/react-router" {
       path: "/"
       fullPath: "/"
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/comandi": {
+      id: "/comandi"
+      path: "/comandi"
+      fullPath: "/comandi"
+      preLoaderRoute: typeof ComandiRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/energia": {
@@ -87,6 +104,7 @@ declare module "@tanstack/react-router" {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ComandiRoute: ComandiRoute,
   EnergiaRoute: EnergiaRoute,
   RiscaldamentoRoute: RiscaldamentoRoute,
 }

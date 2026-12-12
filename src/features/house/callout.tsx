@@ -1,4 +1,5 @@
-import { Button } from "@ui-sdk/react/button";
+import { Button, type ButtonProps } from "@ui-sdk/react/button";
+import type { ReactNode } from "react";
 import { useHassActions } from "@/lib/hass/hooks";
 
 /** Above or below the artwork, and on which side of its line the text goes. */
@@ -17,24 +18,18 @@ const placements = {
   },
 };
 
-interface CalloutProps {
+interface CalloutLineProps {
   /** What the line points at, in the pixels of the artwork. */
   point: number[];
   artwork: { width: number; height: number };
   placement: keyof typeof placements;
-  value: string;
-  label: string;
-  detail?: string;
-  /** Opened on tap. */
-  entityId: string;
+  /** A `CalloutButton` with the same placement. */
+  children: ReactNode;
 }
 
-/** A live reading at the end of a thin line that points at its device in the artwork. */
-export function Callout(props: CalloutProps) {
-  const { point, artwork, placement, value, label, detail, entityId } = props;
-  const { openMoreInfo } = useHassActions();
+/** A thin line that points at a device in the artwork, with a button at its end. */
+export function CalloutLine({ point, artwork, placement, children }: CalloutLineProps) {
   const [x, y] = point;
-  const { line, text } = placements[placement];
   const position = {
     left: `${(x / artwork.width) * 100}%`,
     "--device-top": `${(y / artwork.height) * 100}%`,
@@ -42,15 +37,47 @@ export function Callout(props: CalloutProps) {
   };
 
   return (
-    <li className={`absolute flex border-ink/35 whitespace-nowrap ${line}`} style={position}>
-      <Button
-        onClick={() => openMoreInfo(entityId)}
-        className={`h-auto min-h-11 min-w-11 flex-col items-stretch gap-0 rounded-md border-0 bg-transparent px-1.5 outline-ink hover:bg-ink/10 ${text}`}
-      >
+    <li
+      className={`absolute flex border-ink/35 whitespace-nowrap ${placements[placement].line}`}
+      style={position}
+    >
+      {children}
+    </li>
+  );
+}
+
+interface CalloutButtonProps extends Omit<ButtonProps, "className"> {
+  placement: keyof typeof placements;
+}
+
+export function CalloutButton({ placement, ...button }: CalloutButtonProps) {
+  return (
+    <Button
+      {...button}
+      className={`h-auto min-h-11 min-w-11 flex-col items-stretch gap-0 rounded-md border-0 bg-transparent px-1.5 outline-ink hover:bg-ink/10 ${placements[placement].text}`}
+    />
+  );
+}
+
+interface CalloutProps extends Omit<CalloutLineProps, "children"> {
+  value: string;
+  label: string;
+  detail?: string;
+  /** Opened on tap. */
+  entityId: string;
+}
+
+/** A live reading of a device in the artwork. */
+export function Callout({ value, label, detail, entityId, ...line }: CalloutProps) {
+  const { openMoreInfo } = useHassActions();
+
+  return (
+    <CalloutLine {...line}>
+      <CalloutButton placement={line.placement} onClick={() => openMoreInfo(entityId)}>
         <span className="block text-label text-ink/70 uppercase">{label}</span>
         <span className="order-first block text-detail tabular-nums md:text-row">{value}</span>
         {detail && <span className="block text-label text-ink/70">{detail}</span>}
-      </Button>
-    </li>
+      </CalloutButton>
+    </CalloutLine>
   );
 }

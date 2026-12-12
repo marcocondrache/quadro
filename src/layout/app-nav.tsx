@@ -3,6 +3,7 @@ import {
   HouseIcon,
   type Icon,
   LightningIcon,
+  SlidersHorizontalIcon,
   ThermometerHotIcon,
 } from "@phosphor-icons/react";
 import { Link, type LinkProps } from "@tanstack/react-router";
@@ -18,6 +19,7 @@ export function SideNav() {
   return (
     <PageNav>
       <NavRow to="/" icon={HouseIcon} title="Panoramica" activeOptions={{ exact: true }} />
+      <ControlsRow />
       <EnergyRow />
       <HeatingRow />
     </PageNav>
@@ -28,6 +30,7 @@ export function SideNav() {
 export function OverviewNav() {
   return (
     <PageNav>
+      <ControlsRow />
       <EnergyRow />
       <HeatingRow />
     </PageNav>
@@ -40,6 +43,10 @@ function PageNav({ children }: { children: ReactNode }) {
       <ul className="space-y-2 md:space-y-2.5">{children}</ul>
     </nav>
   );
+}
+
+function ControlsRow() {
+  return <NavRow to="/comandi" icon={SlidersHorizontalIcon} title="Comandi" />;
 }
 
 function EnergyRow() {

@@ -25,6 +25,10 @@ run = "blender --background --python-exit-code 1 --python artwork/energy_house.p
 description = "Render the heating artwork and its layout from the Blender model (needs blender)"
 run = "blender --background --python-exit-code 1 --python artwork/heating_house.py -- --out src/assets/heating-house.webp"
 
+[tasks."artwork:controls"]
+description = "Render the controls artwork and its layout from the Blender model (needs blender)"
+run = "blender --background --python-exit-code 1 --python artwork/controls_house.py -- --out src/assets/controls-house.webp"
+
 [tasks."artwork:weather"]
 description = "Draw the cloud, rain and snow textures (needs blender)"
 run = "blender --background --python-exit-code 1 --python artwork/weather.py -- --out src/assets"
