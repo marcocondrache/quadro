@@ -6,7 +6,7 @@ export const Route = createRootRoute({ component: RootLayout });
 
 function RootLayout() {
   return (
-    <div className="min-h-dvh bg-canvas font-sans text-ink antialiased">
+    <div className="isolate min-h-dvh overflow-x-clip bg-canvas font-sans text-ink antialiased">
       <AppHeader />
       <div className="md:grid md:grid-cols-[minmax(16rem,24rem)_1fr] md:gap-8">
         <div className="px-2 md:px-5">

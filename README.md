@@ -14,6 +14,21 @@ mise run dev
 The dev server connects to Home Assistant directly over the websocket API.
 More-info dialogs and the sidebar toggle only work inside Home Assistant.
 
+### Artwork
+
+The energy view draws live cables and readings over a render of a generic house.
+`artwork/energy_house.py` builds it with Blender and writes a day and a night
+image to `src/assets/`, and a JSON file with where the cables and devices are in
+them. With Blender installed:
+
+```sh
+mise run artwork
+```
+
+The sensors come from the configuration of Home Assistant's Energy dashboard.
+The sky, the sun and the moon follow `sun.sun`. The clouds, rain, snow and fog
+follow the weather entity, and `mise run artwork:weather` draws their textures.
+
 ## Deployment
 
 Releases publish `ghcr.io/marcocondrache/nido`: nginx serving the build on

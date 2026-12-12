@@ -15,10 +15,55 @@
   --color-battery: #04ac5d;
   --color-solar: #ffc107;
   --color-danger: #f65555;
+  --color-grid: #c4c6c8;
+  --color-sky-day: #426890;
+  --color-sky-dusk: #c9744a;
+  --color-sky-night: #1d2836;
+  --color-sky-overcast: #5d6670;
 
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   /* Inter needs a little more than 500 to match the weight of Tesla's Universal Sans. */
   --font-weight-medium: 560;
+
+  --animate-tile-left: tile-left linear infinite;
+  @keyframes tile-left {
+    to {
+      transform: translateX(calc(-1 * var(--tile-width)));
+    }
+  }
+  --animate-tile-down: tile-down linear infinite;
+  @keyframes tile-down {
+    to {
+      transform: translateY(var(--tile-height));
+    }
+  }
+  --animate-lightning: lightning 11s linear infinite;
+  @keyframes lightning {
+    0%,
+    61%,
+    64%,
+    70%,
+    100% {
+      opacity: 0;
+    }
+    62% {
+      opacity: 0.5;
+    }
+    66% {
+      opacity: 0.9;
+    }
+  }
+
+  --animate-energy-flow: energy-flow 2s linear infinite;
+  /* A 35% long pulse that enters at one end of the cable and leaves at the other. */
+  @keyframes energy-flow {
+    from {
+      stroke-dashoffset: 35;
+    }
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
 
   --text-title: 1.5rem;
   --text-title--line-height: 2rem;
