@@ -29,6 +29,18 @@ The sensors come from the configuration of Home Assistant's Energy dashboard.
 The sky, the sun and the moon follow `sun.sun`. The clouds, rain, snow and fog
 follow the weather entity, and `mise run artwork:weather` draws their textures.
 
+### Energy
+
+The energy page shows where the energy of the sun, the house, the batteries and
+the grid came from and went, today or over the last 7 or 30 days. It reads the
+recorder's statistics of the sensors in the Energy dashboard: the powers draw the
+curves of the day, and the energy counters give the totals and the daily bars.
+
+The counters don't say which source fed what, so the page works it out for each
+hour as the Energy dashboard does: what is exported or stored comes from the sun
+first, and the house gets the rest. The consumption of the house is that balance,
+so it includes the losses of the inverter.
+
 ### Heating
 
 The heating view draws the underfloor loop, the heat pump and its outdoor unit

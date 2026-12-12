@@ -18,3 +18,22 @@ export function formatDegrees(degrees: number): string {
 export function joinDetails(...details: (string | undefined)[]): string {
   return details.filter((detail) => detail !== undefined).join(" · ");
 }
+
+const time = new Intl.DateTimeFormat("it-IT", { hour: "numeric", minute: "2-digit" });
+const weekday = new Intl.DateTimeFormat("it-IT", { weekday: "short" });
+const day = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short" });
+
+/** For example "14:35". */
+export function formatTime(timestamp: number): string {
+  return time.format(timestamp);
+}
+
+/** For example "sab". */
+export function formatWeekday(timestamp: number): string {
+  return weekday.format(timestamp);
+}
+
+/** For example "12 dic". */
+export function formatDay(timestamp: number): string {
+  return day.format(timestamp);
+}

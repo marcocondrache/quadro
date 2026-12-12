@@ -1,0 +1,94 @@
+import { useState } from "react";
+import { formatDay, formatDecimal, formatTime, formatWeekday } from "@/lib/format";
+import { EnergyBreakdown } from "./energy-breakdown";
+import { EnergyChart } from "./energy-chart";
+import type { EnergyNode } from "./energy-entities";
+import { useEnergyHistory, type EnergyPeriod } from "./energy-history";
+import { EnergyNodePicker } from "./energy-node-picker";
+import { energyNodes } from "./energy-nodes";
+import type { EnergyPaths } from "./energy-paths";
+import { EnergyPeriodPicker } from "./energy-period-picker";
+import { energySubjects, sidesOf, sideTotal, type EnergySide } from "./energy-subjects";
+
+const periodTitles: Record<EnergyPeriod, string> = {
+  day: "Oggi",
+  week: "Ultimi 7 giorni",
+  month: "Ultimi 30 giorni",
+};
+
+/** The energy of one node over a period, or at the moment selected in the chart. */
+export function EnergyReport() {
+  const [node, setNode] = useState<EnergyNode>("solar");
+  const [period, setPeriod] = useState<EnergyPeriod>("day");
+  const [selected, setSelected] = useState<number>();
+  const history = useEnergyHistory(period);
+
+  const subject = energySubjects[node];
+  const sides = sidesOf(subject);
+  const slots = history?.slots ?? [];
+  const slot = selected === undefined ? undefined : slots[selected];
+  const paths = slot ? slot.paths : history?.totals;
+  const slotUnit = period === "day" ? "kW" : "kWh";
+  const unit = slot ? slotUnit : "kWh";
+
+  const describe = (index: number) => {
+    const { start, paths } = slots[index];
+    const readings = sides.map(
+      (side) => `${side.label} ${formatReading(side, paths, "non disponibile")} ${slotUnit}`,
+    );
+    return [slotTitle(start, period), ...readings].join(", ");
+  };
+
+  return (
+    <div className="mt-6 md:max-w-4xl">
+      <EnergyNodePicker value={node} onChange={setNode} />
+
+      <div className="mt-8 flex min-h-11 items-center justify-between gap-4">
+        <h2 className="text-title whitespace-nowrap tabular-nums">
+          {slot ? slotTitle(slot.start, period) : periodTitles[period]}
+        </h2>
+        <EnergyPeriodPicker value={period} onChange={setPeriod} />
+      </div>
+
+      <dl className="mt-3 flex gap-8">
+        {sides.map((side) => (
+          <div key={side.label}>
+            <dt className="text-detail text-ink-muted">{side.label}</dt>
+            <dd className="text-4xl font-medium tracking-tight whitespace-nowrap tabular-nums md:text-5xl">
+              {formatReading(side, paths, "–")}
+              <span className="ml-2 text-row text-ink-muted">{unit}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <EnergyChart
+        slots={slots}
+        period={period}
+        subject={subject}
+        label={`${energyNodes[node].label}, ${periodTitles[period].toLowerCase()}`}
+        selected={slot && selected}
+        onSelect={setSelected}
+        describe={describe}
+      />
+
+      <div className="flex flex-col gap-8 pt-4 md:flex-row">
+        {sides.map((side) => (
+          <EnergyBreakdown key={side.label} side={side} paths={paths} unit={unit} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function formatReading(
+  side: EnergySide,
+  paths: EnergyPaths | undefined,
+  unavailable: string,
+): string {
+  return paths ? formatDecimal(sideTotal(side, paths)) : unavailable;
+}
+
+function slotTitle(start: number, period: EnergyPeriod): string {
+  return period === "day" ? formatTime(start) : `${formatWeekday(start)} ${formatDay(start)}`;
+}
