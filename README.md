@@ -29,6 +29,21 @@ The sensors come from the configuration of Home Assistant's Energy dashboard.
 The sky, the sun and the moon follow `sun.sun`. The clouds, rain, snow and fog
 follow the weather entity, and `mise run artwork:weather` draws their textures.
 
+### Heating
+
+The heating view draws the underfloor loop, the heat pump and its outdoor unit
+over a second render, made by `mise run artwork:heating`. The entities and the
+assumptions are in `src/lib/hass/heating-settings.ts`:
+
+- The outdoor unit runs when its circuit takes more than `compressorWatts`. The
+  heat goes to the floor when a thermostat asks for it, and to the hot water
+  tank otherwise or during `tankHours`.
+- While the outdoor unit rests and a thermostat asks for heat, the indoor unit
+  keeps moving the water in the floor.
+- No sensor measures the water in the floor. Its temperature is the one the
+  heat pump's weather curve asks for: `base + slope * (base - outside)`, up to
+  `maximum`. Copy the values from the heat pump's menu.
+
 ## Deployment
 
 Releases publish `ghcr.io/marcocondrache/nido`: nginx serving the build on

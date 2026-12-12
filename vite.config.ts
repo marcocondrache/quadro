@@ -7,7 +7,7 @@ import { defineConfig, lazyPlugins } from "vite-plus";
 
 const readonlyPatterns = [
   "src/routeTree.gen.ts",
-  "src/assets/energy-house.json",
+  "src/assets/*-house.json",
   ".claude/skills/ui-sdk",
 ];
 

@@ -52,7 +52,8 @@ function totalWatts(states: HassEntities, entityIds: string[]): number | undefin
   return Number.isNaN(total) ? undefined : total;
 }
 
-function watts(states: HassEntities, entityId: string): number {
+/** Not a number while the entity is missing or unavailable. */
+export function watts(states: HassEntities, entityId: string): number {
   const entity = states[entityId];
   const value = Number.parseFloat(entity?.state ?? "");
   return entity?.attributes.unit_of_measurement === "kW" ? value * 1000 : value;

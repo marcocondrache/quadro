@@ -21,6 +21,10 @@ run = "vp check"
 description = "Render the energy artwork and its layout from the Blender model (needs blender)"
 run = "blender --background --python-exit-code 1 --python artwork/energy_house.py -- --out src/assets/energy-house.webp"
 
+[tasks."artwork:heating"]
+description = "Render the heating artwork and its layout from the Blender model (needs blender)"
+run = "blender --background --python-exit-code 1 --python artwork/heating_house.py -- --out src/assets/heating-house.webp"
+
 [tasks."artwork:weather"]
 description = "Draw the cloud, rain and snow textures (needs blender)"
 run = "blender --background --python-exit-code 1 --python artwork/weather.py -- --out src/assets"

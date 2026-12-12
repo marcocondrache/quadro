@@ -1,6 +1,14 @@
-import { CaretRightIcon, HouseIcon, type Icon, LightningIcon } from "@phosphor-icons/react";
+import {
+  CaretRightIcon,
+  HouseIcon,
+  type Icon,
+  LightningIcon,
+  ThermometerHotIcon,
+} from "@phosphor-icons/react";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { useSolarToday } from "@/lib/hass/energy-today";
+import { useFloorWaterTemperature, useHeatPumpActivity } from "@/lib/hass/heating";
+import { statusLabels } from "./heating-labels";
 
 /** The column beside every page on wide screens. */
 export function SideNav() {
@@ -8,6 +16,7 @@ export function SideNav() {
     <nav className="relative">
       <NavRow to="/" icon={HouseIcon} title="Panoramica" activeOptions={{ exact: true }} />
       <EnergyRow />
+      <HeatingRow />
     </nav>
   );
 }
@@ -17,6 +26,7 @@ export function OverviewNav() {
   return (
     <nav className="relative">
       <EnergyRow />
+      <HeatingRow />
     </nav>
   );
 }
@@ -31,6 +41,24 @@ function EnergyRow() {
       title="Energia"
       // The space holds the line until the value arrives.
       subtitle={kwh === undefined ? " " : `${kwh} kWh generati oggi`}
+    />
+  );
+}
+
+function HeatingRow() {
+  const activity = useHeatPumpActivity();
+  const water = useFloorWaterTemperature();
+  const parts = [
+    activity && statusLabels[activity],
+    water !== undefined && `Acqua a ${Math.round(water)}°`,
+  ];
+
+  return (
+    <NavRow
+      to="/riscaldamento"
+      icon={ThermometerHotIcon}
+      title="Riscaldamento"
+      subtitle={parts.filter(Boolean).join(" · ") || " "}
     />
   );
 }

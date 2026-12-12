@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from "./routes/__root"
 import { Route as IndexRouteImport } from "./routes/index"
 import { Route as EnergiaRouteImport } from "./routes/energia"
+import { Route as RiscaldamentoRouteImport } from "./routes/riscaldamento"
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
@@ -22,31 +23,40 @@ const EnergiaRoute = EnergiaRouteImport.update({
   path: "/energia",
   getParentRoute: () => rootRouteImport,
 } as any)
+const RiscaldamentoRoute = RiscaldamentoRouteImport.update({
+  id: "/riscaldamento",
+  path: "/riscaldamento",
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
   "/energia": typeof EnergiaRoute
+  "/riscaldamento": typeof RiscaldamentoRoute
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
   "/energia": typeof EnergiaRoute
+  "/riscaldamento": typeof RiscaldamentoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   "/": typeof IndexRoute
   "/energia": typeof EnergiaRoute
+  "/riscaldamento": typeof RiscaldamentoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: "/" | "/energia"
+  fullPaths: "/" | "/energia" | "/riscaldamento"
   fileRoutesByTo: FileRoutesByTo
-  to: "/" | "/energia"
-  id: "__root__" | "/" | "/energia"
+  to: "/" | "/energia" | "/riscaldamento"
+  id: "__root__" | "/" | "/energia" | "/riscaldamento"
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EnergiaRoute: typeof EnergiaRoute
+  RiscaldamentoRoute: typeof RiscaldamentoRoute
 }
 
 declare module "@tanstack/react-router" {
@@ -65,12 +75,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof EnergiaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    "/riscaldamento": {
+      id: "/riscaldamento"
+      path: "/riscaldamento"
+      fullPath: "/riscaldamento"
+      preLoaderRoute: typeof RiscaldamentoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EnergiaRoute: EnergiaRoute,
+  RiscaldamentoRoute: RiscaldamentoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

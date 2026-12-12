@@ -16,6 +16,9 @@
   --color-solar: #ffc107;
   --color-danger: #f65555;
   --color-grid: #c4c6c8;
+  --color-heat: #ff7a3d;
+  --color-heat-spent: #b98a74;
+  --color-refrigerant: #58b4f5;
   --color-sky-day: #426890;
   --color-sky-dusk: #c9744a;
   --color-sky-night: #1d2836;
@@ -62,6 +65,13 @@
     }
     to {
       stroke-dashoffset: -100;
+    }
+  }
+
+  --animate-fan: fan 1.4s linear infinite;
+  @keyframes fan {
+    to {
+      transform: rotate(1turn);
     }
   }
 
