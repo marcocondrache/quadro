@@ -8,32 +8,28 @@ Units are metres. The long wall looks towards -Y and the short one towards -X;
 the origin is the corner between them.
 """
 
-import json
 import math
 import os
 import sys
-
-import bpy
-from bpy_extras.object_utils import world_to_camera_view
-from mathutils import Vector
 
 # Blender does not put the folder of the script on the import path.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from kit import (
-    LIT_WINDOWS,
-    UNLIT_WINDOWS,
     Facade,
+    Layout,
     Slope,
-    add_area_light,
+    add_lights,
     add_module,
     add_surroundings,
+    add_tube,
     house_materials,
     material,
     parse_args,
     prism,
-    render,
+    render_moments,
     reset_scene,
+    rounded,
 )
 
 PITCH = math.radians(31)
@@ -47,12 +43,6 @@ VIEWS = {
         "target": (5.0, 3.2, 1.75),
         "distance": 41,
     },
-}
-
-# `light` multiplies every lamp of the scene.
-MOMENTS = {
-    "night": {"windows": LIT_WINDOWS, "light": 1.0, "ambient": 0.11},
-    "day": {"windows": UNLIT_WINDOWS, "light": 1.7, "ambient": 0.3},
 }
 
 INVERTER_X = 5.0
@@ -160,19 +150,6 @@ def build_house(mats):
     front.part("Inverter", inverter, (1.05, 1.95), (-0.20, 0), mats["device"], 0.025)
 
 
-def rounded(corners, radius=0.14, steps=6):
-    """Replaces every inner corner with a short arc."""
-    corners = [Vector(corner) for corner in corners]
-    path = [corners[0]]
-    for before, corner, after in zip(corners, corners[1:], corners[2:]):
-        start = corner + (before - corner).normalized() * radius
-        end = corner + (after - corner).normalized() * radius
-        for i in range(steps + 1):
-            t = i / steps
-            path.append((1 - t) ** 2 * start + 2 * t * (1 - t) * corner + t**2 * end)
-    return [*path, corners[-1]]
-
-
 def cable_material():
     """Fades the cable to the grid away as it leaves the house."""
     mat = material("Cable", "#48484b", roughness=0.5)
@@ -191,16 +168,7 @@ def cable_material():
 def build_cables():
     mat = cable_material()
     for name, corners in CABLES.items():
-        points = rounded(corners)
-        curve = bpy.data.curves.new(name, "CURVE")
-        curve.dimensions = "3D"
-        curve.bevel_depth = CABLE_RADIUS
-        spline = curve.splines.new("POLY")
-        spline.points.add(len(points) - 1)
-        for point, position in zip(spline.points, points):
-            point.co = (*position, 1)
-        curve.materials.append(mat)
-        bpy.context.collection.objects.link(bpy.data.objects.new(name, curve))
+        add_tube(name, rounded(corners), CABLE_RADIUS, mat)
 
 
 def build_scene(moment):
@@ -213,47 +181,16 @@ def build_scene(moment):
     add_surroundings(
         floor_center=(0.5, 0.27), floor_radius=(0.5, 0.27), ambient=moment["ambient"]
     )
-    center = (5, 3, 2)
-    light = moment["light"]
-    # The key falls on the short walls; the long one stays dark, so the cables stand out.
-    add_area_light((-22, 1, 11), center, 9, 4300 * light, (1.0, 0.98, 0.95))
-    # A cool light from above that separates the roofs from the page.
-    add_area_light((5, 3, 28), center, 13, 3600 * light, (0.86, 0.91, 1.0), reflected=False)
-    # A faint fill for the long wall.
-    add_area_light((14, -24, 10), center, 8, 1700, (0.9, 0.94, 1.0), reflected=False)
-    # A low light from behind that draws the ridges.
-    add_area_light((22, 26, 14), center, 6, 2200 * light, (0.86, 0.91, 1.0), reflected=False)
-
-
-def write_layout(args, out):
-    """Saves where the cables and the devices are in the image, in pixels from its top left."""
-    scene = bpy.context.scene
-
-    def project(point):
-        seen = world_to_camera_view(scene, scene.camera, Vector(point))
-        return [round(seen.x * args.width, 1), round((1 - seen.y) * args.height, 1)]
-
-    camera = scene.camera.data
-    pixels_per_metre = args.width * camera.lens / camera.sensor_width / VIEWS[args.view]["distance"]
-    layout = {
-        "width": args.width,
-        "height": args.height,
-        "cableWidth": round(pixels_per_metre * 2 * CABLE_RADIUS, 1),
-        "devices": {name: project(point) for name, point in DEVICES.items()},
-        "cables": {
-            name: [project(point) for point in rounded(corners)]
-            for name, corners in CABLES.items()
-        },
-    }
-    with open(out, "w") as file:
-        json.dump(layout, file, indent=2)
-        file.write("\n")
+    add_lights((5, 3, 2), moment["light"])
 
 
 if __name__ == "__main__":
     args = parse_args(views=VIEWS, width=2000, height=1600)
-    stem, extension = os.path.splitext(args.out)
-    for name, moment in MOMENTS.items():
-        build_scene(moment)
-        render(VIEWS[args.view], args, f"{stem}-{name}{extension}")
-    write_layout(args, f"{stem}.json")
+    render_moments(build_scene, VIEWS[args.view], args)
+
+    layout = Layout(args)
+    layout.write(
+        cableWidth=layout.width_at(2 * CABLE_RADIUS, VIEWS[args.view]),
+        devices={name: layout.project(point) for name, point in DEVICES.items()},
+        cables={name: layout.path(rounded(corners)) for name, corners in CABLES.items()},
+    )

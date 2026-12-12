@@ -1,12 +1,14 @@
 """What the house models share: materials, geometry helpers, lights and the render."""
 
 import argparse
+import json
 import math
 import os
 import sys
 
 import bmesh
 import bpy
+from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 # --- Materials ---------------------------------------------------------------
@@ -111,6 +113,12 @@ def ground_material(center, radius):
 LIT_WINDOWS = ("#8d877c", "#efe9dc")
 UNLIT_WINDOWS = ("#3b414c", "#8b95a6")
 
+# `light` multiplies every lamp of the scene.
+MOMENTS = {
+    "night": {"windows": LIT_WINDOWS, "light": 1.0, "ambient": 0.11},
+    "day": {"windows": UNLIT_WINDOWS, "light": 1.7, "ambient": 0.3},
+}
+
 
 def house_materials(solar, windows=LIT_WINDOWS):
     """`solar` is where along the house the sheen of the modules starts and ends."""
@@ -170,12 +178,49 @@ def box(name, x, y, z, mat, bevel=0.0):
     )
 
 
+def add_cylinder(name, center, radius, depth, mat, sides=64):
+    """A disc that looks towards -Y, with `depth` split around its centre."""
+    x, y, z = center
+    angles = [2 * math.pi * i / sides for i in range(sides)]
+    rim = [(x + radius * math.cos(a), z + radius * math.sin(a)) for a in angles]
+    front = [(a, y - depth / 2, b) for a, b in rim]
+    back = [(a, y + depth / 2, b) for a, b in rim]
+    return prism(name, front, back, mat)
+
+
 def subtract(obj, cutter):
     cutter.hide_render = True
     cutter.hide_viewport = True
     modifier = obj.modifiers.new("Cut", "BOOLEAN")
     modifier.operation = "DIFFERENCE"
     modifier.object = cutter
+
+
+def rounded(corners, radius=0.14, steps=6):
+    """Replaces every inner corner with a short arc."""
+    corners = [Vector(corner) for corner in corners]
+    path = [corners[0]]
+    for before, corner, after in zip(corners, corners[1:], corners[2:]):
+        start = corner + (before - corner).normalized() * radius
+        end = corner + (after - corner).normalized() * radius
+        for i in range(steps + 1):
+            t = i / steps
+            path.append((1 - t) ** 2 * start + 2 * t * (1 - t) * corner + t**2 * end)
+    return [*path, corners[-1]]
+
+
+def add_tube(name, points, radius, mat):
+    """A round bar along a path, for cables and pipes."""
+    curve = bpy.data.curves.new(name, "CURVE")
+    curve.dimensions = "3D"
+    curve.bevel_depth = radius
+    spline = curve.splines.new("POLY")
+    spline.points.add(len(points) - 1)
+    for point, position in zip(spline.points, points):
+        point.co = (*position, 1)
+    curve.materials.append(mat)
+    obj = bpy.data.objects.new(name, curve)
+    bpy.context.collection.objects.link(obj)
 
 
 class Facade:
@@ -293,6 +338,17 @@ def add_area_light(location, target, size, power, color, reflected=True):
     bpy.context.collection.objects.link(light)
 
 
+def add_lights(center, light):
+    # The key falls on the short walls; the long one stays dark, so the cables stand out.
+    add_area_light((-22, 1, 11), center, 9, 4300 * light, (1.0, 0.98, 0.95))
+    # A cool light from above that separates the roofs from the page.
+    add_area_light((5, 3, 28), center, 13, 3600 * light, (0.86, 0.91, 1.0), reflected=False)
+    # A faint fill for the long wall.
+    add_area_light((14, -24, 10), center, 8, 1700, (0.9, 0.94, 1.0), reflected=False)
+    # A low light from behind that draws the ridges.
+    add_area_light((22, 26, 14), center, 6, 2200 * light, (0.86, 0.91, 1.0), reflected=False)
+
+
 def add_camera(view):
     azimuth, elevation = math.radians(view["azimuth"]), math.radians(view["elevation"])
     direction = Vector(
@@ -327,6 +383,44 @@ def render(view, args, out):
     scene.render.image_settings.quality = 88
     scene.render.filepath = os.path.abspath(out)
     bpy.ops.render.render(write_still=True)
+
+
+def render_moments(build_scene, view, args):
+    """For `--out house.webp` renders house-night.webp and house-day.webp."""
+    stem, extension = os.path.splitext(args.out)
+    for name, moment in MOMENTS.items():
+        build_scene(moment)
+        render(view, args, f"{stem}-{name}{extension}")
+
+
+class Layout:
+    """Where things are in the last image rendered, in pixels from its top left."""
+
+    def __init__(self, args):
+        self.args = args
+
+    def project(self, point):
+        scene = bpy.context.scene
+        seen = world_to_camera_view(scene, scene.camera, Vector(point))
+        return [round(seen.x * self.args.width, 1), round((1 - seen.y) * self.args.height, 1)]
+
+    def path(self, points):
+        return [self.project(point) for point in points]
+
+    def width_at(self, metres, view):
+        """How wide something is at the distance the view looks at."""
+        camera = bpy.context.scene.camera.data
+        pixels_per_metre = (
+            self.args.width * camera.lens / camera.sensor_width / view["distance"]
+        )
+        return round(pixels_per_metre * metres, 1)
+
+    def write(self, **places):
+        """Saves the places next to the images, for the panel to draw over them."""
+        layout = {"width": self.args.width, "height": self.args.height, **places}
+        with open(f"{os.path.splitext(self.args.out)[0]}.json", "w") as file:
+            json.dump(layout, file, indent=2)
+            file.write("\n")
 
 
 def parse_args(views, width, height):
