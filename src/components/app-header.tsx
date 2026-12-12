@@ -27,8 +27,13 @@ export function AppHeader() {
         </button>
       )}
       <span className="text-lg font-semibold">Nido</span>
-      <nav className="flex gap-4 text-sm text-neutral-400">
-        <Link to="/" activeProps={{ className: "text-neutral-100" }}>
+      <nav className="flex gap-4 text-sm">
+        <Link
+          to="/"
+          className="no-underline"
+          activeProps={{ className: "text-neutral-100" }}
+          inactiveProps={{ className: "text-neutral-400" }}
+        >
           Panoramica
         </Link>
       </nav>
