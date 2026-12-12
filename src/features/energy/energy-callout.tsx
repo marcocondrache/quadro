@@ -1,8 +1,8 @@
 import layout from "@/assets/energy-house.json";
-import type { EnergyNode } from "@/lib/hass/energy";
-import { Callout } from "./callout";
+import { Callout } from "@/features/house/callout";
+import { formatKilowatts } from "@/lib/format";
+import type { EnergyNode } from "./energy-entities";
 import { flowDirection } from "./energy-flows";
-import { formatKilowatts } from "./format";
 
 const placements = {
   solar: "above-right",

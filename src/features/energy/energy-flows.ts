@@ -1,4 +1,4 @@
-import type { EnergyNode } from "@/lib/hass/energy";
+import type { EnergyNode } from "./energy-entities";
 
 export type EnergyPower = Record<EnergyNode, number | undefined>;
 

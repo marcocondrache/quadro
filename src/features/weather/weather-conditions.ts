@@ -1,4 +1,5 @@
 import type { HassEntity } from "home-assistant-js-websocket";
+import { joinDetails } from "@/lib/format";
 
 /** What to draw, with every amount from 0 to 1. */
 export interface Weather {
@@ -54,5 +55,8 @@ export function weatherSummary(entity: HassEntity): string | undefined {
   if (!label) {
     return undefined;
   }
-  return typeof temperature === "number" ? `${label} · ${Math.round(temperature)}°` : label;
+  return joinDetails(
+    label,
+    typeof temperature === "number" ? `${Math.round(temperature)}°` : undefined,
+  );
 }

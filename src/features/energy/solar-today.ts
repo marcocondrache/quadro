@@ -1,7 +1,7 @@
 import type { Connection } from "home-assistant-js-websocket";
-import { useSyncExternalStore } from "react";
+import { useConnection } from "@/lib/hass/hooks";
+import { Observable, useObservable } from "@/lib/observable";
 import { useEnergyPreferences, type EnergyPreferences } from "./energy-preferences";
-import { useConnection } from "./hooks";
 
 /** The recorder compiles statistics every 5 minutes, so asking sooner brings nothing new. */
 const refreshEvery = 5 * 60 * 1000;
@@ -39,52 +39,38 @@ async function fetchSolarToday(
  * Today's solar production, shared by everything that shows it. It refreshes only
  * while something does, and keeps the last value for the next page that asks.
  */
-class SolarToday {
-  #kwh: number | undefined;
-
+class SolarToday extends Observable<number | undefined> {
   readonly #connection: Connection;
   readonly #statisticIds: string[];
-  readonly #listeners = new Set<() => void>();
   #fetchedAt = -Infinity;
   #timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(connection: Connection, statisticIds: string[]) {
+    super(undefined);
     this.#connection = connection;
     this.#statisticIds = statisticIds;
   }
 
-  read = () => this.#kwh;
+  protected override onObserved() {
+    const wait = Math.max(0, this.#fetchedAt + refreshEvery - Date.now());
+    this.#timer = setTimeout(this.#refresh, wait);
+  }
 
-  subscribe = (listener: () => void) => {
-    this.#listeners.add(listener);
-    if (this.#listeners.size === 1) {
-      const wait = Math.max(0, this.#fetchedAt + refreshEvery - Date.now());
-      this.#timer = setTimeout(this.#refresh, wait);
-    }
-
-    return () => {
-      this.#listeners.delete(listener);
-      if (this.#listeners.size === 0) {
-        clearTimeout(this.#timer);
-      }
-    };
-  };
+  protected override onUnobserved() {
+    clearTimeout(this.#timer);
+  }
 
   #refresh = () => {
     this.#fetchedAt = Date.now();
     this.#timer = setTimeout(this.#refresh, refreshEvery);
-    fetchSolarToday(this.#connection, this.#statisticIds).then(this.#publish, (error: unknown) => {
-      console.error("Could not read today's solar production", error);
-      // An old value could be yesterday's, shown as today's.
-      this.#publish(undefined);
-    });
-  };
-
-  #publish = (kwh: number | undefined) => {
-    this.#kwh = kwh;
-    for (const listener of this.#listeners) {
-      listener();
-    }
+    fetchSolarToday(this.#connection, this.#statisticIds).then(
+      (kwh) => this.publish(kwh),
+      (error: unknown) => {
+        console.error("Could not read today's solar production", error);
+        // An old value could be yesterday's, shown as today's.
+        this.publish(undefined);
+      },
+    );
   };
 }
 
@@ -99,16 +85,8 @@ function solarTodayOf(connection: Connection, preferences: EnergyPreferences): S
   return store;
 }
 
-const format = new Intl.NumberFormat("it-IT", {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
-
-/** Today's solar production in kWh as Italians write it, or undefined while unknown. */
-export function useSolarToday(): string | undefined {
+/** Today's solar production in kWh, or undefined while unknown. */
+export function useSolarToday(): number | undefined {
   const preferences = useEnergyPreferences() ?? noPreferences;
-  const { subscribe, read } = solarTodayOf(useConnection(), preferences);
-  const kwh = useSyncExternalStore(subscribe, read);
-
-  return kwh === undefined ? undefined : format.format(kwh);
+  return useObservable(solarTodayOf(useConnection(), preferences));
 }

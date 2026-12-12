@@ -1,6 +1,7 @@
-import { heatingSettings } from "@/lib/hass/heating-settings";
+import { Row } from "@/components/row";
+import { formatDegrees } from "@/lib/format";
 import { useEntity, useHassActions } from "@/lib/hass/hooks";
-import { formatDegrees } from "./format";
+import { heatingSettings } from "./heating-settings";
 
 export function HeatingZones() {
   return (
@@ -23,20 +24,16 @@ function HeatingZone({ label, entityId }: { label: string; entityId: string }) {
     useEntity(entityId)?.attributes ?? {};
 
   return (
-    <button
-      type="button"
+    <Row
       onClick={() => openMoreInfo(entityId)}
-      className="-mx-3 flex w-[calc(100%+1.5rem)] items-center justify-between gap-4 rounded-xl px-3 py-4 text-left outline-ink-muted hover:bg-raised/60 focus-visible:outline-2"
-    >
-      <span>
-        <span className="block text-row">{label}</span>
-        {typeof target === "number" && (
-          <span className="block text-detail text-ink/60">Impostata a {formatDegrees(target)}</span>
-        )}
-      </span>
-      <span className="text-title tabular-nums">
-        {typeof current === "number" ? formatDegrees(current) : "–"}
-      </span>
-    </button>
+      className="-mx-3 w-[calc(100%+1.5rem)] px-3"
+      title={label}
+      detail={typeof target === "number" ? `Impostata a ${formatDegrees(target)}` : undefined}
+      trailing={
+        <span className="text-title tabular-nums">
+          {typeof current === "number" ? formatDegrees(current) : "–"}
+        </span>
+      }
+    />
   );
 }

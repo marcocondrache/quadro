@@ -1,6 +1,6 @@
 import type { Connection } from "home-assistant-js-websocket";
-import { useSyncExternalStore } from "react";
-import { useConnection } from "./hooks";
+import { useConnection } from "@/lib/hass/hooks";
+import { Observable, useObservable } from "@/lib/observable";
 
 export interface EnergySource {
   type: string;
@@ -20,37 +20,29 @@ const longestRetryDelay = 30_000;
 
 /**
  * Fetches the preferences while anything is subscribed: again after a failure,
- * with a growing delay, and after the websocket reconnects.
+ * with a growing delay, and after the websocket reconnects. The last answer stays
+ * while a newer one is on its way or failing.
  */
-class PreferencesStore {
+class PreferencesStore extends Observable<EnergyPreferences | undefined> {
   readonly #connection: Connection;
-  readonly #listeners = new Set<() => void>();
-  #preferences: EnergyPreferences | undefined;
   #requesting = false;
   #retryDelay = firstRetryDelay;
   #retryTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(connection: Connection) {
+    super(undefined);
     this.#connection = connection;
   }
 
-  /** The last successful answer, kept while a newer one is on its way or failing. */
-  read = () => this.#preferences;
+  protected override onObserved() {
+    this.#connection.addEventListener("ready", this.#refresh);
+    this.#refresh();
+  }
 
-  subscribe = (listener: () => void) => {
-    this.#listeners.add(listener);
-    if (this.#listeners.size === 1) {
-      this.#connection.addEventListener("ready", this.#refresh);
-      this.#refresh();
-    }
-    return () => {
-      this.#listeners.delete(listener);
-      if (this.#listeners.size === 0) {
-        this.#connection.removeEventListener("ready", this.#refresh);
-        clearTimeout(this.#retryTimer);
-      }
-    };
-  };
+  protected override onUnobserved() {
+    this.#connection.removeEventListener("ready", this.#refresh);
+    clearTimeout(this.#retryTimer);
+  }
 
   #refresh = () => {
     clearTimeout(this.#retryTimer);
@@ -66,10 +58,10 @@ class PreferencesStore {
     }
     this.#requesting = true;
     try {
-      this.#preferences = await this.#connection.sendMessagePromise<EnergyPreferences>({
+      const preferences = await this.#connection.sendMessagePromise<EnergyPreferences>({
         type: "energy/get_prefs",
       });
-      this.#listeners.forEach((listener) => listener());
+      this.publish(preferences);
     } catch (error) {
       console.error("Could not read the energy configuration", error);
       this.#scheduleRetry();
@@ -79,7 +71,7 @@ class PreferencesStore {
   }
 
   #scheduleRetry() {
-    if (this.#listeners.size === 0) {
+    if (!this.isObserved) {
       return;
     }
     this.#retryTimer = setTimeout(() => void this.#request(), this.#retryDelay);
@@ -97,6 +89,5 @@ function storeFor(connection: Connection): PreferencesStore {
 
 /** Undefined until Home Assistant has answered once. All callers share one request. */
 export function useEnergyPreferences(): EnergyPreferences | undefined {
-  const { subscribe, read } = storeFor(useConnection());
-  return useSyncExternalStore(subscribe, read);
+  return useObservable(storeFor(useConnection()));
 }

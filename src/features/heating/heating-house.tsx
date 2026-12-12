@@ -2,21 +2,21 @@ import { useId } from "react";
 import layout from "@/assets/heating-house.json";
 import dayHouse from "@/assets/heating-house-day.webp";
 import nightHouse from "@/assets/heating-house-night.webp";
-import { usePower } from "@/lib/hass/energy";
+import { Callout } from "@/features/house/callout";
+import { FlowLine } from "@/features/house/flow-line";
+import { HouseScene } from "@/features/house/house-scene";
+import { formatKilowatts } from "@/lib/format";
+import { usePower } from "@/lib/hass/power";
+import { HeatPumpFan } from "./heat-pump-fan";
 import {
   isCompressorRunning,
   isFloorFlowing,
   useFloorWaterTemperature,
   useHeatPumpActivity,
   type HeatPumpActivity,
-} from "@/lib/hass/heating";
-import { heatingSettings } from "@/lib/hass/heating-settings";
-import { Callout } from "./callout";
-import { FlowLine } from "./flow-line";
-import { formatKilowatts } from "./format";
-import { HeatPumpFan } from "./heat-pump-fan";
+} from "./heat-pump";
 import { indoorLabels, outdoorLabel } from "./heating-labels";
-import { HouseScene } from "./house-scene";
+import { heatingSettings } from "./heating-settings";
 
 const { entities } = heatingSettings;
 const powerEntities = [entities.power];
@@ -31,31 +31,27 @@ export function HeatingHouse() {
       nightImage={nightHouse}
       width={layout.width}
       height={layout.height}
+      lines={
+        <>
+          {activity && <HeatFlows activity={activity} />}
+          <HeatPumpFan running={activity !== undefined && isCompressorRunning(activity)} />
+        </>
+      }
     >
-      <svg
-        viewBox={`0 0 ${layout.width} ${layout.height}`}
-        className="absolute inset-0 size-full"
-        aria-hidden="true"
-      >
-        {activity && <HeatFlows activity={activity} />}
-        <HeatPumpFan running={activity !== undefined && isCompressorRunning(activity)} />
-      </svg>
-      <ul>
-        <FloorCallout />
-        {activity && (
-          <>
-            <Callout
-              point={layout.devices.tower}
-              artwork={layout}
-              placement="above-right"
-              value={indoorLabels[activity]}
-              label="Unità interna"
-              entityId={entities.energyToday}
-            />
-            <OutdoorUnitCallout activity={activity} />
-          </>
-        )}
-      </ul>
+      <FloorCallout />
+      {activity && (
+        <>
+          <Callout
+            point={layout.devices.tower}
+            artwork={layout}
+            placement="above-right"
+            value={indoorLabels[activity]}
+            label="Unità interna"
+            entityId={entities.energyToday}
+          />
+          <OutdoorUnitCallout activity={activity} />
+        </>
+      )}
     </HouseScene>
   );
 }

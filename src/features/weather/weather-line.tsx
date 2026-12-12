@@ -1,5 +1,5 @@
-import { useWeatherEntity } from "@/lib/hass/weather";
 import { weatherSummary } from "./weather-conditions";
+import { useWeatherEntity } from "./weather-entity";
 
 export function WeatherLine() {
   const weather = useWeatherEntity();

@@ -1,16 +1,16 @@
 import type { HassEntity } from "home-assistant-js-websocket";
 import { useSyncExternalStore } from "react";
 import { useHassStore } from "./context";
-import type { HassStore } from "./store";
+import type { HassState } from "./store";
 
 /**
  * Reads a value from the store and re-renders only when it changes.
  * `read` must return a primitive or an object already held by the store:
  * a freshly built array or object would re-render on every state change.
  */
-export function useHassValue<T>(read: (state: HassStore["state"]) => T): T {
+export function useHassValue<T>(read: (state: HassState) => T): T {
   const store = useHassStore();
-  return useSyncExternalStore(store.subscribe, () => read(store.state));
+  return useSyncExternalStore(store.subscribe, () => read(store.read()));
 }
 
 /** Unchanged entities keep their object identity, so this re-renders only for `entityId`. */

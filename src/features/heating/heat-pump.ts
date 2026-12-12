@@ -1,7 +1,8 @@
+import { clamp } from "@ui-sdk/core/number";
 import type { HassEntities } from "home-assistant-js-websocket";
-import { watts } from "./energy";
+import { useHassValue } from "@/lib/hass/hooks";
+import { watts } from "@/lib/hass/power";
 import { heatingSettings } from "./heating-settings";
-import { useHassValue } from "./hooks";
 
 const { entities, compressorWatts, tankHours, curve } = heatingSettings;
 
@@ -62,5 +63,5 @@ export function useFloorWaterTemperature(): number | undefined {
 
 function flowTemperature(outside: number): number {
   const wanted = curve.base + curve.slope * (curve.base - outside);
-  return Math.min(curve.maximum, Math.max(curve.base, wanted));
+  return clamp(wanted, curve.base, curve.maximum);
 }

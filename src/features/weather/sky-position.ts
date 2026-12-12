@@ -1,3 +1,4 @@
+import { clamp } from "@ui-sdk/core/number";
 import type { HassEntity } from "home-assistant-js-websocket";
 
 export interface SkyState {
@@ -35,12 +36,12 @@ export function skyAt(sun: HassEntity): SkyState {
   const height = Math.sin(Math.PI * progress);
 
   return {
-    daylight: clamp((elevation + 6) / 12),
-    dusk: clamp(1 - Math.abs(elevation) / 10),
+    daylight: clamp((elevation + 6) / 12, 0, 1),
+    dusk: clamp(1 - Math.abs(elevation) / 10, 0, 1),
     body: isDay ? "sun" : "moon",
     x: 0.04 + 0.92 * progress,
     y: 0.46 - 0.33 * Math.sqrt(height),
-    visibility: clamp(height * 12),
+    visibility: clamp(height * 12, 0, 1),
     moonPhase: ((now - newMoon) % lunarMonth) / lunarMonth,
   };
 }
@@ -49,9 +50,5 @@ export function skyAt(sun: HassEntity): SkyState {
 function arcProgress(now: number, nextMiddle: number, end: number): number {
   // After the middle has passed, Home Assistant gives the one of the following day.
   const middle = nextMiddle - now > 12 * hour ? nextMiddle - day : nextMiddle;
-  return clamp(0.5 + (now - middle) / (2 * (end - middle)));
-}
-
-function clamp(value: number): number {
-  return Math.min(1, Math.max(0, value));
+  return clamp(0.5 + (now - middle) / (2 * (end - middle)), 0, 1);
 }

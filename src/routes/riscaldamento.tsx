@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { HeatingHouse } from "@/components/heating-house";
-import { HeatingLine } from "@/components/heating-line";
-import { HeatingZones } from "@/components/heating-zones";
-import { PageHeader } from "@/components/page-header";
+import { HeatingHouse } from "@/features/heating/heating-house";
+import { HeatingLine } from "@/features/heating/heating-line";
+import { HeatingZones } from "@/features/heating/heating-zones";
+import { PageHeader } from "@/layout/page-header";
 
 export const Route = createFileRoute("/riscaldamento")({ component: Heating });
 

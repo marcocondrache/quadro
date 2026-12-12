@@ -33,7 +33,7 @@ follow the weather entity, and `mise run artwork:weather` draws their textures.
 
 The heating view draws the underfloor loop, the heat pump and its outdoor unit
 over a second render, made by `mise run artwork:heating`. The entities and the
-assumptions are in `src/lib/hass/heating-settings.ts`:
+assumptions are in `src/features/heating/heating-settings.ts`:
 
 - The outdoor unit runs when its circuit takes more than `compressorWatts`. The
   heat goes to the floor when a thermostat asks for it, and to the hot water

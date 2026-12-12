@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { OverviewNav } from "@/components/app-nav";
-import { EnergyHouse } from "@/components/energy-house";
-import { WeatherLine } from "@/components/weather-line";
+import { OverviewNav } from "@/layout/app-nav";
+import { EnergyHouse } from "@/features/energy/energy-house";
+import { WeatherLine } from "@/features/weather/weather-line";
 import { useUser } from "@/lib/hass/hooks";
 
 export const Route = createFileRoute("/")({ component: Overview });

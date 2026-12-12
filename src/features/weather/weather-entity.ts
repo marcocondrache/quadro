@@ -1,5 +1,5 @@
 import type { HassEntities, HassEntity } from "home-assistant-js-websocket";
-import { useHassValue } from "./hooks";
+import { useHassValue } from "@/lib/hass/hooks";
 
 /** The first weather entity of the house. */
 export function useWeatherEntity(): HassEntity | undefined {

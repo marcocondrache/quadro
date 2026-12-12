@@ -1,6 +1,6 @@
 import { createRootRoute, Outlet } from "@tanstack/react-router";
-import { AppHeader } from "@/components/app-header";
-import { SideNav } from "@/components/app-nav";
+import { AppHeader } from "@/layout/app-header";
+import { SideNav } from "@/layout/app-nav";
 
 export const Route = createRootRoute({ component: RootLayout });
 

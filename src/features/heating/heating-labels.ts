@@ -1,4 +1,4 @@
-import { isCompressorRunning, type HeatPumpActivity } from "@/lib/hass/heating";
+import { isCompressorRunning, type HeatPumpActivity } from "./heat-pump";
 
 /** The heat pump as a whole. */
 export const statusLabels: Record<HeatPumpActivity, string> = {

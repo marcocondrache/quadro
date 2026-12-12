@@ -1,3 +1,4 @@
+import { Button } from "@ui-sdk/react/button";
 import { useHassActions } from "@/lib/hass/hooks";
 
 /** Above or below the artwork, and on which side of its line the text goes. */
@@ -42,15 +43,14 @@ export function Callout(props: CalloutProps) {
 
   return (
     <li className={`absolute flex border-ink/35 whitespace-nowrap ${line}`} style={position}>
-      <button
-        type="button"
+      <Button
         onClick={() => openMoreInfo(entityId)}
-        className={`flex min-h-11 min-w-11 flex-col rounded-md px-1.5 hover:bg-ink/10 focus-visible:outline-2 focus-visible:outline-ink ${text}`}
+        className={`h-auto min-h-11 min-w-11 flex-col items-stretch gap-0 rounded-md border-0 bg-transparent px-1.5 outline-ink hover:bg-ink/10 ${text}`}
       >
         <span className="block text-label text-ink/70 uppercase">{label}</span>
         <span className="order-first block text-detail tabular-nums md:text-row">{value}</span>
         {detail && <span className="block text-label text-ink/70">{detail}</span>}
-      </button>
+      </Button>
     </li>
   );
 }
