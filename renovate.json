@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
-  "enabledManagers": ["github-actions", "bun"],
+  "enabledManagers": ["github-actions", "bun", "dockerfile"],
   "dependencyDashboard": true,
   "timezone": "Europe/Rome",
   "lockFileMaintenance": {

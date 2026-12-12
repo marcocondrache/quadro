@@ -14,10 +14,15 @@ mise run dev
 The dev server connects to Home Assistant directly over the websocket API.
 More-info dialogs and the sidebar toggle only work inside Home Assistant.
 
-## Panel
+## Deployment
 
-`mise run build` writes the panel module to `dist/` (`nido.js` plus its chunks).
-Serve that folder anywhere Home Assistant can reach and register the panel:
+Releases publish `ghcr.io/marcocondrache/nido`: nginx serving the build on
+port 8080. `nido.js` is revalidated on every load and the hashed chunks are
+cached for good, so a new release shows up on the next page load without
+restarting Home Assistant. Everything is served with CORS, because Home
+Assistant loads the module from its own origin.
+
+Register the panel once in Home Assistant's `configuration.yaml`:
 
 ```yaml
 panel_custom:
@@ -25,8 +30,9 @@ panel_custom:
     url_path: nido
     sidebar_title: Nido
     sidebar_icon: mdi:home-variant
-    module_url: /local/nido/nido.js
+    module_url: https://nido.labx.sh/nido.js
     embed_iframe: true
+    trust_external: true
 ```
 
 The panel runs in an iframe so Home Assistant's styles and element registry
