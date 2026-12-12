@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEntity, useHassValue, useUser } from "@/hass/hooks";
+import { useEntity, useHassValue, useUser } from "@/lib/hass/hooks";
 
 export const Route = createFileRoute("/")({ component: Overview });
 

@@ -1,6 +1,16 @@
 # AGENTS.md
 
-nido is a React home control panel that runs inside Home Assistant as a `panel_custom` (`src/panel.tsx`) and standalone in development (`src/main.tsx`). Both feed the same `HassStore` (`src/hass/`); components read it through the hooks in `src/hass/hooks.ts`.
+nido is a React home control panel that runs inside Home Assistant as a `panel_custom` (`src/panel/`) and standalone in development (`src/main.tsx`). Both feed the same `HassStore` (`src/lib/hass/`); components read it through the hooks in `src/lib/hass/hooks.ts`.
+
+## Layout
+
+- `src/routes/`: file-based routes. Keep them thin; `src/routeTree.gen.ts` is generated from them.
+- `src/components/`: UI used by the routes.
+- `src/lib/hass/`: the store, its React hooks, and the direct connection used in development.
+- `src/styles/`: global CSS and the Tailwind entry.
+- `src/panel/`: the custom element and everything that talks to the Home Assistant frontend. `boot.ts` is the build entry.
+
+Import with `@/` across folders and `./` within one. File names are kebab-case.
 
 ## Conventions
 

@@ -45,7 +45,7 @@ export default defineConfig({
     target: "es2023",
     rolldownOptions: {
       // index.html is only the standalone dev shell; the build is the panel module.
-      input: path.resolve(import.meta.dirname, "src/entry.ts"),
+      input: path.resolve(import.meta.dirname, "src/panel/boot.ts"),
       output: {
         entryFileNames: "boot.js",
         chunkFileNames: "chunks/[name]-[hash].js",

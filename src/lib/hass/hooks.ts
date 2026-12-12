@@ -1,18 +1,7 @@
 import type { HassEntity } from "home-assistant-js-websocket";
-import { createContext, useContext, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
+import { useHassStore } from "./context";
 import type { HassStore } from "./store";
-
-const HassContext = createContext<HassStore | null>(null);
-
-export const HassProvider = HassContext.Provider;
-
-function useHassStore(): HassStore {
-  const store = useContext(HassContext);
-  if (!store) {
-    throw new Error("useHassStore must be used inside <HassProvider>");
-  }
-  return store;
-}
 
 /**
  * Reads a value from the store and re-renders only when it changes.

@@ -1,34 +1,11 @@
 import { createMemoryHistory } from "@tanstack/react-router";
 import { createRoot, type Root } from "react-dom/client";
-import { App } from "./app";
-import { HassStore, type HassActions } from "./hass/store";
-import type { HomeAssistant, NavigateOptions, PanelInfo, PanelRoute } from "./hass/types";
-import styles from "./index.css?inline";
-import { createAppRouter, type AppRouter } from "./router";
-
-function fire(target: EventTarget, type: string, detail?: unknown) {
-  target.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true }));
-}
-
-/**
- * Home Assistant owns the URL: with `embed_iframe` the panel runs in an iframe
- * whose own history would add a second entry per navigation, so links go
- * through the main window's navigate and come back as a new `route`.
- */
-function navigateHomeAssistant(path: string, options: NavigateOptions) {
-  const host = window.parent.customPanel;
-  if (host) {
-    host.navigate(path, options);
-    return;
-  }
-
-  if (options.replace) {
-    history.replaceState(null, "", path);
-  } else {
-    history.pushState(null, "", path);
-  }
-  fire(window, "location-changed", options);
-}
+import { App } from "@/app";
+import { HassStore, type HassActions } from "@/lib/hass/store";
+import styles from "@/styles/index.css?inline";
+import { createAppRouter, type AppRouter } from "@/router";
+import { fireEvent, navigateHomeAssistant } from "./host";
+import type { HomeAssistant, PanelInfo, PanelRoute } from "./types";
 
 class NidoPanel extends HTMLElement {
   #hass: HomeAssistant | undefined;
@@ -49,8 +26,8 @@ class NidoPanel extends HTMLElement {
     // Only hass-toggle-menu is forwarded out of the iframe, so more-info goes
     // straight to the host element in the main window.
     openMoreInfo: (entityId) =>
-      fire(window.parent.customPanel ?? this, "hass-more-info", { entityId }),
-    toggleMenu: () => fire(this, "hass-toggle-menu"),
+      fireEvent(window.parent.customPanel ?? this, "hass-more-info", { entityId }),
+    toggleMenu: () => fireEvent(this, "hass-toggle-menu"),
   };
 
   constructor() {
