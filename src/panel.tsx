@@ -53,6 +53,21 @@ class NidoPanel extends HTMLElement {
     toggleMenu: () => fire(this, "hass-toggle-menu"),
   };
 
+  constructor() {
+    super();
+
+    // The entry loads this class lazily, so Home Assistant may create the
+    // element and set its properties before it is defined. Those values land
+    // as own properties that shadow the setters; replay them through the setters.
+    for (const key of ["panel", "hass", "narrow", "route"] as const) {
+      if (Object.hasOwn(this, key)) {
+        const value: unknown = Reflect.get(this, key);
+        Reflect.deleteProperty(this, key);
+        Reflect.set(this, key, value);
+      }
+    }
+  }
+
   set hass(hass: HomeAssistant) {
     this.#hass = hass;
     this.#store ??= new HassStore(hass.connection, this.#actions);
