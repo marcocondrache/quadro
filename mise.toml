@@ -17,6 +17,14 @@ description = "Format, lint, and type-check"
 depends = ["install"]
 run = "vp check"
 
+[tasks.artwork]
+description = "Render the energy artwork and its layout from the Blender model (needs blender)"
+run = "blender --background --python-exit-code 1 --python artwork/energy_house.py -- --out src/assets/energy-house.webp"
+
+[tasks."artwork:weather"]
+description = "Draw the cloud, rain and snow textures (needs blender)"
+run = "blender --background --python-exit-code 1 --python artwork/weather.py -- --out src/assets"
+
 [tasks.build]
 description = "Build the panel module into dist/"
 depends = ["install"]

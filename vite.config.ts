@@ -5,7 +5,11 @@ import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
-const readonlyPatterns = ["src/routeTree.gen.ts", ".claude/skills/ui-sdk"];
+const readonlyPatterns = [
+  "src/routeTree.gen.ts",
+  "src/assets/energy-house.json",
+  ".claude/skills/ui-sdk",
+];
 
 export default defineConfig({
   // Home Assistant loads the panel from wherever it is hosted, so chunks and
