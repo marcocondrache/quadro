@@ -37,7 +37,7 @@ export function OverviewNav() {
 function PageNav({ children }: { children: ReactNode }) {
   return (
     <nav aria-label="Pagine" className="relative">
-      <ul>{children}</ul>
+      <ul className="space-y-2 md:space-y-2.5">{children}</ul>
     </nav>
   );
 }
@@ -83,7 +83,7 @@ function NavRow({ icon: RowIcon, title, detail, ...link }: NavRowProps) {
     <li>
       <Row
         render={<Link {...link} />}
-        className="w-full px-5 aria-[current=page]:bg-raised"
+        className="min-h-16 w-full px-5 py-2 md:px-7 aria-[current=page]:bg-raised"
         icon={
           <RowIcon
             weight="fill"

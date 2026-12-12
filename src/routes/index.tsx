@@ -14,7 +14,7 @@ function Overview() {
       <h1 className="text-title">{user ? `Ciao, ${user.name}` : "Ciao"}</h1>
       <WeatherLine />
       <EnergyHouse />
-      <div className="-mx-5 md:hidden">
+      <div className="-mx-5 mt-2 md:hidden">
         <OverviewNav />
       </div>
     </section>

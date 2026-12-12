@@ -16,7 +16,7 @@ export function Row({ icon, title, detail, trailing, className = "", ...button }
   return (
     <Button
       {...button}
-      className={`group h-auto justify-start gap-4 rounded-xl border-0 bg-transparent py-4 text-left text-row whitespace-normal no-underline -outline-offset-4 hover:bg-raised/60 ${className}`}
+      className={`group h-auto justify-start gap-4 rounded-xl border-0 bg-transparent text-left text-row whitespace-normal no-underline -outline-offset-4 hover:bg-raised/60 ${className}`}
     >
       {icon}
       <span className="min-w-0 flex-1">

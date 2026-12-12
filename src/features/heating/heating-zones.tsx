@@ -26,7 +26,7 @@ function HeatingZone({ label, entityId }: { label: string; entityId: string }) {
   return (
     <Row
       onClick={() => openMoreInfo(entityId)}
-      className="-mx-3 w-[calc(100%+1.5rem)] px-3"
+      className="-mx-3 w-[calc(100%+1.5rem)] px-3 py-4"
       title={label}
       detail={typeof target === "number" ? `Impostata a ${formatDegrees(target)}` : undefined}
       trailing={
