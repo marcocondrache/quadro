@@ -1,6 +1,6 @@
-import type { Connection, HassEntities } from "home-assistant-js-websocket";
-import { useEffect, useState } from "react";
-import { useConnection, useHassValue } from "./hooks";
+import type { HassEntities } from "home-assistant-js-websocket";
+import { useEnergyPreferences, type EnergyPreferences } from "./energy-preferences";
+import { useHassValue } from "./hooks";
 
 export type EnergyNode = "solar" | "battery" | "grid" | "home";
 
@@ -13,19 +13,12 @@ export interface EnergyEntities {
   batteryLevel: string | undefined;
 }
 
-interface EnergyPreferences {
-  energy_sources: Array<{ type: string; stat_rate?: string; stat_soc?: string }>;
-}
-
 const noEntities: EnergyEntities = {
   power: { solar: [], battery: [], grid: [], home: [] },
   batteryLevel: undefined,
 };
 
-async function fetchEnergyEntities(connection: Connection): Promise<EnergyEntities> {
-  const { energy_sources: sources } = await connection.sendMessagePromise<EnergyPreferences>({
-    type: "energy/get_prefs",
-  });
+function energyEntities({ energy_sources: sources }: EnergyPreferences): EnergyEntities {
   const powerOf = (node: EnergyNode) =>
     sources.flatMap(({ type, stat_rate }) => (type === node && stat_rate ? [stat_rate] : []));
 
@@ -42,25 +35,8 @@ async function fetchEnergyEntities(connection: Connection): Promise<EnergyEntiti
 
 /** Reads which entities to show from the configuration of Home Assistant's Energy dashboard. */
 export function useEnergyEntities(): EnergyEntities {
-  const connection = useConnection();
-  const [entities, setEntities] = useState(noEntities);
-
-  useEffect(() => {
-    let current = true;
-    fetchEnergyEntities(connection).then(
-      (fetched) => {
-        if (current) {
-          setEntities(fetched);
-        }
-      },
-      (error: unknown) => console.error("Could not read the energy configuration", error),
-    );
-    return () => {
-      current = false;
-    };
-  }, [connection]);
-
-  return entities;
+  const preferences = useEnergyPreferences();
+  return preferences ? energyEntities(preferences) : noEntities;
 }
 
 /** The total watts of some entities, or undefined while any of them is unavailable. */

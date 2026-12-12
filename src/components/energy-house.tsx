@@ -65,12 +65,23 @@ export function EnergyHouse() {
           );
         })}
       </svg>
-      <dl>
-        <EnergyCallout node="solar" label="Solare" watts={power.solar} />
-        <EnergyCallout node="home" label="Casa" watts={power.home} />
-        <EnergyCallout node="battery" label="Batterie" watts={power.battery} level={level} />
-        <EnergyCallout node="grid" label="Rete" watts={power.grid} />
-      </dl>
+      <ul>
+        <EnergyCallout
+          node="solar"
+          label="Solare"
+          entityId={entities.solar[0]}
+          watts={power.solar}
+        />
+        <EnergyCallout node="home" label="Casa" entityId={entities.home[0]} watts={power.home} />
+        <EnergyCallout
+          node="battery"
+          label="Batterie"
+          entityId={entities.battery[0]}
+          watts={power.battery}
+          level={level}
+        />
+        <EnergyCallout node="grid" label="Rete" entityId={entities.grid[0]} watts={power.grid} />
+      </ul>
     </div>
   );
 }

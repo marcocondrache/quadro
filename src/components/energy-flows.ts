@@ -26,11 +26,11 @@ export function energyFlows(power: EnergyPower): Partial<Record<EnergyNode, Ener
   if (solar >= idleWatts) {
     flows.solar = { color: colors.solar, reversed: false };
   }
-  if (Math.abs(battery) >= idleWatts) {
+  if (!isIdle(battery)) {
     const charging = battery < 0;
     flows.battery = { color: charging ? mainColor : colors.battery, reversed: charging };
   }
-  if (Math.abs(grid) >= idleWatts) {
+  if (!isIdle(grid)) {
     const exporting = grid < 0;
     flows.grid = { color: exporting ? mainColor : colors.grid, reversed: exporting };
   }
@@ -38,6 +38,24 @@ export function energyFlows(power: EnergyPower): Partial<Record<EnergyNode, Ener
     flows.home = { color: mainColor, reversed: false };
   }
   return flows;
+}
+
+/** Says in words which way the battery and the grid go, which the cables show only in motion. */
+export function flowDirection(node: EnergyNode, watts: number): string | undefined {
+  if (isIdle(watts)) {
+    return undefined;
+  }
+  if (node === "battery") {
+    return watts < 0 ? "In carica" : "In scarica";
+  }
+  if (node === "grid") {
+    return watts < 0 ? "Immissione" : "Prelievo";
+  }
+  return undefined;
+}
+
+function isIdle(watts: number): boolean {
+  return Math.abs(watts) < idleWatts;
 }
 
 function mainSourceColor(solar: number, battery: number, grid: number): string {
