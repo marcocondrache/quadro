@@ -12,6 +12,8 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-router": "^1.170.35",
+    "@ui-sdk/core": "^0.1.0-beta.25",
+    "@ui-sdk/react": "^0.1.0-beta.25",
     "home-assistant-js-websocket": "^9.6.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
