@@ -1,0 +1,23 @@
+[tools]
+bun = "latest"
+node = "latest"
+viteplus = "1.6.0"
+
+[tasks.install]
+description = "Install dependencies"
+run = "vp install"
+
+[tasks.dev]
+description = "Run the standalone dev server against the HA instance in .env.local"
+depends = ["install"]
+run = "vp dev"
+
+[tasks.check]
+description = "Format, lint, and type-check"
+depends = ["install"]
+run = "vp check"
+
+[tasks.build]
+description = "Build the panel module into dist/"
+depends = ["install"]
+run = "vp run build"
