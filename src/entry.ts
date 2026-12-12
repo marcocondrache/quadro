@@ -1,4 +1,3 @@
-// Home Assistant loads nido.js with a ?v= cache buster. Chunks that import
-// shared code from the entry would request it without the query and evaluate
-// a second copy, so the entry only loads the panel and exports nothing.
+// Built as boot.js and loaded by public/nido.js under a fresh URL. Chunks never
+// import from it, because a second URL for the same code would evaluate it twice.
 void import("./panel");

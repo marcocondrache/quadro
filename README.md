@@ -17,9 +17,10 @@ More-info dialogs and the sidebar toggle only work inside Home Assistant.
 ## Deployment
 
 Releases publish `ghcr.io/marcocondrache/nido`: nginx serving the build on
-port 8080. `nido.js` is revalidated on every load and the hashed chunks are
-cached for good, so a new release shows up on the next page load without
-restarting Home Assistant. Everything is served with CORS, because Home
+port 8080. `nido.js` is a small loader that fetches `boot.js` under a fresh URL
+on every load, and everything else is content-hashed, so a new release shows up
+on the next page load without restarting Home Assistant, even if a proxy caches
+`nido.js`. Everything is served with CORS, because Home
 Assistant loads the module from its own origin.
 
 Register the panel once in Home Assistant's `configuration.yaml`:

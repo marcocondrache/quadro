@@ -47,7 +47,7 @@ export default defineConfig({
       // index.html is only the standalone dev shell; the build is the panel module.
       input: path.resolve(import.meta.dirname, "src/entry.ts"),
       output: {
-        entryFileNames: "nido.js",
+        entryFileNames: "boot.js",
         chunkFileNames: "chunks/[name]-[hash].js",
         assetFileNames: "assets/[name]-[hash][extname]",
       },
