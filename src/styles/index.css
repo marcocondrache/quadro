@@ -1,12 +1,64 @@
 @import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 @import "@ui-sdk/core/web.css" layer(components);
+@import "@fontsource-variable/inter/wght.css";
+
+/* Sampled from the Home section of the Tesla app. */
+@theme {
+  --color-canvas: #161718;
+  --color-raised: #242526;
+  --color-line: #2d2d2d;
+  --color-control: #6b6c6c;
+  --color-ink: #f3f3f3;
+  --color-ink-muted: #8a8b8b;
+  --color-accent: #3d6be2;
+  --color-battery: #04ac5d;
+  --color-solar: #ffc107;
+  --color-danger: #f65555;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Inter needs a little more than 500 to match the weight of Tesla's Universal Sans. */
+  --font-weight-medium: 560;
+
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-title--letter-spacing: -0.012em;
+  --text-title--font-weight: var(--font-weight-medium);
+  --text-row: 1.25rem;
+  --text-row--line-height: 1.625rem;
+  --text-row--letter-spacing: -0.012em;
+  --text-row--font-weight: var(--font-weight-medium);
+  --text-detail: 0.9375rem;
+  --text-detail--line-height: 1.375rem;
+  --text-detail--letter-spacing: 0.015em;
+  --text-detail--font-weight: var(--font-weight-medium);
+  --text-label: 0.75rem;
+  --text-label--line-height: 1rem;
+  --text-label--letter-spacing: 0.03em;
+  --text-label--font-weight: var(--font-weight-medium);
+}
 
 :root {
   color-scheme: dark;
-  font-family: ui-sans-serif, system-ui, sans-serif;
+
+  --ui-background: var(--color-canvas);
+  --ui-foreground: var(--color-ink);
+  --ui-muted: var(--color-raised);
+  --ui-muted-foreground: var(--color-ink-muted);
+  --ui-border: var(--color-line);
+  --ui-input: var(--color-control);
+  --ui-primary: var(--color-accent);
+  --ui-primary-foreground: #fff;
+  --ui-destructive: var(--color-danger);
+  --ui-ring: var(--color-ink-muted);
+  --ui-ring-border: var(--color-ink-muted);
+  --ui-radius: 0.375rem;
+  --ui-font-size: 0.9375rem;
+  --ui-font-sans: var(--font-sans);
 }
 
 body {
   margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
 }

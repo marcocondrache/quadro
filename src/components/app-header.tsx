@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { useHassActions, useNarrow } from "@/lib/hass/hooks";
 
 export function AppHeader() {
@@ -6,37 +5,28 @@ export function AppHeader() {
   const { toggleMenu } = useHassActions();
 
   return (
-    <header className="flex items-center gap-4 px-4 py-3">
+    <header className="flex items-center justify-between px-7 pt-6 pb-4 md:px-10">
+      <span className="text-title">Nido</span>
       {narrow && (
         <button
           type="button"
           aria-label="Apri il menu"
           onClick={toggleMenu}
-          className="-ml-2 rounded-lg p-2 text-neutral-300 hover:bg-neutral-800"
+          className="-mr-2.5 rounded-lg p-2.5 hover:bg-raised"
         >
           <svg
             viewBox="0 0 24 24"
-            className="size-5"
+            className="size-6"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2"
+            strokeWidth="1.75"
             strokeLinecap="round"
+            aria-hidden="true"
           >
-            <path d="M4 7h16M4 12h16M4 17h16" />
+            <path d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
       )}
-      <span className="text-lg font-semibold">Nido</span>
-      <nav className="flex gap-4 text-sm">
-        <Link
-          to="/"
-          className="no-underline"
-          activeProps={{ className: "text-neutral-100" }}
-          inactiveProps={{ className: "text-neutral-400" }}
-        >
-          Panoramica
-        </Link>
-      </nav>
     </header>
   );
 }

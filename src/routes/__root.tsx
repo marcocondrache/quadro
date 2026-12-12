@@ -1,15 +1,21 @@
 import { createRootRoute, Outlet } from "@tanstack/react-router";
 import { AppHeader } from "@/components/app-header";
+import { AppNav } from "@/components/app-nav";
 
 export const Route = createRootRoute({ component: RootLayout });
 
 function RootLayout() {
   return (
-    <div className="min-h-dvh bg-neutral-950 text-neutral-100">
+    <div className="min-h-dvh bg-canvas font-sans text-ink antialiased">
       <AppHeader />
-      <main className="px-4 pb-8">
-        <Outlet />
-      </main>
+      <div className="md:grid md:grid-cols-[minmax(16rem,24rem)_1fr] md:gap-8">
+        <div className="px-2 md:px-5">
+          <AppNav />
+        </div>
+        <main className="px-7 py-6 md:py-4 md:pr-10 md:pl-0">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }
