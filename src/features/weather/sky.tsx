@@ -34,7 +34,7 @@ export function Sky({ sky, weather }: { sky: SkyState; weather: Weather }) {
           opacity: visibility * Math.max(0, 1 - 1.15 * overcast),
         }}
       >
-        {body === "sun" ? <Sun /> : <Moon phase={moonPhase} />}
+        {body === "sun" ? <Sun dusk={dusk} /> : <Moon phase={moonPhase} />}
       </div>
       {weather.clouds > 0 && <Clouds opacity={weather.clouds * (0.25 + 0.4 * daylight)} />}
       {weather.lightning && (
@@ -63,9 +63,34 @@ function SkyLayer({ className, opacity }: { className: string; opacity: number }
   return <div className={`${skyArea} ${className}`} style={{ opacity }} />;
 }
 
-function Sun() {
+/**
+ * How the glow of the sun fades, sampled from the Tesla app. It takes this many
+ * stops to follow the falloff of real light, so that no edge or ring shows.
+ */
+const sunFalloff = `radial-gradient(closest-side, ${[
+  "rgb(0 0 0 / 97%)",
+  "rgb(0 0 0 / 94%) 5%",
+  "rgb(0 0 0 / 85%) 11%",
+  "rgb(0 0 0 / 70%) 18%",
+  "rgb(0 0 0 / 57%) 25%",
+  "rgb(0 0 0 / 40%) 36%",
+  "rgb(0 0 0 / 25%) 47%",
+  "rgb(0 0 0 / 15%) 59%",
+  "rgb(0 0 0 / 7%) 74%",
+  "rgb(0 0 0 / 2%) 89%",
+  "transparent",
+].join()})`;
+
+/** A cool white core in a pale glow, which turns warm near the horizon. */
+function Sun({ dusk }: { dusk: number }) {
   return (
-    <div className="absolute size-56 -translate-1/2 bg-[radial-gradient(closest-side,#fffdf0_8%,#fff3b8b3_14%,#ffeeb04d_26%,#ffeeb01a_50%,transparent)] md:size-80" />
+    <div
+      className="absolute h-36 w-32 -translate-1/2 bg-[radial-gradient(closest-side,var(--color-sun-core),transparent_18%)] md:h-72 md:w-64"
+      style={{
+        backgroundColor: `color-mix(in oklab, var(--color-sun-dusk) ${dusk * 100}%, var(--color-sun-glow))`,
+        maskImage: sunFalloff,
+      }}
+    />
   );
 }
 

@@ -23,6 +23,9 @@
   --color-sky-dusk: #c9744a;
   --color-sky-night: #1d2836;
   --color-sky-overcast: #5d6670;
+  --color-sun-core: #e8ecf0;
+  --color-sun-glow: #e9eccd;
+  --color-sun-dusk: #f5b778;
 
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   /* Inter needs a little more than 500 to match the weight of Tesla's Universal Sans. */
