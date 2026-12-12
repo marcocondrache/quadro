@@ -305,6 +305,74 @@ def add_module(slope, u, v, mats):
     plate("Module cells", 0.018, (0.15, 0.163), mats["solar"])
 
 
+# --- House -------------------------------------------------------------------
+
+PITCH = math.radians(31)
+OVERHANG = 0.35
+ROOF_THICKNESS = 0.16
+
+
+def gable_house(x, y, wall_top, mats):
+    """A box with a pitched roof whose ridge runs along X. Returns the walls and the front slope."""
+    middle = (y[0] + y[1]) / 2
+    rise = math.tan(PITCH)
+
+    def top(distance):
+        return wall_top + rise * ((y[1] - y[0]) / 2 - distance)
+
+    def outline(at):
+        return [
+            (at, y[0], 0),
+            (at, y[1], 0),
+            (at, y[1], wall_top),
+            (at, middle, top(0)),
+            (at, y[0], wall_top),
+        ]
+
+    walls = prism("Walls", outline(x[0]), outline(x[1]), mats["wall"])
+
+    half = (y[1] - y[0]) / 2 + OVERHANG
+    ends = (x[0] - OVERHANG, x[1] + OVERHANG)
+
+    def section(at):
+        upper = [(middle - half, top(half)), (middle, top(0)), (middle + half, top(half))]
+        lower = [(a, z) for a, z in reversed(upper)]
+        return [(at, a, z + ROOF_THICKNESS) for a, z in upper] + [(at, a, z) for a, z in lower]
+
+    prism("Roof", section(ends[0]), section(ends[1]), mats["roof"], 0.012)
+
+    eaves = (middle - half, top(half) + ROOF_THICKNESS)
+    ridge = (middle, top(0) + ROOF_THICKNESS)
+    slope = Slope((ends[0], *eaves), (ends[1], *eaves), (ends[0], *ridge))
+    seams(slope, mats)
+    return walls, slope
+
+
+def seams(slope, mats):
+    """The raised joints of a metal roof."""
+    spacing = 0.53
+    for i in range(1, int(slope.width / spacing)):
+        u = i * spacing
+        corners = [(u, 0), (u + 0.025, 0), (u + 0.025, slope.length), (u, slope.length)]
+        prism(
+            "Seam",
+            [slope.at(*corner, 0) for corner in corners],
+            [slope.at(*corner, 0.035) for corner in corners],
+            mats["roof"],
+        )
+
+
+def solar_array(slope, columns, rows, mats):
+    width, height, gap = 1.13, 1.62, 0.025
+    u0 = (slope.width - columns * (width + gap) + gap) / 2
+    v0 = (slope.length - rows * (height + gap) + gap) / 2
+    for column in range(columns):
+        for row in range(rows):
+            u = u0 + column * (width + gap)
+            v = v0 + row * (height + gap)
+            add_module(slope, (u, u + width), (v, v + height), mats)
+
+
 # --- Scene -------------------------------------------------------------------
 
 
