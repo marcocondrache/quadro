@@ -1,4 +1,4 @@
-import { useEnergyPreferences, type EnergyPreferences } from "./energy-preferences";
+import { statisticsOf, useEnergyPreferences, type EnergyPreferences } from "./energy-preferences";
 
 export type EnergyNode = "solar" | "battery" | "grid" | "home";
 
@@ -16,9 +16,8 @@ const noEntities: EnergyEntities = {
   batteryLevel: undefined,
 };
 
-function energyEntities({ energy_sources: sources }: EnergyPreferences): EnergyEntities {
-  const powerOf = (node: EnergyNode) =>
-    sources.flatMap(({ type, stat_rate }) => (type === node && stat_rate ? [stat_rate] : []));
+function energyEntities(preferences: EnergyPreferences): EnergyEntities {
+  const powerOf = (node: EnergyNode) => statisticsOf(preferences, node, "stat_rate");
 
   return {
     power: {
@@ -27,7 +26,7 @@ function energyEntities({ energy_sources: sources }: EnergyPreferences): EnergyE
       grid: powerOf("grid"),
       home: powerOf("home"),
     },
-    batteryLevel: sources.find(({ stat_soc }) => stat_soc)?.stat_soc,
+    batteryLevel: preferences.energy_sources.find(({ stat_soc }) => stat_soc)?.stat_soc,
   };
 }
 

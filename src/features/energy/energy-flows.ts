@@ -1,4 +1,5 @@
 import type { EnergyNode } from "./energy-entities";
+import { energyNodes } from "./energy-nodes";
 
 export type EnergyPower = Record<EnergyNode, number | undefined>;
 
@@ -11,12 +12,6 @@ export interface EnergyFlow {
 /** Below this the sensors are noise and the readings round to zero. */
 const idleWatts = 50;
 
-const colors = {
-  solar: "var(--color-solar)",
-  battery: "var(--color-battery)",
-  grid: "var(--color-grid)",
-};
-
 /** What runs through each cable. Energy that leaves the inverter has the color of its main source. */
 export function energyFlows(power: EnergyPower): Partial<Record<EnergyNode, EnergyFlow>> {
   const { solar = 0, battery = 0, grid = 0, home = 0 } = power;
@@ -24,15 +19,15 @@ export function energyFlows(power: EnergyPower): Partial<Record<EnergyNode, Ener
   const flows: Partial<Record<EnergyNode, EnergyFlow>> = {};
 
   if (solar >= idleWatts) {
-    flows.solar = { color: colors.solar, reversed: false };
+    flows.solar = { color: energyNodes.solar.color, reversed: false };
   }
   if (!isIdle(battery)) {
     const charging = battery < 0;
-    flows.battery = { color: charging ? mainColor : colors.battery, reversed: charging };
+    flows.battery = { color: charging ? mainColor : energyNodes.battery.color, reversed: charging };
   }
   if (!isIdle(grid)) {
     const exporting = grid < 0;
-    flows.grid = { color: exporting ? mainColor : colors.grid, reversed: exporting };
+    flows.grid = { color: exporting ? mainColor : energyNodes.grid.color, reversed: exporting };
   }
   if (home >= idleWatts) {
     flows.home = { color: mainColor, reversed: false };
@@ -60,7 +55,7 @@ function isIdle(watts: number): boolean {
 
 function mainSourceColor(solar: number, battery: number, grid: number): string {
   if (solar >= battery && solar >= grid) {
-    return colors.solar;
+    return energyNodes.solar.color;
   }
-  return battery >= grid ? colors.battery : colors.grid;
+  return battery >= grid ? energyNodes.battery.color : energyNodes.grid.color;
 }

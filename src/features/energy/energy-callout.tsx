@@ -3,6 +3,7 @@ import { Callout } from "@/features/house/callout";
 import { formatKilowatts } from "@/lib/format";
 import type { EnergyNode } from "./energy-entities";
 import { flowDirection } from "./energy-flows";
+import { energyNodes } from "./energy-nodes";
 
 const placements = {
   solar: "above-right",
@@ -13,7 +14,6 @@ const placements = {
 
 interface EnergyCalloutProps {
   node: EnergyNode;
-  label: string;
   /** Opened on tap. */
   entityId: string;
   watts: number | undefined;
@@ -21,7 +21,7 @@ interface EnergyCalloutProps {
   level?: string;
 }
 
-export function EnergyCallout({ node, label, entityId, watts, level }: EnergyCalloutProps) {
+export function EnergyCallout({ node, entityId, watts, level }: EnergyCalloutProps) {
   if (watts === undefined) {
     return null;
   }
@@ -35,7 +35,7 @@ export function EnergyCallout({ node, label, entityId, watts, level }: EnergyCal
       artwork={layout}
       placement={placements[node]}
       value={hasLevel ? `${power} · ${level}%` : power}
-      label={label}
+      label={energyNodes[node].label}
       detail={flowDirection(node, watts)}
       entityId={entityId}
     />

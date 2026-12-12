@@ -45,16 +45,15 @@ export function EnergyHouse() {
         );
       })}
     >
-      <EnergyCallout node="solar" label="Solare" entityId={entities.solar[0]} watts={power.solar} />
-      <EnergyCallout node="home" label="Casa" entityId={entities.home[0]} watts={power.home} />
+      <EnergyCallout node="solar" entityId={entities.solar[0]} watts={power.solar} />
+      <EnergyCallout node="home" entityId={entities.home[0]} watts={power.home} />
       <EnergyCallout
         node="battery"
-        label="Batterie"
         entityId={entities.battery[0]}
         watts={power.battery}
         level={level}
       />
-      <EnergyCallout node="grid" label="Rete" entityId={entities.grid[0]} watts={power.grid} />
+      <EnergyCallout node="grid" entityId={entities.grid[0]} watts={power.grid} />
     </HouseScene>
   );
 }

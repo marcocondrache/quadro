@@ -1,16 +1,14 @@
 import type { Connection } from "home-assistant-js-websocket";
 import { useConnection } from "@/lib/hass/hooks";
-import { Observable, useObservable } from "@/lib/observable";
-import { useEnergyPreferences, type EnergyPreferences } from "./energy-preferences";
-
-/** The recorder compiles statistics every 5 minutes, so asking sooner brings nothing new. */
-const refreshEvery = 5 * 60 * 1000;
-
-function solarStatistics({ energy_sources: sources }: EnergyPreferences): string[] {
-  return sources.flatMap(({ type, stat_energy_from }) =>
-    type === "solar" && stat_energy_from ? [stat_energy_from] : [],
-  );
-}
+import { useObservable } from "@/lib/observable";
+import { Polled } from "@/lib/polled";
+import {
+  noPreferences,
+  statisticsOf,
+  useEnergyPreferences,
+  type EnergyPreferences,
+} from "./energy-preferences";
+import { statisticsInterval } from "./statistics";
 
 /** How much a total has grown since midnight, or null before its first statistic of the day. */
 async function fetchTodayKwh(connection: Connection, statisticId: string): Promise<number | null> {
@@ -35,52 +33,16 @@ async function fetchSolarToday(
   return known.length > 0 ? known.reduce((sum, change) => sum + change, 0) : undefined;
 }
 
-/**
- * Today's solar production, shared by everything that shows it. It refreshes only
- * while something does, and keeps the last value for the next page that asks.
- */
-class SolarToday extends Observable<number | undefined> {
-  readonly #connection: Connection;
-  readonly #statisticIds: string[];
-  #fetchedAt = -Infinity;
-  #timer: ReturnType<typeof setTimeout> | undefined;
-
-  constructor(connection: Connection, statisticIds: string[]) {
-    super(undefined);
-    this.#connection = connection;
-    this.#statisticIds = statisticIds;
-  }
-
-  protected override onObserved() {
-    const wait = Math.max(0, this.#fetchedAt + refreshEvery - Date.now());
-    this.#timer = setTimeout(this.#refresh, wait);
-  }
-
-  protected override onUnobserved() {
-    clearTimeout(this.#timer);
-  }
-
-  #refresh = () => {
-    this.#fetchedAt = Date.now();
-    this.#timer = setTimeout(this.#refresh, refreshEvery);
-    fetchSolarToday(this.#connection, this.#statisticIds).then(
-      (kwh) => this.publish(kwh),
-      (error: unknown) => {
-        console.error("Could not read today's solar production", error);
-        // An old value could be yesterday's, shown as today's.
-        this.publish(undefined);
-      },
-    );
-  };
-}
-
-const noPreferences: EnergyPreferences = { energy_sources: [] };
+type SolarToday = Polled<number | undefined>;
 
 // Keyed by the preferences, so new ones bring a new total, as after a reconnect.
 const stores = new WeakMap<EnergyPreferences, SolarToday>();
 
 function solarTodayOf(connection: Connection, preferences: EnergyPreferences): SolarToday {
-  const store = stores.get(preferences) ?? new SolarToday(connection, solarStatistics(preferences));
+  const statisticIds = statisticsOf(preferences, "solar", "stat_energy_from");
+  const store =
+    stores.get(preferences) ??
+    new Polled(() => fetchSolarToday(connection, statisticIds), statisticsInterval);
   stores.set(preferences, store);
   return store;
 }

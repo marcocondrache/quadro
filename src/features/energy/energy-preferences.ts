@@ -15,6 +15,22 @@ export interface EnergyPreferences {
   energy_sources: EnergySource[];
 }
 
+export const noPreferences: EnergyPreferences = { energy_sources: [] };
+
+type StatisticField = Exclude<keyof EnergySource, "type">;
+
+/** The statistics that every source of a type has in a field. */
+export function statisticsOf(
+  { energy_sources: sources }: EnergyPreferences,
+  type: string,
+  field: StatisticField,
+): string[] {
+  return sources.flatMap((source) => {
+    const statisticId = source[field];
+    return source.type === type && statisticId ? [statisticId] : [];
+  });
+}
+
 const firstRetryDelay = 1000;
 const longestRetryDelay = 30_000;
 
