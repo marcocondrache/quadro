@@ -33,7 +33,7 @@ panel_custom:
     sidebar_icon: mdi:home-variant
     module_url: https://nido.labx.sh/nido.js
     embed_iframe: true
-    trust_external: true
+    trust_external_script: true
 ```
 
 The panel runs in an iframe so Home Assistant's styles and element registry

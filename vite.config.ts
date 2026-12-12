@@ -50,6 +50,9 @@ export default defineConfig({
         entryFileNames: "boot.js",
         chunkFileNames: "chunks/[name]-[hash].js",
         assetFileNames: "assets/[name]-[hash][extname]",
+        // Left in boot.js, Vite's preload helper makes every chunk import
+        // boot.js by its plain URL, outside the loader's cache busting.
+        manualChunks: (id) => (id.includes("vite/preload-helper") ? "preload-helper" : undefined),
       },
     },
   },
