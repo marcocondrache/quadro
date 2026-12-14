@@ -6,9 +6,9 @@ quadro is a React home control panel, a Next.js app that talks to Home Assistant
 
 - `src/app/`: the App Router. `layout.tsx` holds the frame around every page; each `page.tsx` starts with `"use client"` and stays thin.
 - `src/layout/`: the header, the navigation and the page titles around every page.
-- `src/features/`: one folder per subject, with its components and the hooks that read its data: `account`, the sign-in and the session around every page, `controls`, `energy`, `heating`, `weather`, and `house`, the scene the others draw on.
-- `src/components/`: controls shared by the features and the layout, built on ui-sdk.
-- `src/lib/`: formatting and `observable.ts`, the base of every store kept outside React.
+- `src/features/`: one folder per subject, with its components and the hooks that read its data: `account`, the sign-in, the session around every page and the settings, `controls`, `media`, `heating`, `cleaning`, the robot, `energy`, `weather`, `schedules`, the automations, `notifications`, the bell and "Avvisi", and `house`, the scene the others draw on. A subject's entities are in its `*-settings.ts`; add them to `account/used-entities.ts` too.
+- `src/components/`: controls shared by the features and the layout, built on ui-sdk: `Row` for menu rows, `Card` with its split `CardActions`, `Tile` for the overview on wide screens, `ToggleSwitch`, `Segmented`, `IconButton` and `ConfirmDialog`.
+- `src/lib/`: formatting, `observable.ts`, the base of every store kept outside React, `polled.ts` for values fetched again while observed, `clock.ts` for the time by the minute, `use-requested.ts` to show what was asked until an entity reports it, and `use-wide-screen.ts` for content whose hooks must not run on phones.
 - `src/lib/hass/`: the store, its React hooks, the tokens of the sign-in and the connection to Home Assistant.
 - `src/assets/`: images bundled with the app. The `energy-house`, `heating-house` and `controls-house` images and JSON are rendered by `artwork/energy_house.py`, `artwork/heating_house.py` and `artwork/controls_house.py`; change the model, not the files. The clouds, rain and snow come from `artwork/weather.py`.
 - `artwork/`: Blender models. `energy_house.py` is the generic house of the energy view, `heating_house.py` is the same house without its roof for the heating view, `controls_house.py` is the house behind its gates for the controls view, `kit.py` has the helpers to build a house and render it.

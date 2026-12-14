@@ -50,9 +50,10 @@ follow the weather entity, and `mise run artwork:weather` draws their textures.
 ### Energy
 
 The energy page shows where the energy of the sun, the house, the batteries and
-the grid came from and went, today or over the last 7 or 30 days. It reads the
-recorder's statistics of the sensors in the Energy dashboard: the powers draw the
-curves of the day, and the energy counters give the totals and the daily bars.
+the grid came from and went, today, over the last 7 or 30 days, or month by month
+over this year. It reads the recorder's statistics of the sensors in the Energy
+dashboard: the powers draw the curves of the day, and the energy counters give
+the totals and the daily and monthly bars.
 
 The counters don't say which source fed what, so the page works it out for each
 hour as the Energy dashboard does: what is exported or stored comes from the sun
@@ -82,6 +83,24 @@ by `mise run artwork:controls`. The entities are in
 
 Both gates ask for a confirmation first. No sensor says whether they are open,
 so the view only shows that the command was sent.
+
+## Settings
+
+Each feature reads its entities from a settings file. Fill these in for the
+house; what is left empty is left out of the pages:
+
+- `src/features/media/media-settings.ts`: the TVs and speakers, the apps that
+  play on each, their remotes and Spotify's names for them, and the favorites.
+  While it lists no players, every `media_player` is a player of its own.
+- `src/features/cleaning/cleaning-settings.ts`: the robot's battery, room, error
+  and consumable sensors, the rooms to choose from, and Italian names for its
+  speeds and errors.
+- `src/features/schedules/schedules-settings.ts`: the automations of "Programmi",
+  by subject. While none is listed, the page shows every automation.
+
+Two parts of the energy page come from Home Assistant's Energy dashboard rather
+than from quadro: "Risparmio" appears once a grid price is set on the grid, and
+"Previsione" and Meteo's "Sole" once a solar forecast is set on the panels.
 
 ## Deployment
 
