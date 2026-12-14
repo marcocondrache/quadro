@@ -14,14 +14,12 @@ const placements = {
 
 interface EnergyCalloutProps {
   node: EnergyNode;
-  /** Opened on tap. */
-  entityId: string;
   watts: number | undefined;
   /** How full the battery is, in percent. */
   level?: string;
 }
 
-export function EnergyCallout({ node, entityId, watts, level }: EnergyCalloutProps) {
+export function EnergyCallout({ node, watts, level }: EnergyCalloutProps) {
   if (watts === undefined) {
     return null;
   }
@@ -37,7 +35,6 @@ export function EnergyCallout({ node, entityId, watts, level }: EnergyCalloutPro
       value={hasLevel ? `${power} · ${level}%` : power}
       label={energyNodes[node].label}
       detail={flowDirection(node, watts)}
-      entityId={entityId}
     />
   );
 }

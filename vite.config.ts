@@ -12,9 +12,6 @@ const readonlyPatterns = [
 ];
 
 export default defineConfig({
-  // Home Assistant loads the panel from wherever it is hosted, so chunks and
-  // assets must resolve against the module URL rather than a fixed base.
-  base: "./",
   fmt: {
     ignorePatterns: readonlyPatterns,
   },
@@ -47,17 +44,5 @@ export default defineConfig({
   },
   build: {
     target: "es2023",
-    rolldownOptions: {
-      // index.html is only the standalone dev shell; the build is the panel module.
-      input: path.resolve(import.meta.dirname, "src/panel/boot.ts"),
-      output: {
-        entryFileNames: "boot.js",
-        chunkFileNames: "chunks/[name]-[hash].js",
-        assetFileNames: "assets/[name]-[hash][extname]",
-        // Left in boot.js, Vite's preload helper makes every chunk import
-        // boot.js by its plain URL, outside the loader's cache busting.
-        manualChunks: (id) => (id.includes("vite/preload-helper") ? "preload-helper" : undefined),
-      },
-    },
   },
 });

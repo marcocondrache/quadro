@@ -3,7 +3,6 @@ export const heatingSettings = {
   entities: {
     /** The outdoor unit, measured on its own circuit. */
     power: "sensor.quadro_pompa_di_calore_power",
-    energyToday: "sensor.quadro_pompa_di_calore_today_energy",
     outsideTemperature: "sensor.esterno_sensore_temperature",
     /** They open the circuits of the floor. */
     thermostats: [

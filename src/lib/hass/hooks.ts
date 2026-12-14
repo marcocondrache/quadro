@@ -1,4 +1,4 @@
-import type { HassEntity } from "home-assistant-js-websocket";
+import { callService, type HassEntity } from "home-assistant-js-websocket";
 import { useSyncExternalStore } from "react";
 import { useHassStore } from "./context";
 import type { HassState } from "./store";
@@ -22,20 +22,12 @@ export function useUser() {
   return useHassValue((state) => state.user);
 }
 
-export function useNarrow() {
-  return useHassValue((state) => state.narrow);
-}
-
-export function useHassActions() {
-  return useHassStore().actions;
-}
-
-/** Calls a service on some entities. Resolves to false when it fails: Home Assistant shows why. */
+/** Calls a service on some entities. Resolves to false when it fails. */
 export function useEntityService() {
-  const { callService } = useHassActions();
+  const { connection } = useHassStore();
 
   return (domain: string, service: string, entityId: string | string[]): Promise<boolean> =>
-    callService(domain, service, {}, { entity_id: entityId }).then(
+    callService(connection, domain, service, {}, { entity_id: entityId }).then(
       () => true,
       () => false,
     );
@@ -45,7 +37,7 @@ export function isAvailable(entity: HassEntity | undefined): entity is HassEntit
   return entity !== undefined && entity.state !== "unavailable";
 }
 
-/** For websocket calls the actions don't cover: history, statistics, energy. */
+/** For websocket calls beyond the entities: history, statistics, energy. */
 export function useConnection() {
   return useHassStore().connection;
 }

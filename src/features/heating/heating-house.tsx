@@ -47,7 +47,6 @@ export function HeatingHouse() {
             placement="above-right"
             value={indoorLabels[activity]}
             label="Unità interna"
-            entityId={entities.energyToday}
           />
           <OutdoorUnitCallout activity={activity} />
         </>
@@ -117,7 +116,6 @@ function FloorCallout() {
         value={`${Math.round(water)}°`}
         label="Acqua pavimento"
         detail="Da curva climatica"
-        entityId={entities.outsideTemperature}
       />
     )
   );
@@ -136,7 +134,6 @@ function OutdoorUnitCallout({ activity }: { activity: HeatPumpActivity }) {
         value={formatKilowatts(watts)}
         label="Unità esterna"
         detail={outdoorLabel(activity)}
-        entityId={entities.power}
       />
     )
   );

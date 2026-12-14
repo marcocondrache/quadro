@@ -1,5 +1,4 @@
 import {
-  callService,
   createConnection,
   createLongLivedTokenAuth,
   getUser,
@@ -7,21 +6,13 @@ import {
 } from "home-assistant-js-websocket";
 import { HassStore } from "./store";
 
-/** Connects straight to Home Assistant, for running nido outside the frontend. */
+/** Connects to Home Assistant's websocket API with a long-lived access token. */
 export async function connectDirect(hassUrl: string, token: string): Promise<HassStore> {
   const connection = await createConnection({
     auth: createLongLivedTokenAuth(hassUrl, token),
   });
 
-  const store = new HassStore(connection, {
-    callService: (domain, service, data, target) =>
-      callService(connection, domain, service, data, target),
-    openMoreInfo: (entityId) => {
-      console.info(`more-info for ${entityId} only opens inside Home Assistant`);
-    },
-    toggleMenu: () => {},
-  });
-
+  const store = new HassStore(connection);
   subscribeEntities(connection, (states) => store.update({ states }));
   store.update({ user: await getUser(connection) });
 

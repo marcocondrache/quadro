@@ -1,6 +1,5 @@
-import { Row } from "@/components/row";
 import { formatDegrees } from "@/lib/format";
-import { useEntity, useHassActions } from "@/lib/hass/hooks";
+import { useEntity } from "@/lib/hass/hooks";
 import { heatingSettings } from "./heating-settings";
 
 export function HeatingZones() {
@@ -19,21 +18,20 @@ export function HeatingZones() {
 }
 
 function HeatingZone({ label, entityId }: { label: string; entityId: string }) {
-  const { openMoreInfo } = useHassActions();
   const { current_temperature: current, temperature: target } =
     useEntity(entityId)?.attributes ?? {};
 
   return (
-    <Row
-      onClick={() => openMoreInfo(entityId)}
-      className="-mx-3 w-[calc(100%+1.5rem)] px-3 py-4"
-      title={label}
-      detail={typeof target === "number" ? `Impostata a ${formatDegrees(target)}` : undefined}
-      trailing={
-        <span className="text-title tabular-nums">
-          {typeof current === "number" ? formatDegrees(current) : "–"}
+    <div className="flex items-center gap-4 py-4 text-row">
+      <span className="min-w-0 flex-1">
+        <span className="block">{label}</span>
+        <span className="block min-h-[1lh] text-detail text-ink/60">
+          {typeof target === "number" ? `Impostata a ${formatDegrees(target)}` : undefined}
         </span>
-      }
-    />
+      </span>
+      <span className="text-title tabular-nums">
+        {typeof current === "number" ? formatDegrees(current) : "–"}
+      </span>
+    </div>
   );
 }

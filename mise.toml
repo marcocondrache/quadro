@@ -8,7 +8,7 @@ description = "Install dependencies"
 run = "vp install"
 
 [tasks.dev]
-description = "Run the standalone dev server against the HA instance in .env.local"
+description = "Run the dev server against the HA instance in .env.development.local"
 depends = ["install"]
 run = "vp dev"
 
@@ -34,6 +34,6 @@ description = "Draw the cloud, rain and snow textures (needs blender)"
 run = "blender --background --python-exit-code 1 --python artwork/weather.py -- --out src/assets"
 
 [tasks.build]
-description = "Build the panel module into dist/"
+description = "Build the app into dist/"
 depends = ["install"]
 run = "vp run build"

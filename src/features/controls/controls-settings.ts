@@ -4,10 +4,6 @@ export const controlsSettings = {
     pedestrian: "button.giardino_frontale_citofono_open_wicket_gate",
     driveway: "button.giardino_frontale_citofono_operate_vehicle_gate",
   },
-  intercom: {
-    camera: "camera.giardino_frontale_citofono",
-    doorbell: "binary_sensor.giardino_frontale_citofono_doorbell",
-  },
   blind: "cover.camera_di_marco_veneziana",
   robot: "vacuum.l50s_pro_ultra",
   lights: [

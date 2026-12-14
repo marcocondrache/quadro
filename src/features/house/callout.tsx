@@ -1,6 +1,5 @@
 import { Button, type ButtonProps } from "@ui-sdk/react/button";
 import type { ReactNode } from "react";
-import { useHassActions } from "@/lib/hass/hooks";
 
 /** Above or below the artwork, and on which side of its line the text goes. */
 const placements = {
@@ -23,11 +22,11 @@ interface CalloutLineProps {
   point: number[];
   artwork: { width: number; height: number };
   placement: keyof typeof placements;
-  /** A `CalloutButton` with the same placement. */
+  /** A `CalloutButton` or a reading with the same placement. */
   children: ReactNode;
 }
 
-/** A thin line that points at a device in the artwork, with a button at its end. */
+/** A thin line that points at a device in the artwork, with its reading or button at the end. */
 export function CalloutLine({ point, artwork, placement, children }: CalloutLineProps) {
   const [x, y] = point;
   const position = {
@@ -63,21 +62,17 @@ interface CalloutProps extends Omit<CalloutLineProps, "children"> {
   value: string;
   label: string;
   detail?: string;
-  /** Opened on tap. */
-  entityId: string;
 }
 
 /** A live reading of a device in the artwork. */
-export function Callout({ value, label, detail, entityId, ...line }: CalloutProps) {
-  const { openMoreInfo } = useHassActions();
-
+export function Callout({ value, label, detail, ...line }: CalloutProps) {
   return (
     <CalloutLine {...line}>
-      <CalloutButton placement={line.placement} onClick={() => openMoreInfo(entityId)}>
+      <span className={`flex min-h-11 flex-col px-1.5 ${placements[line.placement].text}`}>
         <span className="block text-label text-ink/70 uppercase">{label}</span>
         <span className="order-first block text-detail tabular-nums md:text-row">{value}</span>
         {detail && <span className="block text-label text-ink/70">{detail}</span>}
-      </CalloutButton>
+      </span>
     </CalloutLine>
   );
 }
