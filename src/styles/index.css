@@ -79,6 +79,11 @@
     }
   }
 
+  /* The page title on wide screens, a step above the titles of its sections. */
+  --text-headline: 2rem;
+  --text-headline--line-height: 2.5rem;
+  --text-headline--letter-spacing: -0.02em;
+  --text-headline--font-weight: var(--font-weight-medium);
   --text-title: 1.5rem;
   --text-title--line-height: 2rem;
   --text-title--letter-spacing: -0.012em;

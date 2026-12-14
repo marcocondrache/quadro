@@ -26,7 +26,7 @@ export function PageHeader({ title, status, action, back = "/" }: PageHeaderProp
         >
           <CaretLeftIcon weight="bold" className="size-6" aria-hidden="true" />
         </IconButton>
-        <h1 className="text-center text-row md:text-left md:text-title">{title}</h1>
+        <h1 className="text-center text-row md:text-left md:text-headline">{title}</h1>
         <div className="flex justify-end">{action}</div>
       </div>
       {status !== undefined && (
