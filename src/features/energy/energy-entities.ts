@@ -26,7 +26,8 @@ function energyEntities(preferences: EnergyPreferences): EnergyEntities {
       grid: powerOf("grid"),
       home: powerOf("home"),
     },
-    batteryLevel: preferences.energy_sources.find(({ stat_soc }) => stat_soc)?.stat_soc,
+    batteryLevel:
+      preferences.energy_sources.find(({ stat_soc }) => stat_soc)?.stat_soc ?? undefined,
   };
 }
 

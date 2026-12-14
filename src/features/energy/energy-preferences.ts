@@ -4,10 +4,18 @@ import { Observable, useObservable } from "@/lib/observable";
 
 export interface EnergySource {
   type: string;
-  stat_energy_from?: string;
-  stat_energy_to?: string;
-  stat_rate?: string;
-  stat_soc?: string;
+  stat_energy_from?: string | null;
+  stat_energy_to?: string | null;
+  stat_rate?: string | null;
+  stat_soc?: string | null;
+  /** Grid: the price of a kWh bought, fixed or read from an entity. */
+  number_energy_price?: number | null;
+  entity_energy_price?: string | null;
+  /** Grid: the price of a kWh sold. */
+  number_energy_price_export?: number | null;
+  entity_energy_price_export?: string | null;
+  /** Solar: the config entries that forecast its production. */
+  config_entry_solar_forecast?: string[] | null;
 }
 
 /** The configuration of Home Assistant's Energy dashboard. */
@@ -17,7 +25,7 @@ export interface EnergyPreferences {
 
 export const noPreferences: EnergyPreferences = { energy_sources: [] };
 
-type StatisticField = Exclude<keyof EnergySource, "type">;
+type StatisticField = "stat_energy_from" | "stat_energy_to" | "stat_rate" | "stat_soc";
 
 /** The statistics that every source of a type has in a field. */
 export function statisticsOf(

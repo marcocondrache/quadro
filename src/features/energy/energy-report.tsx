@@ -3,18 +3,28 @@ import { formatDay, formatDecimal, formatTime, formatWeekday } from "@/lib/forma
 import { EnergyBreakdown } from "./energy-breakdown";
 import { EnergyChart } from "./energy-chart";
 import type { EnergyNode } from "./energy-entities";
+import { formatMonth, formatWholeKwh } from "./energy-format";
 import { useEnergyHistory, type EnergyPeriod } from "./energy-history";
 import { EnergyNodePicker } from "./energy-node-picker";
 import { energyNodes } from "./energy-nodes";
 import type { EnergyPaths } from "./energy-paths";
 import { EnergyPeriodPicker } from "./energy-period-picker";
+import { EnergySavings } from "./energy-savings";
 import { energySubjects, sidesOf, sideTotal, type EnergySide } from "./energy-subjects";
+import { describeTomorrow, useSolarForecast, type SolarForecast } from "./solar-forecast";
 
-const periodTitles: Record<EnergyPeriod, string> = {
-  day: "Oggi",
-  week: "Ultimi 7 giorni",
-  month: "Ultimi 30 giorni",
-};
+function periodTitle(period: EnergyPeriod): string {
+  switch (period) {
+    case "day":
+      return "Oggi";
+    case "week":
+      return "Ultimi 7 giorni";
+    case "month":
+      return "Ultimi 30 giorni";
+    case "year":
+      return String(new Date().getFullYear());
+  }
+}
 
 /** The energy of one node over a period, or at the moment selected in the chart. */
 export function EnergyReport() {
@@ -22,6 +32,8 @@ export function EnergyReport() {
   const [period, setPeriod] = useState<EnergyPeriod>("day");
   const [selected, setSelected] = useState<number>();
   const history = useEnergyHistory(period);
+  const forecast = useSolarForecast();
+  const forecastToday = node === "solar" && period === "day" ? forecast : undefined;
 
   const subject = energySubjects[node];
   const sides = sidesOf(subject);
@@ -45,7 +57,7 @@ export function EnergyReport() {
 
       <div className="mt-8 flex min-h-11 items-center justify-between gap-4">
         <h2 className="text-subtitle whitespace-nowrap tabular-nums">
-          {slot ? slotTitle(slot.start, period) : periodTitles[period]}
+          {slot ? slotTitle(slot.start, period) : periodTitle(period)}
         </h2>
         <EnergyPeriodPicker value={period} onChange={setPeriod} />
       </div>
@@ -62,14 +74,17 @@ export function EnergyReport() {
         ))}
       </dl>
 
+      {forecastToday && <ForecastSummary forecast={forecastToday} />}
+
       <EnergyChart
         slots={slots}
         period={period}
         subject={subject}
-        label={`${energyNodes[node].label}, ${periodTitles[period].toLowerCase()}`}
+        label={`${energyNodes[node].label}, ${periodTitle(period).toLowerCase()}`}
         selected={slot && selected}
         onSelect={setSelected}
         describe={describe}
+        forecast={forecastToday?.todayByHour}
       />
 
       <div className="flex flex-col gap-8 pt-4 md:flex-row">
@@ -77,7 +92,27 @@ export function EnergyReport() {
           <EnergyBreakdown key={side.label} side={side} paths={paths} unit={unit} />
         ))}
       </div>
+
+      <EnergySavings totals={history?.totals} />
     </div>
+  );
+}
+
+/** The legend of the dashed line, and what tomorrow should bring. */
+function ForecastSummary({ forecast }: { forecast: SolarForecast }) {
+  const tomorrow = describeTomorrow(forecast);
+
+  return (
+    <p className="mt-3 flex flex-wrap items-center gap-x-2 text-detail text-ink-muted tabular-nums">
+      {forecast.today !== undefined && (
+        <span className="inline-flex items-center gap-2">
+          <span className="w-4 border-t-[1.5px] border-dashed border-ink" aria-hidden="true" />
+          Previsione {formatWholeKwh(forecast.today)}
+        </span>
+      )}
+      {forecast.today !== undefined && tomorrow && <span aria-hidden="true">·</span>}
+      {tomorrow}
+    </p>
   );
 }
 
@@ -90,5 +125,8 @@ function formatReading(
 }
 
 function slotTitle(start: number, period: EnergyPeriod): string {
-  return period === "day" ? formatTime(start) : `${formatWeekday(start)} ${formatDay(start)}`;
+  if (period === "day") {
+    return formatTime(start);
+  }
+  return period === "year" ? formatMonth(start) : `${formatWeekday(start)} ${formatDay(start)}`;
 }

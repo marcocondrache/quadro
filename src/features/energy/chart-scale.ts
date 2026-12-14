@@ -12,9 +12,13 @@ export interface ChartScale {
 const mostSteps = 5;
 const smallestStep = 0.5;
 
-/** A scale with round steps that fits every slot of a subject. */
-export function chartScale(slots: EnergySlot[], { above, below }: EnergySubject): ChartScale {
-  const highest = peak(slots, above);
+/** A scale with round steps that fits every slot of a subject, and `alsoFits` above zero. */
+export function chartScale(
+  slots: EnergySlot[],
+  { above, below }: EnergySubject,
+  alsoFits = 0,
+): ChartScale {
+  const highest = Math.max(peak(slots, above), alsoFits);
   const lowest = below ? peak(slots, below) : 0;
   const step = roundStep((highest + lowest) / mostSteps);
   const stepsAbove = Math.max(1, Math.ceil(highest / step));

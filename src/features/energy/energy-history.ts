@@ -7,12 +7,12 @@ import type { EnergyMeters, EnergyPaths } from "./energy-paths";
 import { statisticsOf, useEnergyPreferences, type EnergyPreferences } from "./energy-preferences";
 import { statisticsInterval } from "./statistics";
 
-export type EnergyPeriod = "day" | "week" | "month";
+export type EnergyPeriod = "day" | "week" | "month" | "year";
 
-/** One step along the chart: 5 minutes of a day, or a day of a longer period. */
+/** One step along the chart: 5 minutes of a day, a day of a week or a month, or a month of the year. */
 export interface EnergySlot {
   start: number;
-  /** In kW for 5 minutes, in kWh for a day. Undefined without readings, as in the future. */
+  /** In kW for 5 minutes, in kWh for a day or a month. Undefined without readings, as in the future. */
   paths: EnergyPaths | undefined;
 }
 
@@ -39,10 +39,12 @@ function fetchStatistics(
   start: number,
   period: "5minute" | "hour",
   statisticIds: string[],
+  end?: number,
 ): Promise<Statistics> {
   return connection.sendMessagePromise<Statistics>({
     type: "recorder/statistics_during_period",
     start_time: new Date(start).toISOString(),
+    end_time: end === undefined ? undefined : new Date(end).toISOString(),
     period,
     statistic_ids: statisticIds,
     types: ["mean", "change"],
@@ -91,8 +93,57 @@ async function fetchDays(
   return { totals: sumPaths(slots.map(({ paths }) => paths)), slots };
 }
 
+/**
+ * The months of this year, Jan to Dec. Past months are added up from their hours
+ * once and kept in `pastMonths`, since they no longer change: only the current
+ * month is fetched again.
+ */
+async function fetchYear(
+  connection: Connection,
+  preferences: EnergyPreferences,
+  pastMonths: Map<number, EnergyPaths>,
+): Promise<EnergyHistory> {
+  const today = new Date();
+  const months = Array.from({ length: 13 }, (_, index) =>
+    new Date(today.getFullYear(), index, 1).getTime(),
+  );
+  const current = today.getMonth();
+  const energy = energyMeters(preferences);
+
+  const fetchMonth = async (index: number) => {
+    const [start, end] = [months[index], months[index + 1]];
+    const statistics = await fetchStatistics(
+      connection,
+      start,
+      "hour",
+      Object.values(energy).flat(),
+      end,
+    );
+    const hours = [...hourlyPaths(statistics, energy)];
+    return sumPaths(
+      hours.filter(([time]) => time >= start && time < end).map(([, paths]) => paths),
+    );
+  };
+
+  const keepPastMonth = async (index: number) => {
+    pastMonths.set(months[index], await fetchMonth(index));
+  };
+  const [currentMonth] = await Promise.all([
+    fetchMonth(current),
+    ...months
+      .slice(0, current)
+      .flatMap((start, index) => (pastMonths.has(start) ? [] : [keepPastMonth(index)])),
+  ]);
+
+  const slots = months.slice(0, 12).map((start, index) => ({
+    start,
+    paths: index < current ? pastMonths.get(start) : index === current ? currentMonth : undefined,
+  }));
+  return { totals: sumPaths(slots.flatMap(({ paths }) => paths ?? [])), slots };
+}
+
 /** Local midnight, some days from today. */
-function startOfDay(days: number): number {
+export function startOfDay(days: number): number {
   const date = new Date();
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days).getTime();
 }
@@ -185,6 +236,7 @@ function averages(statistics: Statistics, statisticIds: string[]): (start: numbe
 type Histories = Record<EnergyPeriod, Polled<EnergyHistory>>;
 
 function createHistories(connection: Connection, preferences: EnergyPreferences): Histories {
+  const pastMonths = new Map<number, EnergyPaths>();
   const every5Minutes = (fetch: () => Promise<EnergyHistory>) =>
     new Polled(fetch, statisticsInterval);
 
@@ -192,6 +244,7 @@ function createHistories(connection: Connection, preferences: EnergyPreferences)
     day: every5Minutes(() => fetchDay(connection, preferences)),
     week: every5Minutes(() => fetchDays(connection, preferences, 7)),
     month: every5Minutes(() => fetchDays(connection, preferences, 30)),
+    year: every5Minutes(() => fetchYear(connection, preferences, pastMonths)),
   };
 }
 
@@ -206,7 +259,10 @@ function historiesOf(connection: Connection, preferences: EnergyPreferences): Hi
 
 const unknownHistory = new Observable<EnergyHistory | undefined>(undefined);
 
-/** Where the energy of today, or of the last 7 or 30 days, came from and went. */
+/**
+ * Where the energy of today, of the last 7 or 30 days, or of this year came from
+ * and went. Every caller of a period shares its requests.
+ */
 export function useEnergyHistory(period: EnergyPeriod): EnergyHistory | undefined {
   const connection = useConnection();
   const preferences = useEnergyPreferences();

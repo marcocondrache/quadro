@@ -12,6 +12,7 @@ const periods: { value: EnergyPeriod; label: string }[] = [
   { value: "day", label: "Giorno" },
   { value: "week", label: "Settimana" },
   { value: "month", label: "Mese" },
+  { value: "year", label: "Anno" },
 ];
 
 interface EnergyPeriodPickerProps {

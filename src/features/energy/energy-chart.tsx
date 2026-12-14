@@ -2,9 +2,12 @@ import type { PointerEvent } from "react";
 import { formatDay, formatTime, formatWeekday } from "@/lib/format";
 import { chartScale, percentFromTop } from "./chart-scale";
 import { EnergyBars } from "./energy-bars";
+import { formatMonthInitial } from "./energy-format";
 import type { EnergyPeriod, EnergySlot } from "./energy-history";
 import type { EnergySubject } from "./energy-subjects";
+import { ForecastLine } from "./forecast-line";
 import { PowerAreas } from "./power-areas";
+import type { ForecastHour } from "./solar-forecast";
 
 interface EnergyChartProps {
   /** Empty until the history arrives. */
@@ -17,11 +20,15 @@ interface EnergyChartProps {
   onSelect: (index: number | undefined) => void;
   /** Reads a slot to screen readers. */
   describe: (index: number) => string;
+  /** The solar power expected through the day, dashed over the chart of a day. */
+  forecast?: ForecastHour[];
 }
 
 export function EnergyChart(props: EnergyChartProps) {
-  const { slots, period, subject, label, selected, onSelect, describe } = props;
-  const scale = chartScale(slots, subject);
+  const { slots, period, subject, label, selected, onSelect, describe, forecast } = props;
+  const forecastHours = period === "day" && slots.length > 0 ? forecast : undefined;
+  const forecastPeak = Math.max(0, ...(forecastHours ?? []).map(({ kwh }) => kwh));
+  const scale = chartScale(slots, subject, forecastPeak);
   const latest = slots.findLastIndex(({ paths }) => paths !== undefined);
   const hasData = latest >= 0;
 
@@ -37,6 +44,15 @@ export function EnergyChart(props: EnergyChartProps) {
         <PowerAreas slots={slots} subject={subject} scale={scale} />
       ) : (
         <EnergyBars slots={slots} subject={subject} scale={scale} selected={selected} />
+      )}
+
+      {forecastHours && (
+        <ForecastLine
+          hours={forecastHours}
+          from={slots[0].start}
+          slotCount={slots.length}
+          scale={scale}
+        />
       )}
 
       {hasData && (
@@ -124,6 +140,9 @@ function timeMarks(slots: EnergySlot[], period: EnergyPeriod) {
     }
     if (period === "month") {
       return index % 7 === 1 ? [{ position: middle, label: formatDay(start) }] : [];
+    }
+    if (period === "year") {
+      return [{ position: middle, label: formatMonthInitial(start) }];
     }
     const time = new Date(start);
     const isMark = time.getMinutes() === 0 && [6, 12, 18].includes(time.getHours());
