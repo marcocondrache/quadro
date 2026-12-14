@@ -21,7 +21,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   <SideNav />
                 </div>
                 {/* A container, so the grids inside follow the width of the content, not of the screen. */}
-                <main className="@container px-7 py-6 md:py-4 md:pr-10 md:pl-0">{children}</main>
+                <main className="@container px-7 pt-6 pb-16 md:pt-4 md:pr-10 md:pl-0">
+                  {children}
+                </main>
               </div>
             </div>
           </HassSession>
