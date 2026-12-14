@@ -1,4 +1,4 @@
-import { formatDecimal } from "@/lib/format";
+import { formatDecimal, joinDetails } from "@/lib/format";
 import { energyNodes } from "./energy-nodes";
 import type { EnergyPaths } from "./energy-paths";
 import { sideTotal, type EnergySide } from "./energy-subjects";
@@ -16,19 +16,28 @@ export function EnergyBreakdown({ side, paths, unit }: EnergyBreakdownProps) {
   return (
     <section className="flex-1">
       <h3 className="text-detail text-ink-muted">{side.partsLabel}</h3>
-      <ul className="mt-3 divide-y-2 divide-line rounded-md border-2 border-line">
+      <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5">
         {side.parts.map(({ node, path }) => {
           const { label, color, icon: NodeIcon } = energyNodes[node];
           const value = paths?.[path];
           return (
-            <li key={path} className="flex min-h-12 items-center gap-2 px-4 text-detail">
-              <NodeIcon weight="fill" className="mr-1 size-5" color={color} aria-hidden="true" />
-              {value !== undefined && (
-                <span className="tabular-nums">{percentOf(value, total ?? 0)}%</span>
-              )}
-              <span className="flex-1 text-ink-muted">{label}</span>
-              <span className="text-ink-muted tabular-nums">
-                {value === undefined ? "–" : `${formatDecimal(value)} ${unit}`}
+            <li key={path} className="flex items-start gap-3">
+              <NodeIcon
+                weight="fill"
+                className="size-6 shrink-0"
+                color={color}
+                aria-hidden="true"
+              />
+              <span className="min-w-0">
+                <span className="block text-subtitle tabular-nums">
+                  {value === undefined ? "–" : `${formatDecimal(value)} ${unit}`}
+                </span>
+                <span className="block text-detail text-ink-muted">
+                  {joinDetails(
+                    label,
+                    value === undefined ? undefined : `${percentOf(value, total ?? 0)}%`,
+                  )}
+                </span>
               </span>
             </li>
           );

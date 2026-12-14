@@ -42,11 +42,13 @@ export function ControlButton(props: ControlButtonProps) {
     >
       <ControlIcon
         weight="fill"
-        className="size-7 text-ink-muted transition-colors group-data-active:text-ink group-data-active:drop-shadow-[0_0_10px_rgb(243_243_243/0.6)]"
+        className="size-7 text-ink-muted transition-colors group-data-active:text-ink"
         aria-hidden="true"
       />
-      <span className="mt-3 block text-detail leading-5 in-data-icons-only:sr-only">{label}</span>
-      <span className="mt-0.5 block text-label text-ink/60 in-data-icons-only:sr-only">
+      <span className="mt-3 block text-detail leading-5 text-ink-muted transition-colors group-data-active:text-ink in-data-icons-only:sr-only">
+        {label}
+      </span>
+      <span className="mt-0.5 block text-label text-ink-muted in-data-icons-only:sr-only">
         {detail}
       </span>
     </Button>

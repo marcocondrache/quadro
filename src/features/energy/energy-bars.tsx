@@ -25,7 +25,7 @@ export function EnergyBars({ slots, subject, scale, selected }: EnergyBarsProps)
           data-faded={(selected !== undefined && selected !== index) || undefined}
           className="relative mx-px flex-1 transition-opacity data-faded:opacity-40"
         >
-          {paths &&
+          {paths && !isEmpty(subject, paths) ? (
             sidesOf(subject).map((side) => (
               <Bar
                 key={side.label}
@@ -34,11 +34,21 @@ export function EnergyBars({ slots, subject, scale, selected }: EnergyBarsProps)
                 scale={scale}
                 below={side === subject.below}
               />
-            ))}
+            ))
+          ) : (
+            <div
+              className="absolute inset-x-0 mx-auto h-0.5 w-1/2 max-w-6 -translate-y-full rounded-full bg-ink/10"
+              style={{ top: `${percentFromTop(scale, 0)}%` }}
+            />
+          )}
         </div>
       ))}
     </div>
   );
+}
+
+function isEmpty(subject: EnergySubject, paths: EnergyPaths): boolean {
+  return sidesOf(subject).every((side) => sideTotal(side, paths) < smallestPart);
 }
 
 interface BarProps {
@@ -55,7 +65,7 @@ function Bar({ side, paths, scale, below }: BarProps) {
 
   return (
     <div
-      className={`absolute inset-x-0 mx-auto flex max-w-6 gap-0.5 overflow-hidden ${below ? "flex-col rounded-b-sm" : "flex-col-reverse rounded-t-sm"}`}
+      className={`absolute inset-x-0 mx-auto flex w-1/2 max-w-6 gap-0.5 overflow-hidden ${below ? "flex-col rounded-b-sm" : "flex-col-reverse rounded-t-sm"}`}
       style={{ top: `${below ? zero : zero - height}%`, height: `${height}%` }}
     >
       {side.parts

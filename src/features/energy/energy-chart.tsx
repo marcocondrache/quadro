@@ -84,12 +84,12 @@ function ValueAxis({ scale, unit }: { scale: ReturnType<typeof chartScale>; unit
       {scale.ticks.map((tick, index) => (
         <div
           key={tick}
-          className="absolute -right-11 left-0 border-t border-ink/10 text-right text-label text-ink-muted tabular-nums"
+          className="absolute inset-x-0 border-t border-ink/10 text-label text-ink-muted tabular-nums"
           style={{ top: `${percentFromTop(scale, tick)}%` }}
         >
-          <span className="absolute top-1 right-0">
+          <span className="absolute top-1 left-full ml-2">
             {Math.abs(tick).toLocaleString("it-IT")}
-            {index === 0 && ` ${unit}`}
+            {index === 0 && <span className="block">{unit}</span>}
           </span>
         </div>
       ))}

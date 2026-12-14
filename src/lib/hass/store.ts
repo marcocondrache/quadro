@@ -1,9 +1,8 @@
-import type { Connection, HassEntities, HassUser } from "home-assistant-js-websocket";
+import type { Connection, HassEntities } from "home-assistant-js-websocket";
 import { Observable } from "@/lib/observable";
 
 export interface HassState {
   states: HassEntities;
-  user: HassUser | undefined;
 }
 
 /**
@@ -15,7 +14,7 @@ export class HassStore extends Observable<HassState> {
   readonly connection: Connection;
 
   constructor(connection: Connection) {
-    super({ states: {}, user: undefined });
+    super({ states: {} });
     this.connection = connection;
   }
 

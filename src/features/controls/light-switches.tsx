@@ -8,7 +8,7 @@ export function LightSwitches() {
   return (
     <section className="mt-8 md:max-w-4xl">
       <h2 className="text-title">Luci</h2>
-      <ul className="mt-3 divide-y divide-line">
+      <ul className="mt-3">
         {controlsSettings.lights.map((light) => (
           <li key={light.entityId}>
             <LightSwitch {...light} />
@@ -28,8 +28,13 @@ function LightSwitch({ label, entityId }: { label: string; entityId: string }) {
         <span className={`block ${available ? "" : "text-ink/60"}`}>{label}</span>
         {!available && <span className="block text-detail text-ink/60">Non disponibile</span>}
       </span>
-      <Switch checked={on} disabled={!available} onCheckedChange={(next) => void turn(next)}>
-        <SwitchThumb />
+      <Switch
+        checked={on}
+        disabled={!available}
+        onCheckedChange={(next) => void turn(next)}
+        className="h-[1.9375rem] w-[3.1875rem] border-0 bg-elevated p-0.5 transition-colors data-checked:bg-accent motion-reduce:transition-none"
+      >
+        <SwitchThumb className="size-[1.6875rem] bg-ink shadow-sm transition-transform data-checked:ms-0 data-checked:translate-x-5 motion-reduce:transition-none" />
       </Switch>
     </label>
   );

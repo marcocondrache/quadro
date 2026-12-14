@@ -52,10 +52,11 @@ function GateCallout({ name, gate }: { name: GateName; gate: Gate }) {
       <GateDialog name={name} gate={gate}>
         {(ask) => (
           <CalloutButton placement={placement} disabled={!gate.available} onClick={ask}>
-            <span className="block text-detail text-ink/70" aria-live="polite">
+            <span className="block text-detail md:text-row" aria-live="polite">
               {commandLabels[gate.command] ?? action}
             </span>
-            <span className="block text-detail md:text-row">{label}</span>
+            {/* Read after the action, so the button is named like a command. */}
+            <span className="order-first block text-label text-ink/70 md:text-detail">{label}</span>
           </CalloutButton>
         )}
       </GateDialog>

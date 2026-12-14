@@ -69,8 +69,8 @@ export function Callout({ value, label, detail, ...line }: CalloutProps) {
   return (
     <CalloutLine {...line}>
       <span className={`flex min-h-11 flex-col px-1.5 ${placements[line.placement].text}`}>
-        <span className="block text-label text-ink/70 uppercase">{label}</span>
-        <span className="order-first block text-detail tabular-nums md:text-row">{value}</span>
+        <span className="block text-label text-ink/70 md:text-detail">{label}</span>
+        <span className="block text-detail tabular-nums md:text-row">{value}</span>
         {detail && <span className="block text-label text-ink/70">{detail}</span>}
       </span>
     </CalloutLine>

@@ -17,12 +17,12 @@ export function Unreachable({ hassUrl }: { hassUrl: string }) {
         Non riesco a raggiungere {hassUrl}. Controlla la connessione e riprova.
       </p>
       <div className="mt-8 flex flex-col gap-3">
-        <Button data-variant="solid" onClick={() => location.reload()} className="h-12 rounded-xl">
+        <Button data-variant="solid" onClick={() => location.reload()} className="h-12">
           Riprova
         </Button>
         <Button
           onClick={signInElsewhere}
-          className="h-12 rounded-xl border-0 bg-transparent hover:bg-raised"
+          className="h-12 border-2 border-line bg-transparent hover:bg-raised"
         >
           Accedi con un altro indirizzo
         </Button>

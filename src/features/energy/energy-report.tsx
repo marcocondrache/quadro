@@ -44,7 +44,7 @@ export function EnergyReport() {
       <EnergyNodePicker value={node} onChange={setNode} />
 
       <div className="mt-8 flex min-h-11 items-center justify-between gap-4">
-        <h2 className="text-title whitespace-nowrap tabular-nums">
+        <h2 className="text-subtitle whitespace-nowrap tabular-nums">
           {slot ? slotTitle(slot.start, period) : periodTitles[period]}
         </h2>
         <EnergyPeriodPicker value={period} onChange={setPeriod} />
@@ -54,9 +54,9 @@ export function EnergyReport() {
         {sides.map((side) => (
           <div key={side.label}>
             <dt className="text-detail text-ink-muted">{side.label}</dt>
-            <dd className="text-4xl font-medium tracking-tight whitespace-nowrap tabular-nums md:text-5xl">
+            <dd className="mt-1 text-[2rem]/10 font-medium tracking-tight whitespace-nowrap tabular-nums md:text-5xl">
               {formatReading(side, paths, "–")}
-              <span className="ml-2 text-row text-ink-muted">{unit}</span>
+              <span className="ml-1.5 text-detail text-ink-muted md:ml-2 md:text-row">{unit}</span>
             </dd>
           </div>
         ))}

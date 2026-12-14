@@ -6,7 +6,7 @@ export function HeatingZones() {
   return (
     <section className="mt-8 md:max-w-4xl">
       <h2 className="text-title">Zone</h2>
-      <ul className="mt-3 divide-y divide-line">
+      <ul className="mt-3">
         {heatingSettings.entities.zones.map((zone) => (
           <li key={zone.entityId}>
             <HeatingZone {...zone} />

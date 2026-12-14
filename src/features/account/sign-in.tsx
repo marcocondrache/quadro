@@ -74,12 +74,12 @@ export function SignIn({ problem }: { problem?: SignInProblem }) {
               setAddress(value);
               setError(undefined);
             }}
-            className="h-12 rounded-xl px-4 text-row"
+            className="h-12 px-4 text-row"
           />
           <FieldError match="valueMissing">{"Scrivi l'indirizzo di Home Assistant."}</FieldError>
           {error && <FieldError match>{error}</FieldError>}
         </Field>
-        <Button type="submit" data-variant="solid" disabled={leaving} className="h-12 rounded-xl">
+        <Button type="submit" data-variant="solid" disabled={leaving} className="h-12">
           {leaving ? "Apro Home Assistant…" : "Continua"}
         </Button>
       </form>

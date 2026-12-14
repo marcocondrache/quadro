@@ -18,10 +18,6 @@ export function useEntity(entityId: string): HassEntity | undefined {
   return useHassValue((state) => state.states[entityId]);
 }
 
-export function useUser() {
-  return useHassValue((state) => state.user);
-}
-
 /** Calls a service on some entities. Resolves to false when it fails. */
 export function useEntityService() {
   const { connection } = useHassStore();

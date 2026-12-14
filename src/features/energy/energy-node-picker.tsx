@@ -19,16 +19,16 @@ export function EnergyNodePicker({ value, onChange }: EnergyNodePickerProps) {
       aria-label="Cosa mostrare"
       value={value}
       onValueChange={(node) => node && onChange(node)}
-      className="flex w-full rounded-full border-0 p-1 md:max-w-md"
+      className="flex w-full gap-0 border-2 border-line bg-transparent p-0 md:max-w-md"
     >
-      <SegmentedControlIndicator className="rounded-full transition-[left,width] duration-200 data-[activation-direction=none]:transition-none motion-reduce:transition-none" />
+      <SegmentedControlIndicator className="rounded-sm border-0 bg-line transition-[left,width] duration-200 data-[activation-direction=none]:transition-none motion-reduce:transition-none" />
       {nodes.map((node) => {
         const { label, icon: NodeIcon } = energyNodes[node];
         return (
           <SegmentedControlItem
             key={node}
             value={node}
-            className="group h-11 gap-1.5 rounded-full px-2 text-detail"
+            className="group h-10 gap-1.5 rounded-sm px-2 text-detail"
           >
             <NodeIcon weight="fill" className="size-5 max-[26rem]:hidden" aria-hidden="true" />
             {label}

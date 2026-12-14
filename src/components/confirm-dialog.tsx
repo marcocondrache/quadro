@@ -17,6 +17,9 @@ interface ConfirmDialogProps {
   onClosed: () => void;
 }
 
+const actionClass =
+  "h-14 rounded-none border-0 bg-transparent text-detail -outline-offset-2 hover:bg-ink/5";
+
 /** A question that is open as long as it is mounted. Load it lazily: it weighs 30 kB gzipped. */
 export default function ConfirmDialog(props: ConfirmDialogProps) {
   const { question, description, action, onConfirm, onClosed } = props;
@@ -36,16 +39,21 @@ export default function ConfirmDialog(props: ConfirmDialogProps) {
       }}
     >
       <AlertDialogBackdrop />
-      <AlertDialogContent className="max-w-80 rounded-xl border-0 bg-raised text-center whitespace-normal">
-        <AlertDialogTitle className="text-row">{question}</AlertDialogTitle>
-        <AlertDialogDescription className="text-detail text-ink/70">
-          {description}
-        </AlertDialogDescription>
-        <div className="mt-2 grid grid-cols-2 gap-3">
-          <AlertDialogClose className="h-11 bg-transparent hover:bg-ink/10">
-            Annulla
-          </AlertDialogClose>
-          <AlertDialogClose value="confirm" data-variant="solid" className="h-11">
+      <AlertDialogContent className="max-w-75 gap-0 rounded-md border-0 bg-elevated p-0 text-center whitespace-normal">
+        <div className="flex flex-col gap-2 px-6 pt-7 pb-6">
+          <AlertDialogTitle className="text-[1.0625rem]/6 font-semibold">
+            {question}
+          </AlertDialogTitle>
+          <AlertDialogDescription className="m-0 text-sm text-ink/70">
+            {description}
+          </AlertDialogDescription>
+        </div>
+        <div className="grid grid-cols-2 border-t border-canvas">
+          <AlertDialogClose className={actionClass}>Annulla</AlertDialogClose>
+          <AlertDialogClose
+            value="confirm"
+            className={`${actionClass} border-s border-canvas font-semibold`}
+          >
             {action}
           </AlertDialogClose>
         </div>
