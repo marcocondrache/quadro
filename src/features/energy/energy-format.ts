@@ -1,6 +1,7 @@
 import { formatNumber } from "@ui-sdk/core/number";
-import { formatWhole } from "@/lib/format";
+import { formatDay, formatTime, formatWeekday, formatWhole } from "@/lib/format";
 import { formatLocale } from "@/lib/i18n";
+import type { EnergyPeriod } from "./energy-history";
 
 /** For example "82%", from 0.82. */
 export function formatShare(fraction: number): string {
@@ -28,4 +29,12 @@ export function formatMonthInitial(timestamp: number): string {
 /** For example "January 2026". */
 export function formatMonth(timestamp: number): string {
   return month.format(timestamp);
+}
+
+/** For example "14:05" in a day, "Mon 12" in a week or a month, "January 2026" in a year. */
+export function formatSlot(start: number, period: EnergyPeriod): string {
+  if (period === "day") {
+    return formatTime(start);
+  }
+  return period === "year" ? formatMonth(start) : `${formatWeekday(start)} ${formatDay(start)}`;
 }

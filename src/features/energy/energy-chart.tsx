@@ -3,7 +3,7 @@ import { formatDay, formatTime, formatWeekday } from "@/lib/format";
 import { formatLocale, t } from "@/lib/i18n";
 import { chartScale, percentFromTop } from "./chart-scale";
 import { EnergyBars } from "./energy-bars";
-import { formatMonthInitial } from "./energy-format";
+import { formatMonthInitial, formatSlot } from "./energy-format";
 import type { EnergyPeriod, EnergySlot } from "./energy-history";
 import type { EnergySubject } from "./energy-subjects";
 import { ForecastLine } from "./forecast-line";
@@ -40,7 +40,7 @@ export function EnergyChart(props: EnergyChartProps) {
   };
 
   return (
-    <div className="relative mt-6 mr-11 mb-8 h-64 rounded-sm outline-offset-4 outline-ink-muted has-focus-visible:outline-2 md:h-80">
+    <div className="relative mt-8 mr-11 mb-8 h-64 rounded-sm outline-offset-4 outline-ink-muted has-focus-visible:outline-2 md:h-80">
       {period === "day" ? (
         <PowerAreas slots={slots} subject={subject} scale={scale} />
       ) : (
@@ -70,6 +70,13 @@ export function EnergyChart(props: EnergyChartProps) {
         />
       )}
 
+      {selected !== undefined && slots[selected] && (
+        <SelectedMoment
+          label={formatSlot(slots[selected].start, period)}
+          position={(selected + 0.5) / slots.length}
+        />
+      )}
+
       {/* A ui-sdk Slider would stop the page from scrolling when a touch starts on the chart. */}
       <input
         type="range"
@@ -94,6 +101,22 @@ export function EnergyChart(props: EnergyChartProps) {
         onPointerCancel={() => onSelect(undefined)}
       />
     </div>
+  );
+}
+
+/**
+ * When the slot under the pointer is, above it. Shifted by as much of its width as
+ * the slot is far along the chart, so it never runs past either end.
+ */
+function SelectedMoment({ label, position }: { label: string; position: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute bottom-full mb-1.5 text-label whitespace-nowrap tabular-nums"
+      style={{ left: `${position * 100}%`, translate: `${-position * 100}% 0` }}
+    >
+      {label}
+    </span>
   );
 }
 

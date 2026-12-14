@@ -9,6 +9,8 @@ import { pricedGrid, useGridPrice } from "./grid-price";
 interface EnergySavingsProps {
   /** In kWh, over the period shown. */
   totals: EnergyPaths | undefined;
+  /** The name of that period, as "Last 7 days". */
+  period: string;
 }
 
 /**
@@ -17,13 +19,19 @@ interface EnergySavingsProps {
  * earned. Only with a grid price in the Energy dashboard: quadro keeps no rates of
  * its own.
  */
-export function EnergySavings({ totals }: EnergySavingsProps) {
+export function EnergySavings({ totals, period }: EnergySavingsProps) {
   const preferences = useEnergyPreferences();
   const grid = preferences && pricedGrid(preferences);
-  return grid && totals ? <Savings grid={grid} totals={totals} /> : null;
+  return grid && totals ? <Savings grid={grid} totals={totals} period={period} /> : null;
 }
 
-function Savings({ grid, totals }: { grid: EnergySource; totals: EnergyPaths }) {
+interface SavingsProps {
+  grid: EnergySource;
+  totals: EnergyPaths;
+  period: string;
+}
+
+function Savings({ grid, totals, period }: SavingsProps) {
   const price = useGridPrice(grid);
   if (!price) {
     return null;
@@ -43,6 +51,7 @@ function Savings({ grid, totals }: { grid: EnergySource; totals: EnergyPaths }) 
       <MoneySection
         id="energy-savings"
         title={t({ en: "Savings", it: "Risparmio" })}
+        period={period}
         total={money(notBought * price.bought + (earned ?? 0))}
       >
         <Detail
@@ -57,6 +66,7 @@ function Savings({ grid, totals }: { grid: EnergySource; totals: EnergyPaths }) 
       <MoneySection
         id="energy-cost"
         title={t({ en: "Cost", it: "Spesa" })}
+        period={period}
         total={money(bought * price.bought)}
       >
         <Detail label={t({ en: "Energy imported", it: "Energia prelevata" })} value={kwh(bought)} />
@@ -69,17 +79,20 @@ function Savings({ grid, totals }: { grid: EnergySource; totals: EnergyPaths }) 
 interface MoneySectionProps {
   id: string;
   title: string;
+  period: string;
   total: string;
   children: ReactNode;
 }
 
-function MoneySection({ id, title, total, children }: MoneySectionProps) {
+function MoneySection({ id, title, period, total, children }: MoneySectionProps) {
   return (
     <section aria-labelledby={id} className="border-t border-line pt-8 @xl:border-0 @xl:pt-0">
       <h2 id={id} className="text-title">
         {title}
       </h2>
-      <p className="text-detail text-ink-muted">{t({ en: "Estimate", it: "Stima" })}</p>
+      <p className="text-detail text-ink-muted">
+        {period} · {t({ en: "estimate", it: "stima" })}
+      </p>
 
       <p className="mt-4 text-[2rem]/10 font-medium tracking-tight whitespace-nowrap tabular-nums md:text-5xl">
         {total}

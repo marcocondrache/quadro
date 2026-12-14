@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { formatDay, formatDecimal, formatTime, formatWeekday } from "@/lib/format";
+import { formatDecimal } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { EnergyBreakdown } from "./energy-breakdown";
 import { EnergyChart } from "./energy-chart";
 import type { EnergyNode } from "./energy-entities";
-import { formatMonth, formatWholeKwh } from "./energy-format";
+import { formatSlot, formatWholeKwh } from "./energy-format";
 import { useEnergyHistory, type EnergyPeriod } from "./energy-history";
 import { EnergyNodePicker } from "./energy-node-picker";
 import { energyNodes } from "./energy-nodes";
@@ -27,7 +27,11 @@ function periodTitle(period: EnergyPeriod): string {
   }
 }
 
-/** The energy of one node over a period, or at the moment selected in the chart. */
+/**
+ * The energy of one node over a period, or at the moment selected in the chart, and
+ * what the period saved and cost. The period comes first because it rules the whole
+ * page; the node only the chart and the readings around it.
+ */
 export function EnergyReport() {
   const [node, setNode] = useState<EnergyNode>("solar");
   const [period, setPeriod] = useState<EnergyPeriod>("day");
@@ -50,21 +54,21 @@ export function EnergyReport() {
       (side) =>
         `${side.label} ${formatReading(side, paths, t({ en: "unavailable", it: "non disponibile" }))} ${slotUnit}`,
     );
-    return [slotTitle(start, period), ...readings].join(", ");
+    return [formatSlot(start, period), ...readings].join(", ");
   };
 
   return (
     <div className="mt-6">
-      <EnergyNodePicker value={node} onChange={setNode} />
-
-      <div className="mt-8 flex min-h-11 items-center justify-between gap-4">
-        <h2 className="text-subtitle whitespace-nowrap tabular-nums">
-          {slot ? slotTitle(slot.start, period) : periodTitle(period)}
-        </h2>
+      <div className="flex min-h-11 items-center justify-between gap-4">
+        <h2 className="text-subtitle whitespace-nowrap tabular-nums">{periodTitle(period)}</h2>
         <EnergyPeriodPicker value={period} onChange={setPeriod} />
       </div>
 
-      <dl className="mt-3 flex gap-8">
+      <div className="mt-8">
+        <EnergyNodePicker value={node} onChange={setNode} />
+      </div>
+
+      <dl className="mt-6 flex gap-8">
         {sides.map((side) => (
           <div key={side.label}>
             <dt className="text-detail text-ink-muted">{side.label}</dt>
@@ -95,7 +99,7 @@ export function EnergyReport() {
         ))}
       </div>
 
-      <EnergySavings totals={history?.totals} />
+      <EnergySavings totals={history?.totals} period={periodTitle(period)} />
     </div>
   );
 }
@@ -127,11 +131,4 @@ function formatReading(
   unavailable: string,
 ): string {
   return paths ? formatDecimal(sideTotal(side, paths)) : unavailable;
-}
-
-function slotTitle(start: number, period: EnergyPeriod): string {
-  if (period === "day") {
-    return formatTime(start);
-  }
-  return period === "year" ? formatMonth(start) : `${formatWeekday(start)} ${formatDay(start)}`;
 }
