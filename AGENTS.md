@@ -1,15 +1,15 @@
 # AGENTS.md
 
-nido is a React home control panel, a Next.js app that talks to Home Assistant over its websocket API. It is built as a static export: every page is a client component that renders once `HassConnection` (`src/lib/hass/hass-connection.tsx`) has connected and filled the `HassStore`; components read it through the hooks in `src/lib/hass/hooks.ts`.
+nido is a React home control panel, a Next.js app that talks to Home Assistant over its websocket API. It is built as a static export: every page is a client component that renders once `HassSession` (`src/features/account/hass-session.tsx`) has signed in with Home Assistant's login, connected and filled the `HassStore`; components read it through the hooks in `src/lib/hass/hooks.ts`.
 
 ## Layout
 
 - `src/app/`: the App Router. `layout.tsx` holds the frame around every page; each `page.tsx` starts with `"use client"` and stays thin.
 - `src/layout/`: the header, the navigation and the page titles around every page.
-- `src/features/`: one folder per subject, with its components and the hooks that read its data: `controls`, `energy`, `heating`, `weather`, and `house`, the scene the others draw on.
+- `src/features/`: one folder per subject, with its components and the hooks that read its data: `account`, the sign-in and the session around every page, `controls`, `energy`, `heating`, `weather`, and `house`, the scene the others draw on.
 - `src/components/`: controls shared by the features and the layout, built on ui-sdk.
 - `src/lib/`: formatting and `observable.ts`, the base of every store kept outside React.
-- `src/lib/hass/`: the store, its React hooks, and the connection to Home Assistant.
+- `src/lib/hass/`: the store, its React hooks, the tokens of the sign-in and the connection to Home Assistant.
 - `src/assets/`: images bundled with the app. The `energy-house`, `heating-house` and `controls-house` images and JSON are rendered by `artwork/energy_house.py`, `artwork/heating_house.py` and `artwork/controls_house.py`; change the model, not the files. The clouds, rain and snow come from `artwork/weather.py`.
 - `artwork/`: Blender models. `energy_house.py` is the generic house of the energy view, `heating_house.py` is the same house without its roof for the heating view, `controls_house.py` is the house behind its gates for the controls view, `kit.py` has the helpers to build a house and render it.
 - `src/styles/`: global CSS and the Tailwind entry.

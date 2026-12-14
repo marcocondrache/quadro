@@ -7,7 +7,7 @@ description = "Install dependencies"
 run = "bun install"
 
 [tasks.dev]
-description = "Run the dev server against the HA instance in .env.development.local"
+description = "Run the dev server on http://localhost:3000"
 depends = ["install"]
 run = "bun run dev"
 

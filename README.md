@@ -4,15 +4,30 @@ A home control panel for Home Assistant, written in React with Next.js. It is
 a web app of its own, which reads and controls the house over Home Assistant's
 websocket API.
 
+## Sign in
+
+nido signs in with Home Assistant's own login page: it asks for the address of
+Home Assistant, sends you there, and keeps the tokens it gets back on the
+device, refreshing them as they expire. Nothing about the house is in the build.
+
+The websocket works from any origin, but the tokens come from a request that
+Home Assistant only answers for the origins it allows. Add nido's, and the dev
+server's, to `configuration.yaml`:
+
+```yaml
+http:
+  cors_allowed_origins:
+    - https://nido.labx.sh
+    - http://localhost:3000
+```
+
 ## Development
 
 ```sh
-cp .env.example .env.development.local   # set NEXT_PUBLIC_HASS_TOKEN to a long-lived access token
 mise run dev
 ```
 
-The dev server connects to Home Assistant with that token. Only the dev server
-loads `.env.development.local`, so the token never ends up in a build.
+The dev server signs in the same way, at http://localhost:3000.
 
 ### Artwork
 

@@ -1,16 +1,14 @@
 import {
+  type Auth,
   createConnection,
-  createLongLivedTokenAuth,
   getUser,
   subscribeEntities,
 } from "home-assistant-js-websocket";
 import { HassStore } from "./store";
 
-/** Connects to Home Assistant's websocket API with a long-lived access token. */
-export async function connectDirect(hassUrl: string, token: string): Promise<HassStore> {
-  const connection = await createConnection({
-    auth: createLongLivedTokenAuth(hassUrl, token),
-  });
+/** Opens the websocket and keeps the store filled with the state of the house. */
+export async function connectHass(auth: Auth): Promise<HassStore> {
+  const connection = await createConnection({ auth });
 
   const store = new HassStore(connection);
   subscribeEntities(connection, (states) => store.update({ states }));
