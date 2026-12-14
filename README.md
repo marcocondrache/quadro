@@ -112,3 +112,17 @@ page, and the scripts, styles and images under `/_next/static`. Releases publish
 `ghcr.io/marcocondrache/quadro`: nginx serving them on port 8080. Everything under
 `/_next/static` is content-hashed and cached for good; the pages are revalidated
 on every load, so a new release shows up on the next one.
+
+To sign everyone in to one Home Assistant, mount a `config.json` with its address
+next to the pages. The sign-in then shows that address instead of asking for one,
+and a sign-in saved for another address is set aside:
+
+```json
+{ "hassUrl": "https://homeassistant.example.com" }
+```
+
+```sh
+docker run -p 8080:8080 \
+  -v ./config.json:/usr/share/nginx/html/config.json:ro \
+  ghcr.io/marcocondrache/quadro
+```

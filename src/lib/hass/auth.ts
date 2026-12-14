@@ -19,17 +19,40 @@ function saveTokens(tokens: AuthData | null) {
   }
 }
 
-async function loadTokens(): Promise<AuthData | null> {
+function savedTokens(): AuthData | null {
   const saved = localStorage.getItem(tokensKey);
   return saved === null ? null : (JSON.parse(saved) as AuthData);
 }
 
 /**
  * The sign-in saved on this device, or the one Home Assistant's login page
- * just sent back. Rejects with ERR_HASS_HOST_REQUIRED when there is neither.
+ * just sent back. Rejects with ERR_HASS_HOST_REQUIRED when there is neither,
+ * or when the one saved is for another address than `configuredUrl`.
  */
-export function restoreAuth(): Promise<Auth> {
+export function restoreAuth(configuredUrl?: string): Promise<Auth> {
+  const loadTokens = async () => {
+    const tokens = savedTokens();
+    return configuredUrl && tokens?.hassUrl !== configuredUrl ? null : tokens;
+  };
   return getAuth({ loadTokens, saveTokens });
+}
+
+/**
+ * The address of Home Assistant in `/config.json`, as `{ "hassUrl": "…" }`.
+ * A container that mounts the file signs everyone in there, without asking.
+ */
+export async function configuredHassUrl(): Promise<string | undefined> {
+  const response = await fetch("/config.json").catch(() => undefined);
+  if (!response?.ok) {
+    return undefined;
+  }
+
+  const { hassUrl } = (await response.json().catch(() => ({}))) as { hassUrl?: unknown };
+  if (typeof hassUrl !== "string" || !URL.canParse(hassUrl)) {
+    console.error("config.json has no valid hassUrl, so the sign-in asks for one");
+    return undefined;
+  }
+  return new URL(hassUrl).origin;
 }
 
 /** Leaves for Home Assistant's login page, which comes back to this page. */

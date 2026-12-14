@@ -39,14 +39,21 @@ function isInsecure(url: URL): boolean {
   return location.protocol === "https:" && url.protocol === "http:" && url.hostname !== "localhost";
 }
 
-export function SignIn({ problem }: { problem?: SignInProblem }) {
+export function SignIn({
+  problem,
+  configuredUrl,
+}: {
+  problem?: SignInProblem;
+  /** The address the deployment signs in to, which then isn't asked for. */
+  configuredUrl?: string;
+}) {
   const [address, setAddress] = useState(lastHassUrl);
   const [error, setError] = useState<string>();
   const [leaving, setLeaving] = useState(false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const url = parseHassUrl(address);
+    const url = parseHassUrl(configuredUrl ?? address);
 
     if (!url) {
       setError(
@@ -80,32 +87,46 @@ export function SignIn({ problem }: { problem?: SignInProblem }) {
         </p>
       )}
       <form onSubmit={submit} className="mt-8 flex flex-col gap-6">
-        <Field name="hass-url" invalid={error ? true : undefined} className="gap-2">
-          <FieldLabel className="text-detail text-ink/70">
-            {t({ en: "Home Assistant address", it: "Indirizzo di Home Assistant" })}
-          </FieldLabel>
-          <Input
-            required
-            value={address}
-            placeholder="https://homeassistant.local:8123"
-            inputMode="url"
-            autoComplete="url"
-            autoCapitalize="none"
-            spellCheck={false}
-            onValueChange={(value) => {
-              setAddress(value);
-              setError(undefined);
-            }}
-            className="h-12 px-4 text-row"
-          />
-          <FieldError match="valueMissing">
-            {t({
-              en: "Enter the address of Home Assistant.",
-              it: "Scrivi l'indirizzo di Home Assistant.",
-            })}
-          </FieldError>
-          {error && <FieldError match>{error}</FieldError>}
-        </Field>
+        {configuredUrl ? (
+          <div className="flex flex-col gap-2">
+            <p className="text-detail text-ink/70">
+              {t({ en: "Home Assistant address", it: "Indirizzo di Home Assistant" })}
+            </p>
+            <p className="text-row break-all">{configuredUrl}</p>
+            {error && (
+              <p role="alert" className="text-detail text-danger">
+                {error}
+              </p>
+            )}
+          </div>
+        ) : (
+          <Field name="hass-url" invalid={error ? true : undefined} className="gap-2">
+            <FieldLabel className="text-detail text-ink/70">
+              {t({ en: "Home Assistant address", it: "Indirizzo di Home Assistant" })}
+            </FieldLabel>
+            <Input
+              required
+              value={address}
+              placeholder="https://homeassistant.local:8123"
+              inputMode="url"
+              autoComplete="url"
+              autoCapitalize="none"
+              spellCheck={false}
+              onValueChange={(value) => {
+                setAddress(value);
+                setError(undefined);
+              }}
+              className="h-12 px-4 text-row"
+            />
+            <FieldError match="valueMissing">
+              {t({
+                en: "Enter the address of Home Assistant.",
+                it: "Scrivi l'indirizzo di Home Assistant.",
+              })}
+            </FieldError>
+            {error && <FieldError match>{error}</FieldError>}
+          </Field>
+        )}
         <Button type="submit" data-variant="solid" disabled={leaving} className="h-12">
           {leaving
             ? t({ en: "Opening Home Assistant…", it: "Apro Home Assistant…" })
