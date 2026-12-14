@@ -38,7 +38,8 @@ function Savings({ grid, totals }: { grid: EnergySource; totals: EnergyPaths }) 
   const kwh = (value: number) => `${formatDecimal(value)} kWh`;
 
   return (
-    <div className="mt-10 grid gap-10 border-t border-line pt-8 md:grid-cols-2 md:gap-8">
+    // Each part has its own line on phones; side by side, they share one.
+    <div className="mt-12 grid gap-12 md:grid-cols-2 md:gap-8 md:border-t md:border-line md:pt-8">
       <MoneySection
         id="energy-savings"
         title={t({ en: "Savings", it: "Risparmio" })}
@@ -74,17 +75,17 @@ interface MoneySectionProps {
 
 function MoneySection({ id, title, total, children }: MoneySectionProps) {
   return (
-    <section aria-labelledby={id}>
-      <h2 id={id} className="text-row">
+    <section aria-labelledby={id} className="border-t border-line pt-8 md:border-0 md:pt-0">
+      <h2 id={id} className="text-title">
         {title}
       </h2>
       <p className="text-detail text-ink-muted">{t({ en: "Estimate", it: "Stima" })}</p>
 
-      <p className="mt-6 text-[2rem]/10 font-medium tracking-tight whitespace-nowrap tabular-nums md:text-5xl">
+      <p className="mt-4 text-[2rem]/10 font-medium tracking-tight whitespace-nowrap tabular-nums md:text-5xl">
         {total}
       </p>
 
-      <dl className="mt-6 grid grid-cols-2 gap-4">{children}</dl>
+      <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6">{children}</dl>
     </section>
   );
 }
