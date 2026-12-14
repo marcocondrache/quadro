@@ -178,9 +178,23 @@ a {
  * header of the overview carry the `page` class; the links say which way they
  * lead with the `push` and `pop` types.
  */
+:root {
+  /* Only the page moves: the rest stays live, rather than captured and cross-faded across the whole screen. */
+  view-transition-name: none;
+}
+
 ::view-transition {
   /* A tap during the transition reaches the page that arrives. */
   pointer-events: none;
+}
+
+/*
+ * The cables, the fan and the weather repaint the page on every frame, and the
+ * browser would capture the arriving page again each time: they wait until it
+ * has arrived.
+ */
+:root:active-view-transition * {
+  animation-play-state: paused;
 }
 
 ::view-transition-old(.page):only-child {
@@ -188,43 +202,39 @@ a {
 }
 
 ::view-transition-new(.page):only-child {
-  animation: page-fade-in 200ms ease-out 100ms both;
+  animation: page-fade-in 200ms ease-out both;
 }
 
 /*
  * On phones a page slides in from the side it is opened toward and back out of
  * it, as in an app. On wide screens the side column keeps every page in reach,
- * so they only fade.
+ * so they only fade. Each direction has its own keyframes, as Safari keeps an
+ * animation off the compositor when its keyframes read a variable.
  */
 @media (width < 48rem) and (prefers-reduced-motion: no-preference) {
   :root:active-view-transition-type(push) {
     &::view-transition-old(.page):only-child {
-      --page-to: -2rem;
+      animation:
+        page-fade-out 150ms ease-out both,
+        page-out-left 200ms ease-out both;
     }
     &::view-transition-new(.page):only-child {
-      --page-from: 3rem;
+      animation:
+        page-fade-in 200ms ease-out both,
+        page-in-right 350ms cubic-bezier(0.2, 0, 0, 1) both;
     }
   }
 
   :root:active-view-transition-type(pop) {
     &::view-transition-old(.page):only-child {
-      --page-to: 2rem;
-    }
-    &::view-transition-new(.page):only-child {
-      --page-from: -3rem;
-    }
-  }
-
-  :root:is(:active-view-transition-type(push), :active-view-transition-type(pop)) {
-    &::view-transition-old(.page):only-child {
       animation:
         page-fade-out 150ms ease-out both,
-        page-slide-out 200ms ease-out both;
+        page-out-right 200ms ease-out both;
     }
     &::view-transition-new(.page):only-child {
       animation:
-        page-fade-in 200ms ease-out 100ms both,
-        page-slide-in 350ms cubic-bezier(0.2, 0, 0, 1) both;
+        page-fade-in 200ms ease-out both,
+        page-in-left 350ms cubic-bezier(0.2, 0, 0, 1) both;
     }
   }
 }
@@ -241,14 +251,26 @@ a {
   }
 }
 
-@keyframes page-slide-in {
+@keyframes page-in-right {
   from {
-    translate: var(--page-from) 0;
+    transform: translateX(3rem);
   }
 }
 
-@keyframes page-slide-out {
+@keyframes page-in-left {
+  from {
+    transform: translateX(-3rem);
+  }
+}
+
+@keyframes page-out-left {
   to {
-    translate: var(--page-to) 0;
+    transform: translateX(-2rem);
+  }
+}
+
+@keyframes page-out-right {
+  to {
+    transform: translateX(2rem);
   }
 }
