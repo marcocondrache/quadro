@@ -3,6 +3,7 @@ import { formatDecimal } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { EnergyBreakdown } from "./energy-breakdown";
 import { EnergyChart } from "./energy-chart";
+import { EnergyDevices } from "./energy-devices";
 import type { EnergyNode } from "./energy-entities";
 import { formatSlot, formatWholeKwh } from "./energy-format";
 import { useEnergyHistory, type EnergyPeriod } from "./energy-history";
@@ -28,8 +29,8 @@ function periodTitle(period: EnergyPeriod): string {
 }
 
 /**
- * The energy of one node over a period, or at the moment selected in the chart, and
- * what the period saved and cost. The period comes first because it rules the whole
+ * The energy of one node over a period, or at the moment selected in the chart, then
+ * where the energy of the period went and what it saved and cost. The period comes first because it rules the whole
  * page; the node only the chart and the readings around it.
  */
 export function EnergyReport() {
@@ -98,6 +99,12 @@ export function EnergyReport() {
           <EnergyBreakdown key={side.label} side={side} paths={paths} unit={unit} />
         ))}
       </div>
+
+      <EnergyDevices
+        usage={history?.devices}
+        periodStart={slots[0]?.start}
+        period={periodTitle(period)}
+      />
 
       <EnergySavings totals={history?.totals} period={periodTitle(period)} />
     </div>

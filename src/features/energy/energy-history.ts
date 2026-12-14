@@ -4,7 +4,12 @@ import { Observable, useObservable } from "@/lib/observable";
 import { Polled } from "@/lib/polled";
 import { addPaths, noMeters, noPaths, tracePaths } from "./energy-paths";
 import type { EnergyMeters, EnergyPaths } from "./energy-paths";
-import { statisticsOf, useEnergyPreferences, type EnergyPreferences } from "./energy-preferences";
+import {
+  parentOf,
+  statisticsOf,
+  useEnergyPreferences,
+  type EnergyPreferences,
+} from "./energy-preferences";
 import { statisticsInterval } from "./statistics";
 
 export type EnergyPeriod = "day" | "week" | "month" | "year";
@@ -20,7 +25,23 @@ export interface EnergyHistory {
   /** In kWh. */
   totals: EnergyPaths;
   slots: EnergySlot[];
+  devices: DeviceUsage;
 }
+
+/** What the devices of the Energy dashboard used over the period, in kWh. */
+export interface DeviceUsage {
+  /** By the statistic of each device, from `since`. */
+  used: Record<string, number>;
+  /** What the whole house used from `since`. */
+  home: number;
+  /**
+   * The first hour every device that no other one counts had a reading, when they
+   * have some. Before it, the devices would add up to less than the house used.
+   */
+  since: number | undefined;
+}
+
+const noDeviceUsage: DeviceUsage = { used: {}, home: 0, since: undefined };
 
 interface StatisticRow {
   start: number;
@@ -59,14 +80,18 @@ async function fetchDay(
   const midnight = startOfDay(0);
   const energy = energyMeters(preferences);
   const power = powerSources(preferences);
+  const devices = energyDevices(preferences);
   const statistics = await fetchStatistics(connection, midnight, "5minute", [
     ...Object.values(energy).flat(),
     ...Object.values(power).flat(),
+    ...devices.all,
   ]);
+  const hours = hourlyPaths(statistics, energy);
 
   return {
-    totals: sumPaths(hourlyPaths(statistics, energy).values()),
+    totals: sumPaths(hours.values()),
     slots: powerSlots(statistics, power, midnight, startOfDay(1)),
+    devices: deviceUsage(statistics, devices, hours),
   };
 }
 
@@ -77,20 +102,29 @@ async function fetchDays(
 ): Promise<EnergyHistory> {
   const days = Array.from({ length: count }, (_, index) => startOfDay(index + 1 - count));
   const energy = energyMeters(preferences);
-  const statistics = await fetchStatistics(
-    connection,
-    days[0],
-    "hour",
-    Object.values(energy).flat(),
-  );
-  const hours = [...hourlyPaths(statistics, energy)];
+  const devices = energyDevices(preferences);
+  const statistics = await fetchStatistics(connection, days[0], "hour", [
+    ...Object.values(energy).flat(),
+    ...devices.all,
+  ]);
+  const byHour = hourlyPaths(statistics, energy);
+  const hours = [...byHour];
 
   const slots = days.map((start, index) => {
     const end = days[index + 1] ?? Infinity;
     const ofDay = hours.filter(([time]) => time >= start && time < end);
     return { start, paths: sumPaths(ofDay.map(([, paths]) => paths)) };
   });
-  return { totals: sumPaths(slots.map(({ paths }) => paths)), slots };
+  return {
+    totals: sumPaths(slots.map(({ paths }) => paths)),
+    slots,
+    devices: deviceUsage(statistics, devices, byHour),
+  };
+}
+
+interface MonthTotals {
+  paths: EnergyPaths;
+  devices: DeviceUsage;
 }
 
 /**
@@ -101,7 +135,7 @@ async function fetchDays(
 async function fetchYear(
   connection: Connection,
   preferences: EnergyPreferences,
-  pastMonths: Map<number, EnergyPaths>,
+  pastMonths: Map<number, MonthTotals>,
 ): Promise<EnergyHistory> {
   const today = new Date();
   const months = Array.from({ length: 13 }, (_, index) =>
@@ -109,20 +143,21 @@ async function fetchYear(
   );
   const current = today.getMonth();
   const energy = energyMeters(preferences);
+  const devices = energyDevices(preferences);
 
-  const fetchMonth = async (index: number) => {
+  const fetchMonth = async (index: number): Promise<MonthTotals> => {
     const [start, end] = [months[index], months[index + 1]];
     const statistics = await fetchStatistics(
       connection,
       start,
       "hour",
-      Object.values(energy).flat(),
+      [...Object.values(energy).flat(), ...devices.all],
       end,
     );
-    const hours = [...hourlyPaths(statistics, energy)];
-    return sumPaths(
-      hours.filter(([time]) => time >= start && time < end).map(([, paths]) => paths),
+    const hours = new Map(
+      [...hourlyPaths(statistics, energy)].filter(([time]) => time >= start && time < end),
     );
+    return { paths: sumPaths(hours.values()), devices: deviceUsage(statistics, devices, hours) };
   };
 
   const keepPastMonth = async (index: number) => {
@@ -135,11 +170,15 @@ async function fetchYear(
       .flatMap((start, index) => (pastMonths.has(start) ? [] : [keepPastMonth(index)])),
   ]);
 
-  const slots = months.slice(0, 12).map((start, index) => ({
-    start,
-    paths: index < current ? pastMonths.get(start) : index === current ? currentMonth : undefined,
-  }));
-  return { totals: sumPaths(slots.flatMap(({ paths }) => paths ?? [])), slots };
+  const monthAt = (index: number) =>
+    index < current ? pastMonths.get(months[index]) : index === current ? currentMonth : undefined;
+  const known = months.slice(0, current + 1).flatMap((_, index) => monthAt(index) ?? []);
+
+  return {
+    totals: sumPaths(known.map(({ paths }) => paths)),
+    slots: months.slice(0, 12).map((start, index) => ({ start, paths: monthAt(index)?.paths })),
+    devices: known.map(({ devices }) => devices).reduce(addDeviceUsage, noDeviceUsage),
+  };
 }
 
 /** Local midnight, some days from today. */
@@ -177,6 +216,64 @@ function hourlyPaths(
     }
   }
   return new Map([...hours].map(([time, counted]) => [time, tracePaths(counted)]));
+}
+
+interface EnergyDevices {
+  all: string[];
+  /** The devices that no other one counts: together they make what the house used. */
+  outermost: string[];
+}
+
+function energyDevices(preferences: EnergyPreferences): EnergyDevices {
+  const devices = preferences.device_consumption ?? [];
+  return {
+    all: devices.map(({ stat_consumption }) => stat_consumption),
+    outermost: devices
+      .filter((device) => parentOf(device, devices) === undefined)
+      .map(({ stat_consumption }) => stat_consumption),
+  };
+}
+
+/**
+ * Counts from the hour every outermost device had a reading, so that what they
+ * used and what the house used cover the same time, as when a meter was added
+ * during the period.
+ */
+function deviceUsage(
+  statistics: Statistics,
+  devices: EnergyDevices,
+  hours: Map<number, EnergyPaths>,
+): DeviceUsage {
+  const firstReadings = devices.outermost.map((id) => statistics[id]?.[0]?.start);
+  if (firstReadings.length === 0 || firstReadings.some((start) => start === undefined)) {
+    return noDeviceUsage;
+  }
+  const latest = Math.max(...(firstReadings as number[]));
+  const since = latest - (latest % hour);
+
+  const used: Record<string, number> = {};
+  for (const id of devices.all) {
+    const rows = (statistics[id] ?? []).filter(({ start }) => start >= since);
+    used[id] = rows.reduce((sum, { change }) => sum + Math.max(0, change ?? 0), 0);
+  }
+  let home = 0;
+  for (const [time, paths] of hours) {
+    if (time >= since) {
+      home += paths.solarToHome + paths.batteryToHome + paths.gridToHome;
+    }
+  }
+  return { used, home, since };
+}
+
+function addDeviceUsage(a: DeviceUsage, b: DeviceUsage): DeviceUsage {
+  if (a.since === undefined || b.since === undefined) {
+    return a.since === undefined ? b : a;
+  }
+  const used = { ...a.used };
+  for (const [id, kwh] of Object.entries(b.used)) {
+    used[id] = (used[id] ?? 0) + kwh;
+  }
+  return { used, home: a.home + b.home, since: Math.min(a.since, b.since) };
 }
 
 function sumPaths(paths: Iterable<EnergyPaths>): EnergyPaths {
@@ -236,7 +333,7 @@ function averages(statistics: Statistics, statisticIds: string[]): (start: numbe
 type Histories = Record<EnergyPeriod, Polled<EnergyHistory>>;
 
 function createHistories(connection: Connection, preferences: EnergyPreferences): Histories {
-  const pastMonths = new Map<number, EnergyPaths>();
+  const pastMonths = new Map<number, MonthTotals>();
   const every5Minutes = (fetch: () => Promise<EnergyHistory>) =>
     new Polled(fetch, statisticsInterval);
 

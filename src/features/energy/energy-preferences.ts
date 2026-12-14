@@ -18,12 +18,29 @@ export interface EnergySource {
   config_entry_solar_forecast?: string[] | null;
 }
 
+/** A device or a circuit of the house with its own meter. */
+export interface EnergyDevice {
+  stat_consumption: string;
+  name?: string | null;
+  /** The meter of another device that also counts this one, as a circuit its socket. */
+  included_in_stat?: string | null;
+}
+
 /** The configuration of Home Assistant's Energy dashboard. */
 export interface EnergyPreferences {
   energy_sources: EnergySource[];
+  device_consumption?: EnergyDevice[];
 }
 
 export const noPreferences: EnergyPreferences = { energy_sources: [] };
+
+/** The statistic of the device that counts this one too, if it is a device of the dashboard. */
+export function parentOf(device: EnergyDevice, devices: EnergyDevice[]): string | undefined {
+  const parent = device.included_in_stat;
+  return parent && devices.some(({ stat_consumption }) => stat_consumption === parent)
+    ? parent
+    : undefined;
+}
 
 type StatisticField = "stat_energy_from" | "stat_energy_to" | "stat_rate" | "stat_soc";
 
