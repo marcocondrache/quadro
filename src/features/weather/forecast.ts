@@ -12,6 +12,14 @@ export interface Forecast {
   temperature?: number | null;
   templow?: number | null;
   precipitation_probability?: number | null;
+  /** In the entity's `precipitation_unit`. */
+  precipitation?: number | null;
+  apparent_temperature?: number | null;
+  /** In the entity's `wind_speed_unit`. */
+  wind_speed?: number | null;
+  wind_gust_speed?: number | null;
+  /** Where the wind comes from: degrees, or the letters of a compass point. */
+  wind_bearing?: number | string | null;
 }
 
 type ForecastType = "hourly" | "daily";

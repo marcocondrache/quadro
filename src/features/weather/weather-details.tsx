@@ -1,3 +1,15 @@
+import {
+  CloudIcon,
+  DropHalfIcon,
+  DropIcon,
+  EyeIcon,
+  GaugeIcon,
+  HouseLineIcon,
+  type Icon,
+  SunHorizonIcon,
+  SunIcon,
+  WindIcon,
+} from "@phosphor-icons/react";
 import { useOutsideTemperature } from "@/features/heating/heat-pump";
 import { formatTime, formatWhole } from "@/lib/format";
 import { useHassValue } from "@/lib/hass/hooks";
@@ -6,6 +18,7 @@ import { useWeatherEntity } from "./weather-entity";
 import { compassPoint, formatPreciseTemperature, formatTemperature } from "./weather-format";
 
 interface Reading {
+  icon: Icon;
   label: string;
   value: string;
   note?: string;
@@ -21,14 +34,21 @@ export function WeatherDetails() {
   return (
     <section className="mt-8 md:max-w-4xl">
       <h2 className="text-title">{t({ en: "Details", it: "Dettagli" })}</h2>
-      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6">
-        {readings.map(({ label, value, note }) => (
-          <div key={label}>
-            <dt className="text-detail text-ink-muted">{label}</dt>
-            <dd className="mt-1 text-title tabular-nums">
-              {value}
-              {note && <span className="ml-2 text-detail text-ink-muted">{note}</span>}
-            </dd>
+      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3">
+        {readings.map(({ icon: ReadingIcon, label, value, note }) => (
+          <div key={label} className="flex items-start gap-3">
+            <ReadingIcon
+              weight="fill"
+              className="size-6 shrink-0 text-ink-muted"
+              aria-hidden="true"
+            />
+            <div className="flex min-w-0 flex-col-reverse">
+              <dt className="text-detail text-ink-muted">{label}</dt>
+              <dd className="text-subtitle tabular-nums">
+                {value}
+                {note && <span className="ml-2 text-detail text-ink-muted">{note}</span>}
+              </dd>
+            </div>
           </div>
         ))}
       </dl>
@@ -36,38 +56,99 @@ export function WeatherDetails() {
   );
 }
 
+function number(value: unknown): number | undefined {
+  return typeof value === "number" ? value : undefined;
+}
+
+function text(value: unknown): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
+
+function uvLevel(index: number): string {
+  if (index < 3) {
+    return t({ en: "low", it: "basso" });
+  }
+  if (index < 6) {
+    return t({ en: "moderate", it: "moderato" });
+  }
+  if (index < 8) {
+    return t({ en: "high", it: "alto" });
+  }
+  return index < 11
+    ? t({ en: "very high", it: "molto alto" })
+    : t({ en: "extreme", it: "estremo" });
+}
+
 function useProviderReadings(): Reading[] {
-  const {
-    wind_speed: speed,
-    wind_speed_unit: speedUnit,
-    wind_bearing: bearing,
-    humidity,
-    pressure,
-    pressure_unit: pressureUnit,
-    uv_index: uv,
-  } = useWeatherEntity()?.attributes ?? {};
+  const attributes = useWeatherEntity()?.attributes ?? {};
+  const speed = number(attributes.wind_speed);
+  const gusts = number(attributes.wind_gust_speed);
+  const speedUnit = text(attributes.wind_speed_unit);
+  const humidity = number(attributes.humidity);
+  const dewPoint = number(attributes.dew_point);
+  const pressure = number(attributes.pressure);
+  const pressureUnit = text(attributes.pressure_unit);
+  const uv = number(attributes.uv_index);
+  const clouds = number(attributes.cloud_coverage);
+  const visibility = number(attributes.visibility);
+  const visibilityUnit = text(attributes.visibility_unit);
   const readings: Reading[] = [];
 
-  if (typeof speed === "number" && typeof speedUnit === "string") {
-    const value = [`${formatWhole(speed)} ${speedUnit}`, compassPoint(bearing)]
-      .filter(Boolean)
-      .join(" ");
-    readings.push({ label: t({ en: "Wind", it: "Vento" }), value });
-  }
-  if (typeof humidity === "number") {
+  if (speed !== undefined && speedUnit) {
     readings.push({
+      icon: WindIcon,
+      label: t({ en: "Wind", it: "Vento" }),
+      value: [`${formatWhole(speed)} ${speedUnit}`, compassPoint(attributes.wind_bearing)]
+        .filter(Boolean)
+        .join(" "),
+      note:
+        gusts === undefined
+          ? undefined
+          : t({ en: `gusts ${formatWhole(gusts)}`, it: `raffiche ${formatWhole(gusts)}` }),
+    });
+  }
+  if (humidity !== undefined) {
+    readings.push({
+      icon: DropIcon,
       label: t({ en: "Humidity", it: "Umidità" }),
       value: `${formatWhole(humidity)}%`,
     });
   }
-  if (typeof pressure === "number" && typeof pressureUnit === "string") {
+  if (dewPoint !== undefined) {
     readings.push({
+      icon: DropHalfIcon,
+      label: t({ en: "Dew point", it: "Punto di rugiada" }),
+      value: formatTemperature(dewPoint),
+    });
+  }
+  if (pressure !== undefined && pressureUnit) {
+    readings.push({
+      icon: GaugeIcon,
       label: t({ en: "Pressure", it: "Pressione" }),
       value: `${formatWhole(pressure)} ${pressureUnit}`,
     });
   }
-  if (typeof uv === "number") {
-    readings.push({ label: t({ en: "UV index", it: "Indice UV" }), value: formatWhole(uv) });
+  if (uv !== undefined) {
+    readings.push({
+      icon: SunIcon,
+      label: t({ en: "UV index", it: "Indice UV" }),
+      value: formatWhole(uv),
+      note: uvLevel(uv),
+    });
+  }
+  if (clouds !== undefined) {
+    readings.push({
+      icon: CloudIcon,
+      label: t({ en: "Cloud cover", it: "Copertura nuvolosa" }),
+      value: `${formatWhole(clouds)}%`,
+    });
+  }
+  if (visibility !== undefined && visibilityUnit) {
+    readings.push({
+      icon: EyeIcon,
+      label: t({ en: "Visibility", it: "Visibilità" }),
+      value: `${formatWhole(visibility)} ${visibilityUnit}`,
+    });
   }
   return readings;
 }
@@ -80,7 +161,9 @@ function useSunReadings(): Reading[] {
     { label: t({ en: "Sunrise", it: "Alba" }), at: rising },
     { label: t({ en: "Sunset", it: "Tramonto" }), at: setting },
   ].flatMap(({ label, at }) =>
-    typeof at === "string" ? [{ label, value: formatTime(Date.parse(at)) }] : [],
+    typeof at === "string"
+      ? [{ icon: SunHorizonIcon, label, value: formatTime(Date.parse(at)) }]
+      : [],
   );
 }
 
@@ -100,6 +183,7 @@ function useSensorReading(): Reading[] {
       : undefined;
   return [
     {
+      icon: HouseLineIcon,
       label: t({ en: "Home sensor", it: "Sensore di casa" }),
       value: formatPreciseTemperature(measured),
       note,

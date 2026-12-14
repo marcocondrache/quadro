@@ -1,19 +1,15 @@
 import { joinDetails } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { useWeatherEntity } from "./weather-entity";
-import { formatTemperature } from "./weather-format";
+import { useNextPrecipitation } from "./weather-hooks";
 
-/** The status line of the page: "Feels like 5° · Humidity 72%". */
+/** The status line of the page: "Rain from 18:00 · Humidity 72%". */
 export function WeatherStatus() {
-  const { apparent_temperature: apparent, humidity } = useWeatherEntity()?.attributes ?? {};
+  const humidity: unknown = useWeatherEntity()?.attributes.humidity;
+  const precipitation = useNextPrecipitation();
 
   return joinDetails(
-    typeof apparent === "number"
-      ? t({
-          en: `Feels like ${formatTemperature(apparent)}`,
-          it: `Percepita ${formatTemperature(apparent)}`,
-        })
-      : undefined,
+    precipitation,
     typeof humidity === "number"
       ? t({ en: `Humidity ${Math.round(humidity)}%`, it: `Umidità ${Math.round(humidity)}%` })
       : undefined,

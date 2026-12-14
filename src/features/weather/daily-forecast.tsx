@@ -1,10 +1,13 @@
+import { clamp } from "@ui-sdk/core/number";
 import { formatWeekday } from "@/lib/format";
+import { useHassValue } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
 import { Chance } from "./chance";
 import { ConditionGlyph } from "./condition-glyph";
 import { useCurrentHour } from "./current-hour";
 import { useForecast, type Forecast } from "./forecast";
 import { daysFrom, startOf } from "./forecast-readings";
+import { useWeatherEntityId } from "./weather-entity";
 import { capitalize, formatTemperature } from "./weather-format";
 
 /** The lowest and the highest temperature of the days listed. */
@@ -15,6 +18,7 @@ interface Range {
 
 export function DailyForecast() {
   const forecast = useForecast("daily");
+  const current = useCurrentTemperature();
   const now = useCurrentHour();
   const days = daysFrom(forecast ?? [], now).slice(0, 7);
   if (days.length === 0) {
@@ -36,6 +40,7 @@ export function DailyForecast() {
             key={day.datetime}
             day={day}
             week={week}
+            current={new Date(startOf(day)).toDateString() === today ? current : undefined}
             name={
               new Date(startOf(day)).toDateString() === today
                 ? t({ en: "Today", it: "Oggi" })
@@ -48,7 +53,15 @@ export function DailyForecast() {
   );
 }
 
-function Day({ day, week, name }: { day: Forecast; week: Range; name: string }) {
+interface DayProps {
+  day: Forecast;
+  week: Range;
+  name: string;
+  /** The temperature of the moment, marked on today's range. */
+  current?: number;
+}
+
+function Day({ day, week, name, current }: DayProps) {
   const { templow: low, temperature: high } = day;
 
   return (
@@ -64,6 +77,7 @@ function Day({ day, week, name }: { day: Forecast; week: Range; name: string }) 
         {typeof low === "number" && typeof high === "number" && (
           <RangeBar low={low} high={high} week={week} />
         )}
+        {current !== undefined && <CurrentMark degrees={current} week={week} />}
       </span>
       <span className="text-right">
         <span className="sr-only">{t({ en: "High ", it: "Massima " })}</span>
@@ -73,17 +87,37 @@ function Day({ day, week, name }: { day: Forecast; week: Range; name: string }) 
   );
 }
 
-function RangeBar({ low, high, week }: Range & { week: Range }) {
+function positionIn(week: Range, degrees: number): number {
   // A week at a single temperature has no span to divide by.
   const span = week.high - week.low || 1;
+  return clamp(((degrees - week.low) / span) * 100, 0, 100);
+}
 
+function RangeBar({ low, high, week }: Range & { week: Range }) {
   return (
     <span
-      className="absolute inset-y-0 min-w-1 rounded-full bg-ink/70"
+      className="absolute inset-y-0 min-w-1 rounded-full bg-heat"
       style={{
-        left: `${((low - week.low) / span) * 100}%`,
-        width: `${((high - low) / span) * 100}%`,
+        left: `${positionIn(week, low)}%`,
+        width: `${positionIn(week, high) - positionIn(week, low)}%`,
       }}
     />
   );
+}
+
+function CurrentMark({ degrees, week }: { degrees: number; week: Range }) {
+  return (
+    <span
+      className="absolute top-1/2 size-2.5 -translate-1/2 rounded-full border-2 border-canvas bg-ink"
+      style={{ left: `${positionIn(week, degrees)}%` }}
+    />
+  );
+}
+
+function useCurrentTemperature(): number | undefined {
+  const entityId = useWeatherEntityId() ?? "";
+  return useHassValue(({ states }) => {
+    const value: unknown = states[entityId]?.attributes.temperature;
+    return typeof value === "number" ? value : undefined;
+  });
 }
