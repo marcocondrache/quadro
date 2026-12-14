@@ -103,6 +103,10 @@
 
 :root {
   color-scheme: dark;
+  /* Keeps the width of the page when one page scrolls and the next does not. */
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-elevated) transparent;
 
   --ui-background: var(--color-canvas);
   --ui-foreground: var(--color-ink);
