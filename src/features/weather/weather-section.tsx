@@ -10,7 +10,7 @@ interface WeatherSectionProps {
 /** A part of the weather page under the report, set apart by a line as on the energy page. */
 export function WeatherSection({ title, children, className = "" }: WeatherSectionProps) {
   return (
-    <section className={`mt-12 border-t border-line pt-8 md:max-w-4xl ${className}`}>
+    <section className={`mt-12 border-t border-line pt-8 ${className}`}>
       <h2 className="text-title">{title}</h2>
       {children}
     </section>

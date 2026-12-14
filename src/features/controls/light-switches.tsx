@@ -6,7 +6,7 @@ import { controlsSettings } from "./controls-settings";
 
 export function LightSwitches() {
   return (
-    <section className="mt-8 md:max-w-4xl">
+    <section className="mt-8">
       <h2 className="text-title">{t({ en: "Lights", it: "Luci" })}</h2>
       <ul className="mt-3">
         {controlsSettings.lights.map((light) => (

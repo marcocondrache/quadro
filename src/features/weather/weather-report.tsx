@@ -71,7 +71,7 @@ export function WeatherReport() {
       : period.label;
 
   return (
-    <div className="mt-6 md:max-w-4xl">
+    <div className="mt-6">
       <WeatherMetricPicker value={metric} onChange={setMetric} />
 
       <div className="mt-8 flex min-h-11 items-center justify-between gap-4">

@@ -23,7 +23,7 @@ export default function OverviewPage() {
       {/* No heading, as Tesla shows none above its charging card. Empty, it takes no space. */}
       <section
         aria-label={t({ en: "Now", it: "Adesso" })}
-        className="-mx-5 mt-4 flex flex-col gap-3 empty:hidden md:mx-0 md:max-w-4xl"
+        className="-mx-5 mt-4 flex flex-col gap-3 empty:hidden md:mx-0"
       >
         <NowPlayingCard />
         <RobotCard onlyWhileWorking />
@@ -31,8 +31,12 @@ export default function OverviewPage() {
       </section>
       {wide ? (
         // The menu is in the side column here, so the space goes to content.
-        <div className="mt-6 grid max-w-4xl gap-4 lg:grid-cols-2">
-          <Tile title={t({ en: "Weather", it: "Meteo" })} href="/weather" className="lg:col-span-2">
+        <div className="mt-6 grid gap-4 @2xl:grid-cols-2">
+          <Tile
+            title={t({ en: "Weather", it: "Meteo" })}
+            href="/weather"
+            className="@2xl:col-span-2"
+          >
             <WeatherNow />
           </Tile>
           <Tile title={t({ en: "Today", it: "Oggi" })} href="/energy">

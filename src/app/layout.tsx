@@ -13,12 +13,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <div className="isolate min-h-dvh overflow-x-clip bg-canvas font-sans text-ink antialiased">
           <HassSession>
-            <AppHeader />
-            <div className="md:grid md:grid-cols-[minmax(16rem,24rem)_1fr] md:gap-8">
-              <div className="hidden px-5 pt-4 md:block">
-                <SideNav />
+            {/* At most the side column, its gap and 56rem of content with its padding, centered. */}
+            <div className="mx-auto max-w-[84.5rem]">
+              <AppHeader />
+              <div className="md:grid md:grid-cols-[clamp(16rem,30vw,24rem)_minmax(0,1fr)] md:gap-8">
+                <div className="hidden px-5 pt-4 md:block">
+                  <SideNav />
+                </div>
+                {/* A container, so the grids inside follow the width of the content, not of the screen. */}
+                <main className="@container px-7 py-6 md:py-4 md:pr-10 md:pl-0">{children}</main>
               </div>
-              <main className="px-7 py-6 md:py-4 md:pr-10 md:pl-0">{children}</main>
             </div>
           </HassSession>
         </div>

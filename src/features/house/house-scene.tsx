@@ -27,7 +27,7 @@ export function HouseScene(props: HouseSceneProps) {
   const weather = weatherEntity ? weatherOf(weatherEntity) : clearWeather;
 
   return (
-    <div className="relative -mx-7 md:mx-0 md:max-w-4xl">
+    <div className="relative -mx-7 md:mx-0">
       {sky && <Sky sky={sky} weather={weather} />}
       <div className="relative" style={{ aspectRatio: width / height }}>
         {daylight < 1 && <img src={nightImage} alt="" className="absolute inset-0 size-full" />}

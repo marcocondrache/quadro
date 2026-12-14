@@ -34,7 +34,7 @@ export function WeatherDetails() {
 
   return (
     <WeatherSection title={t({ en: "Details", it: "Dettagli" })}>
-      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3">
+      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 @lg:grid-cols-3">
         {readings.map(({ icon: ReadingIcon, label, value, note }) => (
           <div key={label} className="flex items-start gap-3">
             <ReadingIcon

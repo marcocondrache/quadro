@@ -10,7 +10,7 @@ export default function SettingsPage() {
   return (
     <section>
       <PageHeader title={t({ en: "Settings", it: "Impostazioni" })} />
-      <div className="mt-6 flex flex-col gap-8 md:max-w-4xl">
+      <div className="mt-6 flex flex-col gap-8">
         <AccountProfile />
         <SettingsList />
         <AppVersion />

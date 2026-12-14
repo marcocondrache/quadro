@@ -14,9 +14,9 @@ export function HomePlants() {
   const others = found.filter(({ plant }) => plant !== "energy");
 
   return (
-    <section className="mt-8 md:max-w-4xl">
+    <section className="mt-8">
       <h2 className="text-title">{t({ en: "My systems", it: "I miei impianti" })}</h2>
-      <ul className="mt-4 grid gap-4 lg:grid-cols-2">
+      <ul className="mt-4 grid gap-4 @2xl:grid-cols-2">
         {energy.map(({ device }) => (
           <DeviceCard key={device.id} device={device} />
         ))}

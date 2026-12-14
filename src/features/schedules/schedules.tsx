@@ -20,7 +20,7 @@ export function Schedules() {
         status={loaded ? status : ""}
         action={<AutomationsLink />}
       />
-      <div className="mt-4 divide-y divide-line md:max-w-4xl">
+      <div className="mt-4 divide-y divide-line">
         {sections.map((section) => (
           <ScheduleSection key={section.label} {...section} />
         ))}

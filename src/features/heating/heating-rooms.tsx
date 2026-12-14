@@ -8,7 +8,7 @@ const { entities, roomLabels } = heatingSettings;
 
 export function HeatingRooms() {
   return (
-    <section className="mt-8 md:max-w-4xl">
+    <section className="mt-8">
       <h2 className="text-title">{t({ en: "Rooms", it: "Stanze" })}</h2>
       <ul className="mt-3">
         {entities.thermostats.map((entityId) => (

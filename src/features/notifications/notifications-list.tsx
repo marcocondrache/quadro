@@ -13,7 +13,7 @@ export function NotificationsList() {
   const nothing = notifications?.length === 0 && unavailable.length === 0;
 
   return (
-    <div className="mt-6 flex flex-col gap-8 md:max-w-4xl">
+    <div className="mt-6 flex flex-col gap-8">
       {notifications && notifications.length > 0 && (
         <ul aria-label={t({ en: "Home Assistant notifications", it: "Notifiche" })}>
           {notifications.map((notification) => (

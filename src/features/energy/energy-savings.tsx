@@ -39,7 +39,7 @@ function Savings({ grid, totals }: { grid: EnergySource; totals: EnergyPaths }) 
 
   return (
     // Each part has its own line on phones; side by side, they share one.
-    <div className="mt-12 grid gap-12 md:grid-cols-2 md:gap-8 md:border-t md:border-line md:pt-8">
+    <div className="mt-12 grid gap-12 @xl:grid-cols-2 @xl:gap-8 @xl:border-t @xl:border-line @xl:pt-8">
       <MoneySection
         id="energy-savings"
         title={t({ en: "Savings", it: "Risparmio" })}
@@ -75,7 +75,7 @@ interface MoneySectionProps {
 
 function MoneySection({ id, title, total, children }: MoneySectionProps) {
   return (
-    <section aria-labelledby={id} className="border-t border-line pt-8 md:border-0 md:pt-0">
+    <section aria-labelledby={id} className="border-t border-line pt-8 @xl:border-0 @xl:pt-0">
       <h2 id={id} className="text-title">
         {title}
       </h2>

@@ -12,12 +12,10 @@ export default function CleaningPage() {
   return (
     <section>
       <PageHeader title={t({ en: "Cleaning", it: "Pulizie" })} status={<CleaningStatus />} />
-      <div className="md:max-w-4xl">
-        <RobotCard className="-mx-5 mt-4 md:mx-0" />
-        <FanSpeed />
-        <RoomSwitches />
-        <Maintenance />
-      </div>
+      <RobotCard className="-mx-5 mt-4 md:mx-0" />
+      <FanSpeed />
+      <RoomSwitches />
+      <Maintenance />
     </section>
   );
 }
