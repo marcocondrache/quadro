@@ -19,7 +19,7 @@ export function Maintenance() {
   return (
     <section className="mt-8">
       <h2 className="text-title">{t({ en: "Maintenance", it: "Manutenzione" })}</h2>
-      <ul className="mt-3">
+      <ul className="mt-1">
         {consumables.map((consumable) => (
           <ConsumableRow key={consumable.label} {...consumable} />
         ))}

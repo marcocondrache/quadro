@@ -26,7 +26,7 @@ export function RoomSwitches() {
           it: "Senza stanze scelte, il robot pulisce tutto",
         })}
       </p>
-      <ul className="mt-3">
+      <ul className="mt-1">
         {rooms.map(({ label, areaId }) => (
           <li key={areaId}>
             <label className="-mx-3 flex min-h-16 cursor-pointer items-center gap-4 rounded-md px-3 py-3 text-row hover:bg-raised/60">

@@ -10,7 +10,7 @@ export function HeatingRooms() {
   return (
     <section className="mt-8">
       <h2 className="text-title">{t({ en: "Rooms", it: "Stanze" })}</h2>
-      <ul className="mt-3">
+      <ul className="mt-2">
         {entities.thermostats.map((entityId) => (
           <HeatingRoom key={entityId} entityId={entityId} />
         ))}

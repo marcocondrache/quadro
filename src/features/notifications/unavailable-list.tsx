@@ -13,7 +13,7 @@ export function UnavailableList({ entities, now }: UnavailableListProps) {
   return (
     <section>
       <h2 className="text-title">{t({ en: "Unavailable", it: "Non disponibili" })}</h2>
-      <ul className="mt-2">
+      <ul className="mt-1">
         {entities.map((entity) => (
           <li key={entity.entityId}>
             <UnavailableRow {...entity} now={now} />

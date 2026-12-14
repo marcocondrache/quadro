@@ -41,7 +41,7 @@ export function GateHistoryList() {
     days.set(label, [...(days.get(label) ?? []), press]);
   }
   return (
-    <div className="mt-4">
+    <div className="mt-6">
       {[...days].map(([label, presses]) => (
         <section key={label} className="mt-6 first:mt-0">
           <h2 className="text-subtitle text-ink-muted">{label}</h2>

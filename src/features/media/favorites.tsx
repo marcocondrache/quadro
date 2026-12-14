@@ -90,7 +90,7 @@ export function MediaShelf({ title, children }: { title: string; children: React
   return (
     <section className="mt-8">
       <h2 className="text-title">{title}</h2>
-      <ul className="-mx-7 mt-3 flex gap-3 overflow-x-auto px-7 [scrollbar-width:none] md:mx-0 md:px-0">
+      <ul className="-mx-7 mt-4 flex gap-3 overflow-x-auto px-7 [scrollbar-width:none] md:mx-0 md:px-0">
         {children}
       </ul>
     </section>

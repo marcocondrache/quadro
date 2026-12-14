@@ -8,7 +8,7 @@ export function LightSwitches() {
   return (
     <section className="mt-8">
       <h2 className="text-title">{t({ en: "Lights", it: "Luci" })}</h2>
-      <ul className="mt-3">
+      <ul className="mt-1">
         {controlsSettings.lights.map((light) => (
           <li key={light.entityId}>
             <LightSwitch {...light} />

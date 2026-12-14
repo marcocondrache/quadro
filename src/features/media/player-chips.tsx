@@ -18,7 +18,7 @@ export function PlayerChips({ players, selectedId }: PlayerChipsProps) {
   ];
 
   return (
-    <nav aria-label={t({ en: "Players", it: "Lettori" })} className="-mx-7 mt-5 md:mx-0">
+    <nav aria-label={t({ en: "Players", it: "Lettori" })} className="-mx-7 mt-6 md:mx-0">
       <ul className="flex gap-2 overflow-x-auto px-7 [scrollbar-width:none] md:px-0">
         {ordered.map((player) => (
           <li key={player.id} className="shrink-0">

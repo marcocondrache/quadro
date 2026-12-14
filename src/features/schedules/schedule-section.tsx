@@ -14,7 +14,7 @@ export function ScheduleSection({ label, schedules }: ScheduleSectionProps) {
   const next = soonest(schedules)?.next;
 
   return (
-    <section className="py-6">
+    <section className="py-6 first:pt-0">
       <h2 className="text-title">{label}</h2>
       {next !== undefined && (
         <p className="text-detail text-ink-muted">
@@ -24,7 +24,7 @@ export function ScheduleSection({ label, schedules }: ScheduleSectionProps) {
           })}
         </p>
       )}
-      <ul className="mt-3 space-y-3">
+      <ul className="mt-4 space-y-3">
         {schedules.map(({ entityId, when }) => (
           <li key={entityId}>
             <AutomationCard entityId={entityId} when={when} />

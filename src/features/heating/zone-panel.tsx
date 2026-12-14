@@ -12,7 +12,7 @@ export function ZonePanel() {
   const [selected, setSelected] = useState(zones[0].entityId);
 
   return (
-    <div className="mt-6 md:max-w-md">
+    <div className="mt-8 md:max-w-md">
       <Card label={t({ en: "Zones", it: "Zone" })}>
         <Segmented
           label={t({ en: "Zone", it: "Zona" })}

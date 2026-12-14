@@ -16,7 +16,7 @@ export function ControlBar({ label, iconsOnly, children }: ControlBarProps) {
       role="group"
       aria-label={label}
       data-icons-only={iconsOnly || undefined}
-      className="relative -mx-4 my-2 grid auto-cols-fr grid-flow-col gap-1 md:mx-0"
+      className="relative -mx-4 mt-5 mb-2 grid auto-cols-fr grid-flow-col gap-1 md:mx-0"
     >
       {children}
     </div>

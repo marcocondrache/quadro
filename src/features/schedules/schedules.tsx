@@ -20,11 +20,11 @@ export function Schedules() {
         status={loaded ? status : ""}
         action={<AutomationsLink />}
       />
-      <div className="mt-4 divide-y divide-line">
+      <div className="mt-6 divide-y divide-line">
         {sections.map((section) => (
           <ScheduleSection key={section.label} {...section} />
         ))}
-        <div className="py-6">
+        <div className="py-6 first:pt-0">
           <HotWaterCard />
         </div>
       </div>
