@@ -6,6 +6,10 @@ export function useWeatherEntity(): HassEntity | undefined {
   return useHassValue(({ states }) => findWeather(states));
 }
 
+export function useWeatherEntityId(): string | undefined {
+  return useHassValue(({ states }) => findWeather(states)?.entity_id);
+}
+
 let weatherId: string | undefined;
 
 // Runs on every state change, so it looks through all the entities only once.

@@ -1,0 +1,88 @@
+import { formatWeekday } from "@/lib/format";
+import { Chance } from "./chance";
+import { ConditionGlyph } from "./condition-glyph";
+import { useCurrentHour } from "./current-hour";
+import { useForecast, type Forecast } from "./forecast";
+import { daysFrom, startOf } from "./forecast-readings";
+import { capitalize, formatTemperature } from "./weather-format";
+
+/** The lowest and the highest temperature of the days listed. */
+interface Range {
+  low: number;
+  high: number;
+}
+
+export function DailyForecast() {
+  const forecast = useForecast("daily");
+  const now = useCurrentHour();
+  const days = daysFrom(forecast ?? [], now).slice(0, 7);
+  if (days.length === 0) {
+    return null;
+  }
+
+  const temperatures = days
+    .flatMap((day) => [day.templow, day.temperature])
+    .filter((value) => typeof value === "number");
+  const week = { low: Math.min(...temperatures), high: Math.max(...temperatures) };
+  const today = new Date(now).toDateString();
+
+  return (
+    <section className="mt-8 md:max-w-4xl">
+      <h2 className="text-title">Prossimi 7 giorni</h2>
+      <ul className="mt-2">
+        {days.map((day) => (
+          <Day
+            key={day.datetime}
+            day={day}
+            week={week}
+            name={
+              new Date(startOf(day)).toDateString() === today
+                ? "Oggi"
+                : capitalize(formatWeekday(startOf(day)))
+            }
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Day({ day, week, name }: { day: Forecast; week: Range; name: string }) {
+  const { templow: low, temperature: high } = day;
+
+  return (
+    <li className="grid grid-cols-[2.75rem_1.5rem_2.25rem_2.5rem_1fr_2.5rem] items-center gap-3 py-3 text-subtitle tabular-nums">
+      <span>{name}</span>
+      <ConditionGlyph condition={day.condition} />
+      <Chance percent={day.precipitation_probability} />
+      <span className="text-right text-ink-muted">
+        <span className="sr-only">Minima </span>
+        {typeof low === "number" ? formatTemperature(low) : "–"}
+      </span>
+      <span aria-hidden="true" className="relative h-1 rounded-full bg-raised">
+        {typeof low === "number" && typeof high === "number" && (
+          <RangeBar low={low} high={high} week={week} />
+        )}
+      </span>
+      <span className="text-right">
+        <span className="sr-only">Massima </span>
+        {typeof high === "number" ? formatTemperature(high) : "–"}
+      </span>
+    </li>
+  );
+}
+
+function RangeBar({ low, high, week }: Range & { week: Range }) {
+  // A week at a single temperature has no span to divide by.
+  const span = week.high - week.low || 1;
+
+  return (
+    <span
+      className="absolute inset-y-0 min-w-1 rounded-full bg-ink/70"
+      style={{
+        left: `${((low - week.low) / span) * 100}%`,
+        width: `${((high - low) / span) * 100}%`,
+      }}
+    />
+  );
+}
