@@ -1,7 +1,6 @@
-import { Switch, SwitchThumb } from "@ui-sdk/react/switch";
-import { useState } from "react";
+import { ToggleSwitch } from "@/components/toggle-switch";
 import { isAvailable, useEntity, useEntityService } from "@/lib/hass/hooks";
-import { wait } from "@/lib/wait";
+import { useRequested } from "@/lib/use-requested";
 import { controlsSettings } from "./controls-settings";
 
 export function LightSwitches() {
@@ -28,34 +27,17 @@ function LightSwitch({ label, entityId }: { label: string; entityId: string }) {
         <span className={`block ${available ? "" : "text-ink/60"}`}>{label}</span>
         {!available && <span className="block text-detail text-ink/60">Non disponibile</span>}
       </span>
-      <Switch
-        checked={on}
-        disabled={!available}
-        onCheckedChange={(next) => void turn(next)}
-        className="h-[1.9375rem] w-[3.1875rem] border-0 bg-elevated p-0.5 transition-colors data-checked:bg-accent motion-reduce:transition-none"
-      >
-        <SwitchThumb className="size-[1.6875rem] bg-ink shadow-sm transition-transform data-checked:ms-0 data-checked:translate-x-5 motion-reduce:transition-none" />
-      </Switch>
+      <ToggleSwitch checked={on} disabled={!available} onCheckedChange={turn} />
     </label>
   );
 }
 
-/** Lights report their new state a little after the service ends. */
-const reportMilliseconds = 2000;
-
 function useLight(entityId: string) {
   const light = useEntity(entityId);
   const callEntityService = useEntityService();
-  /** What was just asked, shown until the light reports its state. */
-  const [requested, setRequested] = useState<boolean>();
+  const [on, turn] = useRequested(light?.state === "on", (next) =>
+    callEntityService("light", next ? "turn_on" : "turn_off", entityId),
+  );
 
-  const turn = async (on: boolean) => {
-    setRequested(on);
-    if (await callEntityService("light", on ? "turn_on" : "turn_off", entityId)) {
-      await wait(reportMilliseconds);
-    }
-    setRequested((latest) => (latest === on ? undefined : latest));
-  };
-
-  return { available: isAvailable(light), on: requested ?? light?.state === "on", turn };
+  return { available: isAvailable(light), on, turn };
 }

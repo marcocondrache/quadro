@@ -2,6 +2,11 @@ import { formatNumber } from "@ui-sdk/core/number";
 
 const oneDecimal = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
 
+/** Italian leaves four figures together, as in "1018 hPa". */
+export function formatWhole(value: number): string {
+  return formatNumber(value, "it-IT", { maximumFractionDigits: 0 });
+}
+
 export function formatDecimal(value: number): string {
   return formatNumber(value, "it-IT", oneDecimal);
 }

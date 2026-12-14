@@ -37,3 +37,9 @@ export function isAvailable(entity: HassEntity | undefined): entity is HassEntit
 export function useConnection() {
   return useHassStore().connection;
 }
+
+/** The address of Home Assistant, without a trailing slash. Empty before signing in. */
+export function useHassUrl(): string {
+  const hassUrl = useConnection().options.auth?.data.hassUrl ?? "";
+  return hassUrl.replace(/\/+$/, "");
+}
