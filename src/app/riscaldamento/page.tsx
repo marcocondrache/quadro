@@ -2,16 +2,17 @@
 
 import { HeatingHouse } from "@/features/heating/heating-house";
 import { HeatingLine } from "@/features/heating/heating-line";
-import { HeatingZones } from "@/features/heating/heating-zones";
+import { HeatingRooms } from "@/features/heating/heating-rooms";
+import { ZonePanel } from "@/features/heating/zone-panel";
 import { PageHeader } from "@/layout/page-header";
 
 export default function HeatingPage() {
   return (
     <section>
-      <PageHeader title="Riscaldamento" />
-      <HeatingLine />
+      <PageHeader title="Riscaldamento" status={<HeatingLine />} />
       <HeatingHouse />
-      <HeatingZones />
+      <ZonePanel />
+      <HeatingRooms />
     </section>
   );
 }
