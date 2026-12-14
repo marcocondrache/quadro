@@ -1,0 +1,51 @@
+import { HeatPumpCard } from "./heat-pump-card";
+import { PlantCard, type PlantReading } from "./plant-card";
+import { fetchRegistries, plantDevices, type Device } from "./plant-devices";
+import { useRequest } from "./use-request";
+import { useUsedEntities } from "./used-entities";
+
+/** "I miei impianti": what Home Assistant knows about the devices quadro reads. */
+export function HomePlants() {
+  const used = useUsedEntities();
+  const registries = useRequest(fetchRegistries);
+  const found = registries ? plantDevices(used, registries) : [];
+  const energy = found.filter(({ plant }) => plant === "energy");
+  const others = found.filter(({ plant }) => plant !== "energy");
+
+  return (
+    <section className="mt-8 md:max-w-4xl">
+      <h2 className="text-title">I miei impianti</h2>
+      <ul className="mt-4 grid gap-4 lg:grid-cols-2">
+        {energy.map(({ device }) => (
+          <DeviceCard key={device.id} device={device} />
+        ))}
+        <li>
+          <HeatPumpCard />
+        </li>
+        {others.map(({ device }) => (
+          <DeviceCard key={device.id} device={device} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function DeviceCard({ device }: { device: Device }) {
+  const readings: PlantReading[] = [];
+  if (device.manufacturer) {
+    readings.push({ label: "Produttore", value: device.manufacturer });
+  }
+  if (device.sw_version) {
+    readings.push({ label: "Firmware", value: device.sw_version });
+  }
+
+  return (
+    <li>
+      <PlantCard
+        name={device.name_by_user || device.name || "Dispositivo"}
+        model={device.model ?? undefined}
+        readings={readings}
+      />
+    </li>
+  );
+}

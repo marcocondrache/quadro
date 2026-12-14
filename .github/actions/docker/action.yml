@@ -28,6 +28,8 @@ runs:
       with:
         context: .
         push: true
+        build-args: |
+          NEXT_PUBLIC_VERSION=${{ inputs.version }}
         tags: |
           ${{ inputs.image }}:${{ inputs.version }}
           ${{ inputs.image }}:latest
