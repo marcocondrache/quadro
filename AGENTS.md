@@ -4,8 +4,9 @@ quadro is a React home control panel, a Next.js app that talks to Home Assistant
 
 ## Layout
 
-- `src/app/`: the App Router. `layout.tsx` holds the frame around every page; each `page.tsx` starts with `"use client"` and stays thin.
-- `src/layout/`: the header, the navigation and the page titles around every page.
+- `src/app/`: the App Router. `layout.tsx` holds the frame around every page; each `page.tsx` starts with `"use client"` and stays thin. `manifest.ts` and the `icon.png` and `apple-touch-icon.png` routes, drawn by `app-icon.tsx`, make the app installable.
+- `src/layout/`: the header, the navigation and the page titles around every page, and `service-worker.tsx`, which registers `public/sw.js`.
+- `public/`: files served as they are. `sw.js` keeps the pages and their scripts on the device, a cache per release.
 - `src/features/`: one folder per subject, with its components and the hooks that read its data: `account`, the sign-in, the session around every page and the settings, `controls`, `media`, `heating`, `cleaning`, the robot, `energy`, `weather`, `schedules`, the automations, `notifications`, the bell and "Notifications", and `house`, the scene the others draw on. A subject's entities are in its `*-settings.ts`; add them to `account/used-entities.ts` too.
 - `src/components/`: controls shared by the features and the layout, built on ui-sdk: `Row` for menu rows, `Card` with its split `CardActions`, `Tile` for the overview on wide screens, `ToggleSwitch`, `Segmented`, `IconButton` and `ConfirmDialog`.
 - `src/lib/`: formatting, `i18n.ts` for the language of the browser, `observable.ts`, the base of every store kept outside React, `polled.ts` for values fetched again while observed, `clock.ts` for the time by the minute, `use-requested.ts` to show what was asked until an entity reports it, and `use-wide-screen.ts` for content whose hooks must not run on phones.
@@ -27,7 +28,7 @@ Import with `@/` across folders and `./` within one. File names are kebab-case.
 
 ## Next.js
 
-Read the guide for the installed version in `node_modules/next/dist/docs/` before writing Next.js code: it may differ from what you know. A static export has no server, so no server actions, route handlers, middleware or image optimization.
+Read the guide for the installed version in `node_modules/next/dist/docs/` before writing Next.js code: it may differ from what you know. A static export has no server, so no server actions, middleware or image optimization, and route handlers only as static `GET`s, rendered by the build.
 
 ## ui-sdk
 

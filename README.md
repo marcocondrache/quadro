@@ -27,6 +27,16 @@ http:
     - http://localhost:3000
 ```
 
+## Install
+
+quadro is an app of its own on phones and tablets: add it to the home screen
+and it opens full screen, with its own icon, around the notch and the home
+indicator. A service worker keeps the pages on the device, so it opens at once,
+and on the home network even when the internet is down. The house itself always
+comes live from Home Assistant: after five minutes in the background quadro
+closes the websocket, and opens it again, with every entity afresh, when it
+comes back. While Home Assistant can't be reached, a line at the bottom says so.
+
 ## Development
 
 ```sh
@@ -111,7 +121,9 @@ than from quadro: "Savings" appears once a grid price is set on the grid, and
 page, and the scripts, styles and images under `/_next/static`. Releases publish
 `ghcr.io/marcocondrache/quadro`: nginx serving them on port 8080. Everything under
 `/_next/static` is content-hashed and cached for good; the pages are revalidated
-on every load, so a new release shows up on the next one.
+on every load, so a new release shows up on the next one. An app left open on
+the home screen looks for a release whenever it comes back to the front, and
+reloads into it the next time it goes to the background.
 
 To sign everyone in to one Home Assistant, mount a `config.json` with its address
 next to the pages. The sign-in then shows that address instead of asking for one,

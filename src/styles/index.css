@@ -108,6 +108,8 @@
 
 :root {
   color-scheme: dark;
+  /* The page follows Home Assistant live: pulling it down to reload only gets in the way. */
+  overscroll-behavior-y: none;
   /* Keeps the width of the page when one page scrolls and the next does not. */
   scrollbar-gutter: stable;
   scrollbar-width: thin;
@@ -133,4 +135,12 @@ body {
   margin: 0;
   background: var(--color-canvas);
   color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A long press on a control or the house acts on it, rather than offering to save or share it. */
+img,
+svg,
+a {
+  -webkit-touch-callout: none;
 }

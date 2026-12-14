@@ -38,6 +38,22 @@ export function useConnection() {
   return useHassStore().connection;
 }
 
+/** False while the websocket is down and reconnecting, after a drop or a rest in the background. */
+export function useConnected(): boolean {
+  const connection = useConnection();
+  return useSyncExternalStore(
+    (listener) => {
+      connection.addEventListener("ready", listener);
+      connection.addEventListener("disconnected", listener);
+      return () => {
+        connection.removeEventListener("ready", listener);
+        connection.removeEventListener("disconnected", listener);
+      };
+    },
+    () => connection.connected,
+  );
+}
+
 /** The address of Home Assistant, without a trailing slash. Empty before signing in. */
 export function useHassUrl(): string {
   const hassUrl = useConnection().options.auth?.data.hassUrl ?? "";
