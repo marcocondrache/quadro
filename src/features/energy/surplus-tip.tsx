@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { Card } from "@/components/card";
 import { formatDecimal } from "@/lib/format";
 import { useConnection, useHassValue } from "@/lib/hass/hooks";
+import { totalWatts } from "@/lib/hass/power";
 import { useEnergyEntities } from "./energy-entities";
-import { totalWatts } from "./house-status";
 import { statisticsInterval } from "./statistics";
 
 /** In percent. */
@@ -30,7 +30,7 @@ export function useSurplus(): number | undefined {
   });
   const exported = useHassValue(({ states }) => {
     const grid = totalWatts(states, power.grid);
-    return grid < 0 ? Math.round(-grid / 100) / 10 : 0;
+    return grid !== undefined && grid < 0 ? Math.round(-grid / 100) / 10 : 0;
   });
   const [shown, setShown] = useState(false);
 

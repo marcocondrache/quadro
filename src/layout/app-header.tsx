@@ -1,7 +1,6 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { HouseStatusLine } from "@/features/energy/house-status";
 import { NotificationsBell } from "@/features/notifications/notifications-bell";
 import { WeatherLine } from "@/features/weather/weather-line";
 
@@ -17,9 +16,6 @@ export function AppHeader() {
         <Title className="text-title">Casa</Title>
         <NotificationsBell />
       </div>
-      <p className="min-h-[1lh] text-detail">
-        <HouseStatusLine />
-      </p>
       <WeatherLine />
     </header>
   );

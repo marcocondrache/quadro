@@ -6,7 +6,7 @@ export function usePower(entityIds: string[]): number | undefined {
   return useHassValue(({ states }) => totalWatts(states, entityIds));
 }
 
-function totalWatts(states: HassEntities, entityIds: string[]): number | undefined {
+export function totalWatts(states: HassEntities, entityIds: string[]): number | undefined {
   if (entityIds.length === 0) {
     return undefined;
   }
