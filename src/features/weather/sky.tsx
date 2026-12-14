@@ -53,8 +53,20 @@ function Clouds({ opacity }: { opacity: number }) {
       className={`${skyArea} overflow-hidden mask-[radial-gradient(50%_100%_at_50%_0%,black_40%,transparent)]`}
       style={{ opacity }}
     >
-      <MovingTiles image={clouds} tile={[1500, 560]} direction="left" seconds={180} opacity={1} />
-      <MovingTiles image={clouds} tile={[2300, 830]} direction="left" seconds={420} opacity={0.6} />
+      <MovingTiles
+        image={clouds.src}
+        tile={[1500, 560]}
+        direction="left"
+        seconds={180}
+        opacity={1}
+      />
+      <MovingTiles
+        image={clouds.src}
+        tile={[2300, 830]}
+        direction="left"
+        seconds={420}
+        opacity={0.6}
+      />
     </div>
   );
 }

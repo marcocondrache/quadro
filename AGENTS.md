@@ -1,10 +1,10 @@
 # AGENTS.md
 
-nido is a React home control panel, a web app of its own that talks to Home Assistant over its websocket API. `src/main.tsx` connects and fills the `HassStore` (`src/lib/hass/`); components read it through the hooks in `src/lib/hass/hooks.ts`.
+nido is a React home control panel, a Next.js app that talks to Home Assistant over its websocket API. It is built as a static export: every page is a client component that renders once `HassConnection` (`src/lib/hass/hass-connection.tsx`) has connected and filled the `HassStore`; components read it through the hooks in `src/lib/hass/hooks.ts`.
 
 ## Layout
 
-- `src/routes/`: file-based routes. Keep them thin; `src/routeTree.gen.ts` is generated from them.
+- `src/app/`: the App Router. `layout.tsx` holds the frame around every page; each `page.tsx` starts with `"use client"` and stays thin.
 - `src/layout/`: the header, the navigation and the page titles around every page.
 - `src/features/`: one folder per subject, with its components and the hooks that read its data: `controls`, `energy`, `heating`, `weather`, and `house`, the scene the others draw on.
 - `src/components/`: controls shared by the features and the layout, built on ui-sdk.
@@ -22,7 +22,11 @@ Import with `@/` across folders and `./` within one. File names are kebab-case.
 - Performance matters. Home Assistant pushes state changes many times a second: subscribe to the smallest slice of the store a component needs, and justify any extra render or websocket round trip.
 - Do not add a dependency unless the task needs it.
 - Comment only to explain a non-obvious why.
-- Navigate through the router, never `history` directly.
+- Navigate with `next/link` and `next/navigation`, never `history` directly.
+
+## Next.js
+
+Read the guide for the installed version in `node_modules/next/dist/docs/` before writing Next.js code: it may differ from what you know. A static export has no server, so no server actions, route handlers, middleware or image optimization.
 
 ## ui-sdk
 

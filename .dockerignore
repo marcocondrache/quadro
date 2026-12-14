@@ -1,6 +1,7 @@
 .git
 .env*
 !.env.example
-dist
+.next
+out
 node_modules
 .reference

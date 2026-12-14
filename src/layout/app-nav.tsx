@@ -1,3 +1,5 @@
+"use client";
+
 import {
   CaretRightIcon,
   HouseIcon,
@@ -6,7 +8,8 @@ import {
   SlidersHorizontalIcon,
   ThermometerHotIcon,
 } from "@phosphor-icons/react";
-import { Link, type LinkProps } from "@tanstack/react-router";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Row } from "@/components/row";
 import { useSolarToday } from "@/features/energy/solar-today";
@@ -18,7 +21,7 @@ import { formatDecimal, joinDetails } from "@/lib/format";
 export function SideNav() {
   return (
     <PageNav>
-      <NavRow to="/" icon={HouseIcon} title="Panoramica" activeOptions={{ exact: true }} />
+      <NavRow href="/" exact icon={HouseIcon} title="Panoramica" />
       <ControlsRow />
       <EnergyRow />
       <HeatingRow />
@@ -46,7 +49,7 @@ function PageNav({ children }: { children: ReactNode }) {
 }
 
 function ControlsRow() {
-  return <NavRow to="/comandi" icon={SlidersHorizontalIcon} title="Comandi" />;
+  return <NavRow href="/comandi" icon={SlidersHorizontalIcon} title="Comandi" />;
 }
 
 function EnergyRow() {
@@ -54,7 +57,7 @@ function EnergyRow() {
 
   return (
     <NavRow
-      to="/energia"
+      href="/energia"
       icon={LightningIcon}
       title="Energia"
       detail={kwh === undefined ? "" : `${formatDecimal(kwh)} kWh generati oggi`}
@@ -68,7 +71,7 @@ function HeatingRow() {
 
   return (
     <NavRow
-      to="/riscaldamento"
+      href="/riscaldamento"
       icon={ThermometerHotIcon}
       title="Riscaldamento"
       detail={joinDetails(
@@ -79,17 +82,24 @@ function HeatingRow() {
   );
 }
 
-interface NavRowProps extends Pick<LinkProps, "to" | "activeOptions"> {
+interface NavRowProps {
+  href: string;
+  /** Current only on `href` itself, not on the pages under it. */
+  exact?: boolean;
   icon: Icon;
   title: string;
   detail?: string;
 }
 
-function NavRow({ icon: RowIcon, title, detail, ...link }: NavRowProps) {
+function NavRow({ href, exact = false, icon: RowIcon, title, detail }: NavRowProps) {
+  const pathname = usePathname();
+  const current = exact ? pathname === href : pathname.startsWith(href);
+
   return (
     <li>
       <Row
-        render={<Link {...link} />}
+        render={<Link href={href} />}
+        aria-current={current ? "page" : undefined}
         className="min-h-16 w-full px-5 py-2 md:px-7 aria-[current=page]:bg-raised"
         icon={
           <RowIcon

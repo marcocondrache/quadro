@@ -1,12 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+"use client";
+
 import { HeatingHouse } from "@/features/heating/heating-house";
 import { HeatingLine } from "@/features/heating/heating-line";
 import { HeatingZones } from "@/features/heating/heating-zones";
 import { PageHeader } from "@/layout/page-header";
 
-export const Route = createFileRoute("/riscaldamento")({ component: Heating });
-
-function Heating() {
+export default function HeatingPage() {
   return (
     <section>
       <PageHeader title="Riscaldamento" />

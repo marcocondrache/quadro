@@ -4,37 +4,32 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp dev",
-    "build": "tsc -b && vp build",
-    "lint": "vp lint",
-    "preview": "vp preview"
+    "dev": "next dev",
+    "build": "next build",
+    "check": "next typegen && oxfmt --check && oxlint",
+    "fix": "oxfmt && oxlint --fix"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
     "@phosphor-icons/react": "^2.1.10",
-    "@tailwindcss/vite": "^4.3.3",
-    "@tanstack/react-router": "^1.170.35",
+    "@tailwindcss/postcss": "^4.3.5",
     "@ui-sdk/core": "^0.1.0-beta.25",
     "@ui-sdk/react": "^0.1.0-beta.25",
     "home-assistant-js-websocket": "^9.6.0",
+    "next": "^16.5.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
-    "@rolldown/plugin-babel": "^0.3.0",
-    "@tanstack/router-plugin": "^1.168.37",
     "@types/node": "^26.0.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
-    "@vitejs/plugin-react": "^6.1.0",
     "babel-plugin-react-compiler": "^1.0.0",
-    "typescript": "~7.0.0",
-    "vite": "npm:@voidzero-dev/vite-plus-core@1.6.0",
-    "vite-plus": "1.6.0"
-  },
-  "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@1.6.0"
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "typescript": "~7.0.0"
   },
   "devEngines": {
     "packageManager": {

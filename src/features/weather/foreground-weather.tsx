@@ -25,7 +25,7 @@ function Fog({ amount }: { amount: number }) {
     <div className="absolute inset-0" style={{ opacity: amount }}>
       <div className="absolute inset-0 bg-linear-to-b from-transparent via-sky-overcast/45 via-60% to-sky-overcast/20" />
       <MovingTiles
-        image={clouds}
+        image={clouds.src}
         tile={[1300, 900]}
         direction="left"
         seconds={110}
@@ -40,14 +40,14 @@ function Rain({ amount }: { amount: number }) {
   return (
     <div className="absolute -inset-[10%] rotate-8">
       <MovingTiles
-        image={rainTile}
+        image={rainTile.src}
         tile={[170, 170]}
         direction="down"
         seconds={0.55}
         opacity={0.4 + amount * 0.2}
       />
       <MovingTiles
-        image={rainTile}
+        image={rainTile.src}
         tile={[290, 290]}
         direction="down"
         seconds={0.6}
@@ -61,14 +61,14 @@ function Snow({ amount }: { amount: number }) {
   return (
     <div className="absolute -inset-[10%] rotate-6">
       <MovingTiles
-        image={snowTile}
+        image={snowTile.src}
         tile={[180, 180]}
         direction="down"
         seconds={9}
         opacity={0.3 + amount * 0.3}
       />
       <MovingTiles
-        image={snowTile}
+        image={snowTile.src}
         tile={[300, 300]}
         direction="down"
         seconds={8}

@@ -18,8 +18,8 @@ export function ControlsHouse() {
 
   return (
     <HouseScene
-      dayImage={dayHouse}
-      nightImage={nightHouse}
+      dayImage={dayHouse.src}
+      nightImage={nightHouse.src}
       width={layout.width}
       height={layout.height}
       lines={

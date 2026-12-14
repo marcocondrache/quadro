@@ -1,21 +1,20 @@
 [tools]
 bun = "latest"
 node = "latest"
-viteplus = "1.6.0"
 
 [tasks.install]
 description = "Install dependencies"
-run = "vp install"
+run = "bun install"
 
 [tasks.dev]
 description = "Run the dev server against the HA instance in .env.development.local"
 depends = ["install"]
-run = "vp dev"
+run = "bun run dev"
 
 [tasks.check]
 description = "Format, lint, and type-check"
 depends = ["install"]
-run = "vp check"
+run = "bun run check"
 
 [tasks.artwork]
 description = "Render the energy artwork and its layout from the Blender model (needs blender)"
@@ -36,4 +35,4 @@ run = "blender --background --python-exit-code 1 --python artwork/weather.py -- 
 [tasks.build]
 description = "Build the app into dist/"
 depends = ["install"]
-run = "vp run build"
+run = "bun run build"

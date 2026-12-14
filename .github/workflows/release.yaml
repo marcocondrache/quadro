@@ -6,10 +6,11 @@ on:
       - main
     paths:
       - "src/**"
-      - "index.html"
       - "package.json"
       - "bun.lock"
-      - "vite.config.ts"
+      - "next.config.ts"
+      - "postcss.config.mjs"
+      - "tsconfig.json"
       - "deploy/**"
       - "public/**"
       - "Dockerfile"

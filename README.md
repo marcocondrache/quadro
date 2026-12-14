@@ -1,12 +1,13 @@
 # nido
 
-A home control panel for Home Assistant, written in React. It is a web app of
-its own, which reads and controls the house over Home Assistant's websocket API.
+A home control panel for Home Assistant, written in React with Next.js. It is
+a web app of its own, which reads and controls the house over Home Assistant's
+websocket API.
 
 ## Development
 
 ```sh
-cp .env.example .env.development.local   # set VITE_HASS_TOKEN to a long-lived access token
+cp .env.example .env.development.local   # set NEXT_PUBLIC_HASS_TOKEN to a long-lived access token
 mise run dev
 ```
 
@@ -66,7 +67,8 @@ so the view only shows that the command was sent.
 
 ## Deployment
 
-Releases publish `ghcr.io/marcocondrache/nido`: nginx serving the build on
-port 8080. Everything under `/assets` is content-hashed and cached for good;
-`index.html` is revalidated on every load, so a new release shows up on the
-next one. Every other path serves `index.html` for the router.
+`mise run build` exports the app as static files to `out/`: one HTML file per
+page, and the scripts, styles and images under `/_next/static`. Releases publish
+`ghcr.io/marcocondrache/nido`: nginx serving them on port 8080. Everything under
+`/_next/static` is content-hashed and cached for good; the pages are revalidated
+on every load, so a new release shows up on the next one.
