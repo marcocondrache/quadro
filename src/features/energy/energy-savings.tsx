@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { formatDecimal } from "@/lib/format";
 import { formatMoney } from "./energy-format";
 import type { EnergyPaths } from "./energy-paths";
 import { useEnergyPreferences, type EnergySource } from "./energy-preferences";
@@ -9,9 +11,10 @@ interface EnergySavingsProps {
 }
 
 /**
- * What the grid would have charged for the energy the sun and the batteries gave
- * the house, and what the energy sold earned. Only with a grid price in the Energy
- * dashboard: quadro keeps no rates of its own.
+ * What the energy bought from the grid cost, what the grid would have charged for
+ * the energy the sun and the batteries gave the house, and what the energy sold
+ * earned. Only with a grid price in the Energy dashboard: quadro keeps no rates of
+ * its own.
  */
 export function EnergySavings({ totals }: EnergySavingsProps) {
   const preferences = useEnergyPreferences();
@@ -25,37 +28,62 @@ function Savings({ grid, totals }: { grid: EnergySource; totals: EnergyPaths }) 
     return null;
   }
 
+  const bought = totals.gridToHome + totals.gridToBattery;
   // Energy that went from the grid to the batteries was paid for when it came back out.
-  const notBought =
-    Math.max(0, totals.solarToHome + totals.batteryToHome - totals.gridToBattery) * price.bought;
-  const sold =
-    price.sold === undefined ? undefined : (totals.solarToGrid + totals.batteryToGrid) * price.sold;
+  const notBought = Math.max(0, totals.solarToHome + totals.batteryToHome - totals.gridToBattery);
+  const sold = totals.solarToGrid + totals.batteryToGrid;
+  const earned = price.sold === undefined ? undefined : sold * price.sold;
   const money = (value: number) => formatMoney(value, price.currency);
+  const kwh = (value: number) => `${formatDecimal(value)} kWh`;
 
   return (
-    <section aria-labelledby="energy-savings" className="mt-10 border-t border-line pt-8">
-      <h2 id="energy-savings" className="text-row">
-        Risparmio
+    <div className="mt-10 grid gap-10 border-t border-line pt-8 md:grid-cols-2 md:gap-8">
+      <MoneySection
+        id="energy-savings"
+        title="Risparmio"
+        total={money(notBought * price.bought + (earned ?? 0))}
+      >
+        <Detail label="Energia non prelevata" value={kwh(notBought)} />
+        {earned !== undefined && <Detail label="Energia immessa" value={kwh(sold)} />}
+      </MoneySection>
+
+      <MoneySection id="energy-cost" title="Spesa" total={money(bought * price.bought)}>
+        <Detail label="Energia prelevata" value={kwh(bought)} />
+        <Detail label="Prezzo" value={`${money(price.bought)}/kWh`} />
+      </MoneySection>
+    </div>
+  );
+}
+
+interface MoneySectionProps {
+  id: string;
+  title: string;
+  total: string;
+  children: ReactNode;
+}
+
+function MoneySection({ id, title, total, children }: MoneySectionProps) {
+  return (
+    <section aria-labelledby={id}>
+      <h2 id={id} className="text-row">
+        {title}
       </h2>
       <p className="text-detail text-ink-muted">Stima</p>
 
-      <p className="mt-6 text-[2rem]/10 font-medium tracking-tight tabular-nums md:text-5xl">
-        {money(notBought + (sold ?? 0))}
+      <p className="mt-6 text-[2rem]/10 font-medium tracking-tight whitespace-nowrap tabular-nums md:text-5xl">
+        {total}
       </p>
-      <p className="mt-1 text-detail text-ink-muted">Risparmiati</p>
 
-      <dl className="mt-6 grid grid-cols-2 gap-4">
-        <div>
-          <dt className="text-detail text-ink-muted">Energia non prelevata</dt>
-          <dd className="mt-1 text-subtitle tabular-nums">{money(notBought)}</dd>
-        </div>
-        {sold !== undefined && (
-          <div>
-            <dt className="text-detail text-ink-muted">Energia immessa</dt>
-            <dd className="mt-1 text-subtitle tabular-nums">{money(sold)}</dd>
-          </div>
-        )}
-      </dl>
+      <dl className="mt-6 grid grid-cols-2 gap-4">{children}</dl>
     </section>
+  );
+}
+
+function Detail({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-detail text-ink-muted">{label}</dt>
+      <dd className="mt-1 text-subtitle tabular-nums">{value}</dd>
+    </div>
   );
 }
