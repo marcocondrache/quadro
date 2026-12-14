@@ -1,19 +1,14 @@
-import {
-  CaretRightIcon,
-  CloudRainIcon,
-  CloudSnowIcon,
-  ThermometerHotIcon,
-} from "@phosphor-icons/react";
+import { CloudRainIcon, CloudSnowIcon, ThermometerHotIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Row } from "@/components/row";
+import { ReadingRow, Row, RowCaret } from "@/components/row";
+import { Section } from "@/components/section";
 import { t } from "@/lib/i18n";
 import { useCurrentHour } from "./current-hour";
 import { floorWaterAt } from "./floor-water";
 import { useForecast } from "./forecast";
 import { nightLow, wetStretch } from "./forecast-readings";
 import { formatTemperature } from "./weather-format";
-import { WeatherSection } from "./weather-section";
 
 /**
  * What the weather means for the house. Rows passed as children come first; they
@@ -21,7 +16,8 @@ import { WeatherSection } from "./weather-section";
  */
 export function HouseRows({ children }: { children?: ReactNode }) {
   return (
-    <WeatherSection
+    <Section
+      divided
       title={t({ en: "For the house", it: "Per la casa" })}
       className="hidden has-[li]:block"
     >
@@ -30,7 +26,7 @@ export function HouseRows({ children }: { children?: ReactNode }) {
         <HeatingRow />
         <RainRow />
       </ul>
-    </WeatherSection>
+    </Section>
   );
 }
 
@@ -55,16 +51,10 @@ export function HouseRow({ icon, title, detail, href }: HouseRowProps) {
           icon={muted}
           title={title}
           detail={detail}
-          trailing={<CaretRightIcon className="size-5 text-control" aria-hidden="true" />}
+          trailing={<RowCaret />}
         />
       ) : (
-        <div className="flex min-h-16 items-center gap-4 px-3 py-2 text-row">
-          {muted}
-          <span className="min-w-0 flex-1">
-            <span className="block">{title}</span>
-            <span className="block text-detail text-ink/60">{detail}</span>
-          </span>
-        </div>
+        <ReadingRow icon={muted} title={title} detail={detail} className="px-3 py-2" />
       )}
     </li>
   );

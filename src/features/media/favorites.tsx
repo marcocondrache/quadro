@@ -1,6 +1,7 @@
 import { MusicNotesIcon } from "@phosphor-icons/react";
 import { Button } from "@ui-sdk/react/button";
 import type { ReactNode } from "react";
+import { Section } from "@/components/section";
 import { useHassUrl, useHassValue } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
 import { MediaFeature, useMediaService, useSupports } from "./media-entity";
@@ -88,11 +89,10 @@ function useSpotifySourceOf(
 /** A titled, scrolling row of pictures. */
 export function MediaShelf({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-8">
-      <h2 className="text-title">{title}</h2>
+    <Section title={title} className="mt-8">
       <ul className="-mx-7 mt-4 flex gap-3 overflow-x-auto px-7 [scrollbar-width:none] md:mx-0 md:px-0">
         {children}
       </ul>
-    </section>
+    </Section>
   );
 }

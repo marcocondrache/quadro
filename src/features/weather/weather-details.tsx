@@ -10,13 +10,13 @@ import {
   SunIcon,
   WindIcon,
 } from "@phosphor-icons/react";
+import { Section } from "@/components/section";
 import { useOutsideTemperature } from "@/features/heating/heat-pump";
 import { formatTime, formatWhole } from "@/lib/format";
 import { useHassValue } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
 import { useWeatherEntity } from "./weather-entity";
 import { compassPoint, formatPreciseTemperature, formatTemperature } from "./weather-format";
-import { WeatherSection } from "./weather-section";
 
 interface Reading {
   icon: Icon;
@@ -33,7 +33,7 @@ export function WeatherDetails() {
   }
 
   return (
-    <WeatherSection title={t({ en: "Details", it: "Dettagli" })}>
+    <Section divided title={t({ en: "Details", it: "Dettagli" })}>
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 @lg:grid-cols-3">
         {readings.map(({ icon: ReadingIcon, label, value, note }) => (
           <div key={label} className="flex items-start gap-3">
@@ -52,7 +52,7 @@ export function WeatherDetails() {
           </div>
         ))}
       </dl>
-    </WeatherSection>
+    </Section>
   );
 }
 

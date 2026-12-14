@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { Dropdown } from "@/components/dropdown";
+import { Figure } from "@/components/figure";
+import { ViewPicker } from "@/components/view-picker";
 import { formatDecimal } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { EnergyBreakdown } from "./energy-breakdown";
@@ -7,13 +10,23 @@ import { EnergyDevices } from "./energy-devices";
 import type { EnergyNode } from "./energy-entities";
 import { formatSlot, formatWholeKwh } from "./energy-format";
 import { useEnergyHistory, type EnergyPeriod } from "./energy-history";
-import { EnergyNodePicker } from "./energy-node-picker";
 import { energyNodes } from "./energy-nodes";
 import type { EnergyPaths } from "./energy-paths";
-import { EnergyPeriodPicker } from "./energy-period-picker";
 import { EnergySavings } from "./energy-savings";
 import { energySubjects, sidesOf, sideTotal, type EnergySide } from "./energy-subjects";
 import { describeTomorrow, useSolarForecast, type SolarForecast } from "./solar-forecast";
+
+const periods: { value: EnergyPeriod; label: string }[] = [
+  { value: "day", label: t({ en: "Day", it: "Giorno" }) },
+  { value: "week", label: t({ en: "Week", it: "Settimana" }) },
+  { value: "month", label: t({ en: "Month", it: "Mese" }) },
+  { value: "year", label: t({ en: "Year", it: "Anno" }) },
+];
+
+const nodes = (["solar", "home", "battery", "grid"] as const).map((node) => ({
+  value: node,
+  ...energyNodes[node],
+}));
 
 function periodTitle(period: EnergyPeriod): string {
   switch (period) {
@@ -62,22 +75,26 @@ export function EnergyReport() {
     <div className="mt-6">
       <div className="flex min-h-11 items-center justify-between gap-4">
         <h2 className="text-subtitle whitespace-nowrap tabular-nums">{periodTitle(period)}</h2>
-        <EnergyPeriodPicker value={period} onChange={setPeriod} />
+        <Dropdown
+          label={t({ en: "Period", it: "Periodo" })}
+          options={periods}
+          value={period}
+          onChange={setPeriod}
+        />
       </div>
 
       <div className="mt-8">
-        <EnergyNodePicker value={node} onChange={setNode} />
+        <ViewPicker options={nodes} value={node} onChange={setNode} />
       </div>
 
       <dl className="mt-6 flex gap-8">
         {sides.map((side) => (
-          <div key={side.label}>
-            <dt className="text-detail text-ink-muted">{side.label}</dt>
-            <dd className="mt-1 text-[2rem]/10 font-medium tracking-tight whitespace-nowrap tabular-nums md:text-5xl">
-              {formatReading(side, paths, "–")}
-              <span className="ml-1.5 text-detail text-ink-muted md:ml-2 md:text-row">{unit}</span>
-            </dd>
-          </div>
+          <Figure
+            key={side.label}
+            label={side.label}
+            value={formatReading(side, paths, "–")}
+            unit={unit}
+          />
         ))}
       </dl>
 

@@ -1,5 +1,8 @@
 import { ArrowUpIcon } from "@phosphor-icons/react";
 import { createElement, useState } from "react";
+import { Dropdown } from "@/components/dropdown";
+import { Figure } from "@/components/figure";
+import { ViewPicker } from "@/components/view-picker";
 import { formatTime, formatWeekday, joinDetails } from "@/lib/format";
 import { useHassValue } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
@@ -20,11 +23,14 @@ import {
   useWeatherUnits,
   weatherMetrics,
   windSummary,
-  type Figure,
   type WeatherMetric,
 } from "./weather-metrics";
-import { WeatherMetricPicker } from "./weather-metric-picker";
-import { nextHours, weatherPeriods, WeatherPeriodPicker } from "./weather-period-picker";
+import { nextHours, weatherPeriods } from "./weather-periods";
+
+const metrics = (["temperature", "rain", "wind"] as const).map((metric) => ({
+  value: metric,
+  ...weatherMetrics[metric],
+}));
 
 /** One metric over the next hours or a later day, or at the hour selected in its chart. */
 export function WeatherReport() {
@@ -72,18 +78,33 @@ export function WeatherReport() {
 
   return (
     <div className="mt-6">
-      <WeatherMetricPicker value={metric} onChange={setMetric} />
+      <ViewPicker options={metrics} value={metric} onChange={setMetric} />
 
       <div className="mt-8 flex min-h-11 items-center justify-between gap-4">
         <h2 className="text-subtitle whitespace-nowrap tabular-nums">{title}</h2>
         {periods.length > 1 && (
-          <WeatherPeriodPicker periods={periods} value={period.value} onChange={choosePeriod} />
+          <Dropdown
+            label={t({ en: "Period", it: "Periodo" })}
+            options={periods}
+            value={period.value}
+            onChange={choosePeriod}
+          />
         )}
       </div>
 
       <dl className="mt-3 flex gap-8">
-        {figures.map((figure) => (
-          <FigureReading key={figure.label} figure={figure} color={color} />
+        {figures.map(({ label, value, unit, swatch }) => (
+          <Figure
+            key={label}
+            label={
+              <>
+                {swatch && <Swatch kind={swatch} color={color} />}
+                {label}
+              </>
+            }
+            value={value}
+            unit={unit}
+          />
         ))}
       </dl>
 
@@ -109,25 +130,6 @@ export function WeatherReport() {
         onSelect={setSelected}
         describe={describe}
       />
-    </div>
-  );
-}
-
-function FigureReading({ figure, color }: { figure: Figure; color: string }) {
-  const { label, value, unit, swatch } = figure;
-
-  return (
-    <div className="min-w-0">
-      <dt className="flex items-center gap-2 text-detail whitespace-nowrap text-ink-muted">
-        {swatch && <Swatch kind={swatch} color={color} />}
-        {label}
-      </dt>
-      <dd className="mt-1 text-[2rem]/10 font-medium tracking-tight whitespace-nowrap tabular-nums md:text-5xl">
-        {value}
-        {unit && (
-          <span className="ml-1.5 text-detail text-ink-muted md:ml-2 md:text-row">{unit}</span>
-        )}
-      </dd>
     </div>
   );
 }

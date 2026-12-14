@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { Bar } from "@/components/bar";
+import { Section } from "@/components/section";
 import { formatDay, formatDecimal } from "@/lib/format";
 import { useHassValue } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
@@ -47,15 +49,15 @@ export function EnergyDevices({ usage, periodStart, period }: EnergyDevicesProps
     since !== undefined && periodStart !== undefined && since > periodStart ? since : undefined;
 
   return (
-    <section aria-labelledby="energy-devices" className="mt-12 border-t border-line pt-8">
-      <h2 id="energy-devices" className="text-title">
-        {t({ en: "Consumption", it: "Consumi" })}
-      </h2>
-      <p className="text-detail text-ink-muted">
-        {measuredSince === undefined
+    <Section
+      divided
+      title={t({ en: "Consumption", it: "Consumi" })}
+      detail={
+        measuredSince === undefined
           ? period
-          : t({ en: `Since ${formatDay(measuredSince)}`, it: `Dal ${formatDay(measuredSince)}` })}
-      </p>
+          : t({ en: `Since ${formatDay(measuredSince)}`, it: `Dal ${formatDay(measuredSince)}` })
+      }
+    >
       {/* Side by side, the circuits run down one column and then the other. */}
       <ul className="mt-4 gap-x-8 @xl:columns-2 [&>li]:mb-5 [&>li]:break-inside-avoid">
         {rows.map((row) => (
@@ -72,7 +74,7 @@ export function EnergyDevices({ usage, periodStart, period }: EnergyDevicesProps
           </li>
         )}
       </ul>
-    </section>
+    </Section>
   );
 }
 
@@ -139,12 +141,13 @@ function Usage({ name, kwh, share, muted = false }: UsageProps) {
           )}
         </span>
       </div>
-      <div className="mt-2 h-1 overflow-hidden rounded-full bg-line" aria-hidden="true">
-        <div
-          className={`h-full rounded-full ${muted ? "bg-ink-muted" : "bg-accent"}`}
-          style={{ width: `${Math.min(share ?? 0, 1) * 100}%` }}
-        />
-      </div>
+      <Bar
+        aria-hidden
+        value={share ?? 0}
+        max={1}
+        tone={muted ? "muted" : "accent"}
+        className="mt-2 h-1 rounded-full bg-line"
+      />
     </>
   );
 }

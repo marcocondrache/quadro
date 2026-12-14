@@ -1,6 +1,8 @@
 import { clamp } from "@ui-sdk/core/number";
 import { useEffect, useState } from "react";
+import { Bar } from "@/components/bar";
 import { useHassValue } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { useNumberAttribute, useStringAttribute } from "./media-entity";
 import { formatDuration } from "./media-format";
 
@@ -49,19 +51,21 @@ export function MediaProgress({ entityId }: { entityId: string }) {
 
   return (
     <div>
-      <div className="h-1 overflow-hidden rounded-full bg-elevated" aria-hidden="true">
-        <div
-          className="h-full rounded-full bg-ink"
-          style={{ width: `${(elapsed / duration) * 100}%` }}
-        />
-      </div>
+      <Bar
+        aria-hidden
+        value={elapsed}
+        max={duration}
+        tone="ink"
+        className="h-1 rounded-full bg-elevated"
+      />
       <div className="mt-2 flex justify-between text-label text-ink-muted tabular-nums">
         <span>
-          <span className="sr-only">Trascorso </span>
+          <span className="sr-only">{t({ en: "Elapsed ", it: "Trascorso " })}</span>
           {formatDuration(elapsed)}
         </span>
         <span>
-          <span className="sr-only">Rimanente </span>-{formatDuration(duration - elapsed)}
+          <span className="sr-only">{t({ en: "Remaining ", it: "Rimanente " })}</span>-
+          {formatDuration(duration - elapsed)}
         </span>
       </div>
     </div>
@@ -76,14 +80,12 @@ export function MediaProgressLine({ entityId }: { entityId: string }) {
   }
 
   return (
-    <div
+    <Bar
+      aria-hidden
+      value={playback.elapsed}
+      max={playback.duration}
+      tone="ink"
       className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-elevated"
-      aria-hidden="true"
-    >
-      <div
-        className="h-full bg-ink"
-        style={{ width: `${(playback.elapsed / playback.duration) * 100}%` }}
-      />
-    </div>
+    />
   );
 }

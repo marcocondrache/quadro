@@ -12,6 +12,7 @@ import {
 import { Button } from "@ui-sdk/react/button";
 import type { ReactNode } from "react";
 import { IconButton } from "@/components/icon-button";
+import { Sheet } from "@/components/sheet";
 import { useHassValue } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
 import {
@@ -24,7 +25,6 @@ import {
 } from "./media-entity";
 import type { MediaPlayer } from "./media-players";
 import type { RemoteCommands } from "./media-settings";
-import { Sheet } from "./sheet";
 
 /** The key names of Home Assistant's Android TV Remote integration. */
 const androidTvCommands: RemoteCommands = {

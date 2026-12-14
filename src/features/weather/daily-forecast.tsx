@@ -1,4 +1,5 @@
 import { clamp } from "@ui-sdk/core/number";
+import { Section } from "@/components/section";
 import { formatWeekday } from "@/lib/format";
 import { useHassValue } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
@@ -9,7 +10,6 @@ import { useForecast, type Forecast } from "./forecast";
 import { daysFrom, startOf } from "./forecast-readings";
 import { useWeatherEntityId } from "./weather-entity";
 import { capitalize, formatTemperature } from "./weather-format";
-import { WeatherSection } from "./weather-section";
 
 /** The lowest and the highest temperature of the days listed. */
 interface Range {
@@ -33,7 +33,7 @@ export function DailyForecast() {
   const today = new Date(now).toDateString();
 
   return (
-    <WeatherSection title={t({ en: "Next 7 days", it: "Prossimi 7 giorni" })}>
+    <Section divided title={t({ en: "Next 7 days", it: "Prossimi 7 giorni" })}>
       <ul className="mt-1">
         {days.map((day) => (
           <Day
@@ -49,7 +49,7 @@ export function DailyForecast() {
           />
         ))}
       </ul>
-    </WeatherSection>
+    </Section>
   );
 }
 

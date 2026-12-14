@@ -1,4 +1,11 @@
-import { Drawer, DrawerBackdrop, DrawerContent, DrawerTitle } from "@ui-sdk/react/drawer";
+import { CheckIcon } from "@phosphor-icons/react";
+import {
+  Drawer,
+  DrawerBackdrop,
+  DrawerClose,
+  DrawerContent,
+  DrawerTitle,
+} from "@ui-sdk/react/drawer";
 import { type ReactNode, useEffect, useState } from "react";
 
 interface SheetProps {
@@ -38,5 +45,26 @@ export function Sheet({ title, onClosed, children }: SheetProps) {
         {children}
       </DrawerContent>
     </Drawer>
+  );
+}
+
+interface SheetOptionProps {
+  label: string;
+  /** Marks it with a check, as the option in use. */
+  current: boolean;
+  onChoose: () => void;
+}
+
+/** One of a list of options in a `Sheet`: choosing it closes the sheet. */
+export function SheetOption({ label, current, onChoose }: SheetOptionProps) {
+  return (
+    <DrawerClose
+      aria-current={current || undefined}
+      onClick={onChoose}
+      className="h-14 w-full justify-between rounded-md border-0 bg-transparent px-3 text-left text-row hover:bg-elevated"
+    >
+      {label}
+      {current && <CheckIcon className="size-5" aria-hidden="true" />}
+    </DrawerClose>
   );
 }

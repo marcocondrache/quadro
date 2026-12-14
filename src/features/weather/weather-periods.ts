@@ -1,11 +1,3 @@
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectItemIndicator,
-  SelectTrigger,
-  SelectValue,
-} from "@ui-sdk/react/select";
 import { formatDay, formatWeekday } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import type { Forecast } from "./forecast";
@@ -58,39 +50,4 @@ export function weatherPeriods(forecast: Forecast[], now: number): WeatherPeriod
 function isTomorrow(midnight: number, today: number): boolean {
   const tomorrow = new Date(today);
   return tomorrow.setDate(tomorrow.getDate() + 1) === midnight;
-}
-
-interface WeatherPeriodPickerProps {
-  periods: WeatherPeriod[];
-  value: string;
-  onChange: (period: string) => void;
-}
-
-export function WeatherPeriodPicker({ periods, value, onChange }: WeatherPeriodPickerProps) {
-  return (
-    <Select
-      items={periods}
-      value={value}
-      onValueChange={(period) => {
-        if (typeof period === "string") {
-          onChange(period);
-        }
-      }}
-    >
-      <SelectTrigger
-        aria-label={t({ en: "Period", it: "Periodo" })}
-        className="h-11 min-w-0 rounded-md border-2 border-line bg-transparent px-4 text-detail"
-      >
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent align="end" className="bg-raised">
-        {periods.map(({ value: period, label }) => (
-          <SelectItem key={period} value={period} className="min-h-11 text-detail">
-            {label}
-            <SelectItemIndicator />
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
 }

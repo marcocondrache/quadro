@@ -1,3 +1,4 @@
+import { Section } from "@/components/section";
 import { t } from "@/lib/i18n";
 import { HeatPumpCard } from "./heat-pump-card";
 import { PlantCard, type PlantReading } from "./plant-card";
@@ -14,8 +15,7 @@ export function HomePlants() {
   const others = found.filter(({ plant }) => plant !== "energy");
 
   return (
-    <section className="mt-8">
-      <h2 className="text-title">{t({ en: "My systems", it: "I miei impianti" })}</h2>
+    <Section title={t({ en: "My systems", it: "I miei impianti" })} className="mt-8">
       <ul className="mt-4 grid gap-4 @2xl:grid-cols-2">
         {energy.map(({ device }) => (
           <DeviceCard key={device.id} device={device} />
@@ -27,7 +27,7 @@ export function HomePlants() {
           <DeviceCard key={device.id} device={device} />
         ))}
       </ul>
-    </section>
+    </Section>
   );
 }
 

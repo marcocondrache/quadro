@@ -1,4 +1,5 @@
-import { ToggleSwitch } from "@/components/toggle-switch";
+import { Section } from "@/components/section";
+import { SwitchRow } from "@/components/switch-row";
 import { isAvailable, useEntity, useEntityService } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
 import { useRequested } from "@/lib/use-requested";
@@ -6,8 +7,7 @@ import { controlsSettings } from "./controls-settings";
 
 export function LightSwitches() {
   return (
-    <section className="mt-8">
-      <h2 className="text-title">{t({ en: "Lights", it: "Luci" })}</h2>
+    <Section title={t({ en: "Lights", it: "Luci" })} className="mt-8">
       <ul className="mt-1">
         {controlsSettings.lights.map((light) => (
           <li key={light.entityId}>
@@ -15,7 +15,7 @@ export function LightSwitches() {
           </li>
         ))}
       </ul>
-    </section>
+    </Section>
   );
 }
 
@@ -23,17 +23,13 @@ function LightSwitch({ label, entityId }: { label: string; entityId: string }) {
   const { available, on, turn } = useLight(entityId);
 
   return (
-    <label className="-mx-3 flex min-h-16 items-center gap-4 rounded-xl px-3 py-3 text-row has-enabled:cursor-pointer has-enabled:hover:bg-raised/60">
-      <span className="min-w-0 flex-1">
-        <span className={`block ${available ? "" : "text-ink/60"}`}>{label}</span>
-        {!available && (
-          <span className="block text-detail text-ink/60">
-            {t({ en: "Unavailable", it: "Non disponibile" })}
-          </span>
-        )}
-      </span>
-      <ToggleSwitch checked={on} disabled={!available} onCheckedChange={turn} />
-    </label>
+    <SwitchRow
+      title={label}
+      detail={available ? undefined : t({ en: "Unavailable", it: "Non disponibile" })}
+      checked={on}
+      disabled={!available}
+      onCheckedChange={turn}
+    />
   );
 }
 

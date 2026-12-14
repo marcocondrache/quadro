@@ -1,3 +1,4 @@
+import { Section } from "@/components/section";
 import { useToday } from "@/lib/clock";
 import { t } from "@/lib/i18n";
 import { AutomationCard } from "./automation-card";
@@ -14,16 +15,17 @@ export function ScheduleSection({ label, schedules }: ScheduleSectionProps) {
   const next = soonest(schedules)?.next;
 
   return (
-    <section className="py-6 first:pt-0">
-      <h2 className="text-title">{label}</h2>
-      {next !== undefined && (
-        <p className="text-detail text-ink-muted">
-          {t({
-            en: `Next: ${formatMoment(next, today)}`,
-            it: `Prossimo: ${formatMoment(next, today)}`,
-          })}
-        </p>
-      )}
+    <Section
+      title={label}
+      detail={
+        next !== undefined &&
+        t({
+          en: `Next: ${formatMoment(next, today)}`,
+          it: `Prossimo: ${formatMoment(next, today)}`,
+        })
+      }
+      className="py-6 first:pt-0"
+    >
       <ul className="mt-4 space-y-3">
         {schedules.map(({ entityId, when }) => (
           <li key={entityId}>
@@ -31,6 +33,6 @@ export function ScheduleSection({ label, schedules }: ScheduleSectionProps) {
           </li>
         ))}
       </ul>
-    </section>
+    </Section>
   );
 }

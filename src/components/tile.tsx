@@ -1,7 +1,7 @@
-import { CaretRightIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { type ReactNode, useId } from "react";
 import { Card } from "./card";
+import { RowCaret } from "./row";
 
 interface TileProps {
   title: string;
@@ -23,7 +23,7 @@ export function Tile({ title, href, className = "", children }: TileProps) {
           className="-mx-2 -my-1 flex items-center justify-between gap-2 rounded-md px-2 py-1 text-ink no-underline outline-none hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-ink-muted"
         >
           {title}
-          <CaretRightIcon className="size-5 text-control" aria-hidden="true" />
+          <RowCaret />
         </Link>
       </h2>
       <div className="mt-3">{children}</div>

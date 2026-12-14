@@ -1,3 +1,5 @@
+import { ReadingRow } from "@/components/row";
+import { Section } from "@/components/section";
 import { formatDegrees } from "@/lib/format";
 import { isAvailable, useEntity } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
@@ -8,14 +10,13 @@ const { entities, roomLabels } = heatingSettings;
 
 export function HeatingRooms() {
   return (
-    <section className="mt-8">
-      <h2 className="text-title">{t({ en: "Rooms", it: "Stanze" })}</h2>
+    <Section title={t({ en: "Rooms", it: "Stanze" })} className="mt-8">
       <ul className="mt-2">
         {entities.thermostats.map((entityId) => (
           <HeatingRoom key={entityId} entityId={entityId} />
         ))}
       </ul>
-    </section>
+    </Section>
   );
 }
 
@@ -34,21 +35,19 @@ function HeatingRoom({ entityId }: { entityId: string }) {
   }
 
   return (
-    <li className="flex min-h-16 items-center gap-4 py-2 text-row">
-      <span className="min-w-0 flex-1">
-        <span className="block">{name}</span>
-        {asksForHeat && (
-          <span className="block text-detail text-ink/60">
-            {t({ en: "Calling for heat", it: "Chiede calore" })}
-          </span>
-        )}
-        {!available && (
-          <span className="block text-detail text-ink/60">
-            {t({ en: "Unavailable", it: "Non disponibile" })}
-          </span>
-        )}
-      </span>
-      <span className="tabular-nums">{current === undefined ? "–" : formatDegrees(current)}</span>
+    <li>
+      <ReadingRow
+        title={name}
+        detail={
+          !available
+            ? t({ en: "Unavailable", it: "Non disponibile" })
+            : asksForHeat
+              ? t({ en: "Calling for heat", it: "Chiede calore" })
+              : undefined
+        }
+        value={current === undefined ? "–" : formatDegrees(current)}
+        className="py-2"
+      />
     </li>
   );
 }

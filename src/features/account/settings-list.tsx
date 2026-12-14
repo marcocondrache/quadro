@@ -1,14 +1,8 @@
-import {
-  ArrowSquareOutIcon,
-  BrowserIcon,
-  CaretRightIcon,
-  HouseIcon,
-  SignOutIcon,
-} from "@phosphor-icons/react";
+import { ArrowSquareOutIcon, BrowserIcon, HouseIcon, SignOutIcon } from "@phosphor-icons/react";
 import { Separator } from "@ui-sdk/react/separator";
 import Link from "next/link";
 import { useState } from "react";
-import { Row } from "@/components/row";
+import { Row, RowCaret } from "@/components/row";
 import { useHassUrl } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
 import { LanguageSetting } from "./language-setting";
@@ -30,7 +24,7 @@ export function SettingsList() {
             icon={<HouseIcon weight="fill" className="size-6 text-ink-muted" aria-hidden="true" />}
             title={t({ en: "My home", it: "La mia casa" })}
             detail={t({ en: "Systems and assumptions", it: "Impianti e ipotesi" })}
-            trailing={<CaretRightIcon className="size-5 text-control" aria-hidden="true" />}
+            trailing={<RowCaret />}
           />
         </li>
         <li>

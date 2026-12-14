@@ -3,7 +3,6 @@
 import {
   AlarmIcon,
   BroomIcon,
-  CaretRightIcon,
   CloudSunIcon,
   GearIcon,
   HouseIcon,
@@ -17,7 +16,7 @@ import { Separator } from "@ui-sdk/react/separator";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { Row } from "@/components/row";
+import { Row, RowCaret } from "@/components/row";
 import { useRobotDetail } from "@/features/cleaning/robot";
 import { controlsSettings } from "@/features/controls/controls-settings";
 import { useSolarToday } from "@/features/energy/solar-today";
@@ -207,7 +206,7 @@ function NavRow({ href, exact = false, icon: RowIcon, title, detail }: NavRowPro
         }
         title={title}
         detail={detail}
-        trailing={<CaretRightIcon className="size-5 text-control md:hidden" aria-hidden="true" />}
+        trailing={<RowCaret className="md:hidden" />}
       />
     </li>
   );

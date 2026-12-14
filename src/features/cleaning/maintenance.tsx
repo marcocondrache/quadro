@@ -1,4 +1,6 @@
 import type { HassEntities } from "home-assistant-js-websocket";
+import { ReadingRow } from "@/components/row";
+import { Section } from "@/components/section";
 import { useHassValue } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
 import { cleaningSettings } from "./cleaning-settings";
@@ -17,14 +19,13 @@ export function Maintenance() {
   }
 
   return (
-    <section className="mt-8">
-      <h2 className="text-title">{t({ en: "Maintenance", it: "Manutenzione" })}</h2>
+    <Section title={t({ en: "Maintenance", it: "Manutenzione" })} className="mt-8">
       <ul className="mt-1">
         {consumables.map((consumable) => (
           <ConsumableRow key={consumable.label} {...consumable} />
         ))}
       </ul>
-    </section>
+    </Section>
   );
 }
 
@@ -36,9 +37,8 @@ function ConsumableRow({ label, entityId }: { label: string; entityId: string })
   }
 
   return (
-    <li className="flex min-h-16 items-center gap-4 py-3 text-row">
-      <span className="min-w-0 flex-1">{label}</span>
-      <span className="tabular-nums">{formatPercent(left)}</span>
+    <li>
+      <ReadingRow title={label} value={formatPercent(left)} className="py-3" />
     </li>
   );
 }

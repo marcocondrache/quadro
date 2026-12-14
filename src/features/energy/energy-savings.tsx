@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Section } from "@/components/section";
 import { formatDecimal } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { formatMoney } from "./energy-format";
@@ -49,7 +50,6 @@ function Savings({ grid, totals, period }: SavingsProps) {
     // Each part has its own line on phones; side by side, they share one.
     <div className="mt-12 grid gap-12 @xl:grid-cols-2 @xl:gap-8 @xl:border-t @xl:border-line @xl:pt-8">
       <MoneySection
-        id="energy-savings"
         title={t({ en: "Savings", it: "Risparmio" })}
         period={period}
         total={money(notBought * price.bought + (earned ?? 0))}
@@ -64,7 +64,6 @@ function Savings({ grid, totals, period }: SavingsProps) {
       </MoneySection>
 
       <MoneySection
-        id="energy-cost"
         title={t({ en: "Cost", it: "Spesa" })}
         period={period}
         total={money(bought * price.bought)}
@@ -77,29 +76,25 @@ function Savings({ grid, totals, period }: SavingsProps) {
 }
 
 interface MoneySectionProps {
-  id: string;
   title: string;
   period: string;
   total: string;
   children: ReactNode;
 }
 
-function MoneySection({ id, title, period, total, children }: MoneySectionProps) {
+function MoneySection({ title, period, total, children }: MoneySectionProps) {
   return (
-    <section aria-labelledby={id} className="border-t border-line pt-8 @xl:border-0 @xl:pt-0">
-      <h2 id={id} className="text-title">
-        {title}
-      </h2>
-      <p className="text-detail text-ink-muted">
-        {period} · {t({ en: "estimate", it: "stima" })}
-      </p>
-
+    <Section
+      title={title}
+      detail={`${period} · ${t({ en: "estimate", it: "stima" })}`}
+      className="border-t border-line pt-8 @xl:border-0 @xl:pt-0"
+    >
       <p className="mt-4 text-[2rem]/10 font-medium tracking-tight whitespace-nowrap tabular-nums md:text-5xl">
         {total}
       </p>
 
       <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6">{children}</dl>
-    </section>
+    </Section>
   );
 }
 

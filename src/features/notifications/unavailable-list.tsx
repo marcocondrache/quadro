@@ -1,4 +1,6 @@
 import { formatNumber } from "@ui-sdk/core/number";
+import { ReadingRow } from "@/components/row";
+import { Section } from "@/components/section";
 import type { UsedEntity } from "@/features/account/used-entities";
 import { useEntity } from "@/lib/hass/hooks";
 import { minute } from "@/lib/clock";
@@ -11,8 +13,7 @@ interface UnavailableListProps {
 
 export function UnavailableList({ entities, now }: UnavailableListProps) {
   return (
-    <section>
-      <h2 className="text-title">{t({ en: "Unavailable", it: "Non disponibili" })}</h2>
+    <Section title={t({ en: "Unavailable", it: "Non disponibili" })}>
       <ul className="mt-1">
         {entities.map((entity) => (
           <li key={entity.entityId}>
@@ -20,7 +21,7 @@ export function UnavailableList({ entities, now }: UnavailableListProps) {
           </li>
         ))}
       </ul>
-    </section>
+    </Section>
   );
 }
 
@@ -29,17 +30,18 @@ function UnavailableRow({ entityId, label, now }: UsedEntity & { now: number }) 
   const since = Date.parse(entity?.last_changed ?? "");
 
   return (
-    <div className="py-3 wrap-anywhere">
-      <p className="text-row">{label ?? entity?.attributes.friendly_name ?? entityId}</p>
-      <p className="text-detail text-ink/60">
-        {Number.isNaN(since)
+    <ReadingRow
+      title={label ?? entity?.attributes.friendly_name ?? entityId}
+      detail={
+        Number.isNaN(since)
           ? t({ en: "Not responding", it: "Non risponde" })
           : t({
               en: `Not responding for ${formatElapsed(now - since)}`,
               it: `Non risponde da ${formatElapsed(now - since)}`,
-            })}
-      </p>
-    </div>
+            })
+      }
+      className="py-3 wrap-anywhere"
+    />
   );
 }
 

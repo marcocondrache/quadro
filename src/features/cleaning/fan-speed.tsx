@@ -1,3 +1,4 @@
+import { Section } from "@/components/section";
 import { Segmented } from "@/components/segmented";
 import { isAvailable, useHassValue } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
@@ -21,10 +22,9 @@ export function FanSpeed() {
   }));
 
   return (
-    <section className="mt-8">
-      <h2 className="text-title">{title}</h2>
+    <Section title={title} className="mt-8">
       <Segmented label={title} options={options} value={speed} onChange={choose} className="mt-4" />
-    </section>
+    </Section>
   );
 }
 
