@@ -16,6 +16,7 @@ import { useHassValue } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
 import { useWeatherEntity } from "./weather-entity";
 import { compassPoint, formatPreciseTemperature, formatTemperature } from "./weather-format";
+import { WeatherSection } from "./weather-section";
 
 interface Reading {
   icon: Icon;
@@ -32,8 +33,7 @@ export function WeatherDetails() {
   }
 
   return (
-    <section className="mt-8 md:max-w-4xl">
-      <h2 className="text-title">{t({ en: "Details", it: "Dettagli" })}</h2>
+    <WeatherSection title={t({ en: "Details", it: "Dettagli" })}>
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3">
         {readings.map(({ icon: ReadingIcon, label, value, note }) => (
           <div key={label} className="flex items-start gap-3">
@@ -52,7 +52,7 @@ export function WeatherDetails() {
           </div>
         ))}
       </dl>
-    </section>
+    </WeatherSection>
   );
 }
 

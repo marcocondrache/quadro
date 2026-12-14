@@ -9,6 +9,7 @@ import { useForecast, type Forecast } from "./forecast";
 import { daysFrom, startOf } from "./forecast-readings";
 import { useWeatherEntityId } from "./weather-entity";
 import { capitalize, formatTemperature } from "./weather-format";
+import { WeatherSection } from "./weather-section";
 
 /** The lowest and the highest temperature of the days listed. */
 interface Range {
@@ -32,9 +33,8 @@ export function DailyForecast() {
   const today = new Date(now).toDateString();
 
   return (
-    <section className="mt-8 md:max-w-4xl">
-      <h2 className="text-title">{t({ en: "Next 7 days", it: "Prossimi 7 giorni" })}</h2>
-      <ul className="mt-2">
+    <WeatherSection title={t({ en: "Next 7 days", it: "Prossimi 7 giorni" })}>
+      <ul className="mt-1">
         {days.map((day) => (
           <Day
             key={day.datetime}
@@ -49,7 +49,7 @@ export function DailyForecast() {
           />
         ))}
       </ul>
-    </section>
+    </WeatherSection>
   );
 }
 

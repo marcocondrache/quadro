@@ -13,6 +13,7 @@ import { floorWaterAt } from "./floor-water";
 import { useForecast } from "./forecast";
 import { nightLow, wetStretch } from "./forecast-readings";
 import { formatTemperature } from "./weather-format";
+import { WeatherSection } from "./weather-section";
 
 /**
  * What the weather means for the house. Rows passed as children come first; they
@@ -20,14 +21,16 @@ import { formatTemperature } from "./weather-format";
  */
 export function HouseRows({ children }: { children?: ReactNode }) {
   return (
-    <section className="mt-8 hidden has-[li]:block md:max-w-4xl">
-      <h2 className="text-title">{t({ en: "For the house", it: "Per la casa" })}</h2>
+    <WeatherSection
+      title={t({ en: "For the house", it: "Per la casa" })}
+      className="hidden has-[li]:block"
+    >
       <ul className="-mx-3 mt-2">
         {children}
         <HeatingRow />
         <RainRow />
       </ul>
-    </section>
+    </WeatherSection>
   );
 }
 

@@ -22,5 +22,5 @@ export function WeatherAttribution() {
   if (typeof attribution !== "string") {
     return null;
   }
-  return <p className="mt-8 text-label text-ink-muted">{attribution}</p>;
+  return <p className="mt-10 text-label text-ink-muted">{attribution}</p>;
 }
