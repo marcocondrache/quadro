@@ -113,9 +113,18 @@ def build_house(mats):
         "Far", (LENGTH - WALL, LENGTH), (0, DEPTH - WALL), (FLOOR, WALL_TOP), mats["wall"]
     )
     facade = Facade(back, "-y", DEPTH - WALL)
-    facade.window((0.9, 3.3), (1.05, 2.2), 2, mats)
-    facade.window((4.7, 6.3), (1.05, 2.2), 2, mats)
-    Facade(far, "-x", LENGTH - WALL).window((3.2, 4.6), (1.05, 2.2), 2, mats)
+    facade.window((0.70, 3.52), (0.54, 2.24), 3, mats)
+    facade.window((4.56, 6.54), (0.54, 2.24), 2, mats)
+    facade.part("Thermostat", (3.92, 4.17), (1.38, 1.63), (-0.05, 0), mats["device"], 0.02)
+    facade.part("Screen", (3.96, 4.13), (1.46, 1.58), (-0.055, -0.05), mats["frame"])
+    side = Facade(far, "-x", LENGTH - WALL)
+    side.window((2.78, 4.62), (0.54, 2.24), 2, mats)
+    for wall, length in ((facade, LENGTH), (side, DEPTH - WALL)):
+        wall.part("Baseboard", (0, length), (FLOOR, FLOOR + 0.14), (-0.04, 0), mats["trim"], 0.006)
+        wall.part("Cut edge", (0, length), (WALL_TOP, WALL_TOP + 0.03), (0, WALL), mats["cut"])
+    for i in range(6):
+        y = 0.12 + 0.13 * i
+        side.part("Batten", (y, y + 0.06), (FLOOR + 0.14, WALL_TOP), (-0.045, 0), mats["trim"])
 
 
 def build_tower(mats):
@@ -123,6 +132,8 @@ def build_tower(mats):
     front = Facade(None, "-x", TOWER_X[0])
     front.part("Controls", (1.28, 1.64), (1.50, 1.76), (-0.015, 0), mats["trim"], 0.01)
     front.part("Display", (1.33, 1.59), (1.55, 1.71), (-0.02, 0), mats["display"])
+    front.part("Panel joint", TOWER_Y, (1.32, 1.335), (-0.002, 0.01), mats["trim"])
+    front.part("Kick plate", TOWER_Y, (FLOOR, FLOOR + 0.09), (-0.006, 0.03), mats["trim"])
 
 
 def build_unit(mats):
@@ -133,6 +144,10 @@ def build_unit(mats):
     add_cylinder("Opening", (x, y + 0.19, z), FAN_RADIUS + 0.01, 0.02, mats["frame"])
     front = Facade(None, "-y", UNIT_Y[0])
     front.part("Joint", (5.94, 5.952), (UNIT_Z[0] + 0.03, UNIT_Z[1] - 0.03), (-0.002, 0.01), mats["trim"])
+    side = Facade(None, "-x", UNIT_X[0])
+    for i in range(10):
+        bottom = 0.26 + 0.073 * i
+        side.part("Vent", (-1.56, -1.28), (bottom, bottom + 0.035), (-0.003, 0), mats["trim"])
     for foot in (5.10, 5.95):
         box("Foot", (foot, foot + 0.10), (UNIT_Y[0] - 0.03, UNIT_Y[1] + 0.03), (0, 0.10), mats["trim"])
 
@@ -152,7 +167,7 @@ def tower_outline():
 
 def build_scene(moment):
     reset_scene()
-    mats = house_materials(solar=(0, 1), windows=moment["windows"])
+    mats = house_materials(moment)
     mats["screed"] = material("Screed", "#2c2c2d", roughness=0.85)
     mats["cut"] = material("Cut", "#6a6a6b", roughness=0.9)
     mats["display"] = light_material("Display", "#8fd8ff")
@@ -168,7 +183,7 @@ def build_scene(moment):
     add_surroundings(
         floor_center=(0.5, 0.37), floor_radius=(0.5, 0.37), ambient=moment["ambient"]
     )
-    add_lights((4.2, 2.7, 1), moment["light"])
+    add_lights((4.2, 2.7, 1), moment["daylight"])
 
 
 if __name__ == "__main__":

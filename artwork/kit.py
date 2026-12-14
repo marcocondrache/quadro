@@ -4,6 +4,7 @@ import argparse
 import json
 import math
 import os
+import random
 import sys
 
 import bmesh
@@ -41,47 +42,47 @@ def light_material(name, color, strength=1.0):
     return mat
 
 
-def glow_material(bottom, top):
-    """A window pane that gets brighter towards the top."""
-    mat = bpy.data.materials.new("Glow")
+def color_ramp(mat, source, stops, socket):
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
-    nodes.clear()
+    ramp = nodes.new("ShaderNodeValToRGB")
+    elements = ramp.color_ramp.elements
+    elements.remove(elements[1])
+    for position, color in stops:
+        stop = elements[0] if position == 0 else elements.new(position)
+        stop.color = linear(color)
+    links.new(source, ramp.inputs[0])
+    links.new(ramp.outputs[0], nodes["Principled BSDF"].inputs[socket])
+
+
+def window_material(stops):
+    mat = material("Glass", "#101419", roughness=0.16, coat=0.35)
+    nodes = mat.node_tree.nodes
     coords = nodes.new("ShaderNodeTexCoord")
     split = nodes.new("ShaderNodeSeparateXYZ")
-    links.new(coords.outputs["Generated"], split.inputs[0])
-    ramp = nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = linear(bottom)
-    ramp.color_ramp.elements[1].color = linear(top)
-    links.new(split.outputs["Z"], ramp.inputs[0])
-    emission = nodes.new("ShaderNodeEmission")
-    emission.inputs["Strength"].default_value = 0.85
-    links.new(ramp.outputs[0], emission.inputs["Color"])
-    output = nodes.new("ShaderNodeOutputMaterial")
-    links.new(emission.outputs[0], output.inputs["Surface"])
+    mat.node_tree.links.new(coords.outputs["Generated"], split.inputs[0])
+    color_ramp(mat, split.outputs["Z"], stops, "Emission Color")
+    nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 1.3
     return mat
 
 
-def solar_material(start, end):
-    """Dark cells that pick up the blue of the sky along +X, and a little along +Y."""
-    mat = material("Solar cells", "#000000", roughness=0.3, specular=0.5, coat=0.4)
+def solar_material():
+    """Use world coordinates so the sky reflection spans the whole array."""
+    mat = material("Solar cells", "#000000", roughness=0.2, specular=0.4, coat=0.35)
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     position = nodes.new("ShaderNodeNewGeometry")
-    split = nodes.new("ShaderNodeSeparateXYZ")
-    links.new(position.outputs["Position"], split.inputs[0])
-    sheen = nodes.new("ShaderNodeMath")
-    sheen.operation = "MULTIPLY_ADD"
-    sheen.inputs[1].default_value = 0.55
-    links.new(split.outputs["Y"], sheen.inputs[0])
-    links.new(split.outputs["X"], sheen.inputs[2])
-    fade = nodes.new("ShaderNodeMapRange")
-    fade.inputs["From Min"].default_value = start
-    fade.inputs["From Max"].default_value = end
-    links.new(sheen.outputs[0], fade.inputs["Value"])
-    ramp = nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = linear("#121319")
-    ramp.color_ramp.elements[1].color = linear("#3a3f62")
-    links.new(fade.outputs[0], ramp.inputs[0])
-    links.new(ramp.outputs[0], nodes["Principled BSDF"].inputs["Base Color"])
+    sheen = nodes.new("ShaderNodeVectorMath")
+    sheen.operation = "DOT_PRODUCT"
+    sheen.inputs[1].default_value = (0.08, 0.09, 0)
+    links.new(position.outputs["Position"], sheen.inputs[0])
+    stops = [
+        (0, "#10141b"),
+        (0.32, "#191f2c"),
+        (0.64, "#2a3b55"),
+        (0.73, "#485e79"),
+        (0.75, "#344964"),
+        (1, "#151b28"),
+    ]
+    color_ramp(mat, sheen.outputs["Value"], stops, "Base Color")
     return mat
 
 
@@ -109,31 +110,37 @@ def ground_material(center, radius):
     return mat
 
 
-
-LIT_WINDOWS = ("#8d877c", "#efe9dc")
-UNLIT_WINDOWS = ("#3b414c", "#8b95a6")
-
-# `light` multiplies every lamp of the scene.
 MOMENTS = {
-    "night": {"windows": LIT_WINDOWS, "light": 1.0, "ambient": 0.11},
-    "day": {"windows": UNLIT_WINDOWS, "light": 1.7, "ambient": 0.3},
+    "night": {
+        "windows": [(0, "#746353"), (0.68, "#dfc49e"), (1, "#fff1d8")],
+        "ambient": 0.12,
+        "daylight": False,
+    },
+    "day": {
+        "windows": [(0, "#101823"), (0.4, "#263545"), (0.46, "#475c70"), (1, "#91acc3")],
+        "ambient": 0.5,
+        "daylight": True,
+    },
 }
 
 
-def house_materials(solar, windows=LIT_WINDOWS):
-    """`solar` is where along the house the sheen of the modules starts and ends."""
+def house_materials(moment):
     return {
-        "wall": material("Wall", "#545455", roughness=0.9, specular=0.2),
-        "trim": material("Trim", "#3a3a3b", roughness=0.7),
-        "roof": material("Roof", "#444343", roughness=0.75),
-        "frame": material("Frame", "#1f1f20", roughness=0.5),
-        "door": material("Door", "#343436", roughness=0.6),
+        "wall": material("Wall", "#5b5c60", roughness=0.85, specular=0.2),
+        "trim": material("Trim", "#383e46", roughness=0.42),
+        "edge": material("Edge", "#68727e", roughness=0.32),
+        "concrete": material("Concrete", "#626973", roughness=0.78),
+        "grass": material("Grass", "#637562", roughness=0.8),
+        "roof": material("Roof", "#303640", roughness=0.58),
+        "frame": material("Frame", "#16191e", roughness=0.38),
+        "door": material("Door", "#454b53", roughness=0.5),
         "metal": material("Metal", "#a5a5a5", roughness=0.3),
-        "module": material("Module frame", "#17181c", roughness=0.4),
-        "solar": solar_material(*solar),
-        "device": material("Device", "#efefec", roughness=0.35),
-        "charge": light_material("Charge", "#14e08a"),
-        "glow": glow_material(*windows),
+        "module": material("Module frame", "#171d24", roughness=0.35),
+        "solar": solar_material(),
+        "device": material("Device", "#f7f9fc", roughness=0.25, coat=0.25),
+        "charge": light_material("Charge", "#19ef98", 1.8),
+        "glow": window_material(moment["windows"]),
+        "strip": None if moment["daylight"] else light_material("Strip", "#ffdaaa", 5),
     }
 
 
@@ -259,9 +266,19 @@ class Facade:
         for i in range(1, panes):
             middle = along[0] + i * step
             self.part("Mullion", (middle - 0.04, middle + 0.04), z, (0.11, 0.17), mats["frame"])
+        if z[1] - z[0] > 1.5:
+            transom = z[1] - 0.55
+            self.part("Transom", along, (transom, transom + 0.05), (0.11, 0.17), mats["frame"])
         if sill:
             edge = (along[0] - 0.06, along[1] + 0.06)
             self.part("Sill", edge, (z[0] - 0.07, z[0]), (-0.06, 0.12), mats["trim"], 0.008)
+
+    def sconce(self, x, mats):
+        span = (x - 0.07, x + 0.07)
+        self.part("Sconce", span, (1.72, 2.08), (-0.14, 0), mats["frame"], 0.014)
+        self.part("Diffuser", span, (1.68, 1.73), (-0.13, -0.02), mats["strip"] or mats["metal"], 0.008)
+        if mats["strip"]:
+            add_area_light((x, self.plane - 0.11, 1.66), (x, self.plane, 1.0), 0.14, 4.5, (1, 0.68, 0.42))
 
     def door(self, along, z, mats):
         self.recess(along, z, 0.30)
@@ -301,8 +318,8 @@ def add_module(slope, u, v, mats):
             bevel,
         )
 
-    plate("Module frame", 0, (0.12, 0.16), mats["module"], 0.004)
-    plate("Module cells", 0.018, (0.15, 0.163), mats["solar"])
+    plate("Module frame", 0, (0.065, 0.11), mats["module"], 0.006)
+    plate("Module cells", 0.014, (0.10, 0.113), mats["solar"], 0.003)
 
 
 # --- House -------------------------------------------------------------------
@@ -340,12 +357,66 @@ def gable_house(x, y, wall_top, mats):
         return [(at, a, z + ROOF_THICKNESS) for a, z in upper] + [(at, a, z) for a, z in lower]
 
     prism("Roof", section(ends[0]), section(ends[1]), mats["roof"], 0.012)
+    lip = middle - half
+    box("Fascia", ends, (lip - 0.04, lip), (top(half), top(half) + ROOF_THICKNESS), mats["trim"], 0.008)
+    box("Drip edge", ends, (lip - 0.05, lip + 0.03), (top(half) + 0.14, top(half) + 0.17), mats["edge"], 0.006)
 
     eaves = (middle - half, top(half) + ROOF_THICKNESS)
     ridge = (middle, top(0) + ROOF_THICKNESS)
     slope = Slope((ends[0], *eaves), (ends[1], *eaves), (ends[0], *ridge))
     seams(slope, mats)
     return walls, slope
+
+
+def build_exterior(mats):
+    walls, slope = gable_house((0, 10), (0, 6.4), 2.9, mats)
+    solar_array(slope, 8, 2, mats)
+    glazed_gable(walls, mats)
+    planter((-1.18, -0.04), (5.10, 6.36), mats)
+    planter((-1.18, -0.04), (-0.16, 0.46), mats)
+    front = Facade(walls, "-y", 0)
+    front.part("Plinth", (0, 10), (0, 0.045), (-0.02, 0), mats["trim"])
+    for x in (0.1, 9.90):
+        front.part("Corner trim", (x - 0.09, x + 0.09), (0, 2.72), (-0.04, 0), mats["trim"], 0.005)
+    return front
+
+
+def glazed_gable(walls, mats):
+    side = Facade(walls, "-x", 0)
+    side.window((0.84, 5.02), (0.10, 2.54), 4, mats, sill=False)
+    side.part("Lintel", (0.75, 5.10), (2.54, 2.64), (-0.10, 0), mats["trim"], 0.008)
+    for i in range(31):
+        y = 0.2 * (i + 1)
+        bottom = 2.64 if 0.75 < y < 5.10 else 0.10
+        top = 2.9 + math.tan(PITCH) * min(y, 6.4 - y)
+        side.part("Batten", (y - 0.023, y + 0.023), (bottom, top), (-0.035, 0), mats["wall"], 0.004)
+    box("Step", (-1.06, 0), (0.56, 5.06), (0, 0.05), mats["trim"], 0.01)
+    for i in range(4):
+        y = 0.46 + 1.16 * i
+        box("Terrace", (-1.18, 0), (y, y + 1.15), (0.05, 0.12), mats["concrete"], 0.012)
+
+
+def planter(x, y, mats):
+    box("Planter", x, y, (0.01, 0.32), mats["trim"], 0.022)
+    box("Soil", (x[0] + 0.04, x[1] - 0.04), (y[0] + 0.04, y[1] - 0.04), (0.31, 0.33), mats["frame"])
+    # Seed by position so the leaves stay still as day and night crossfade.
+    rng = random.Random(x[0] + y[0])
+    vertices, faces = [], []
+    area = (x[1] - x[0]) * (y[1] - y[0])
+    for _ in range(int(320 * area)):
+        root_x = rng.uniform(x[0] + 0.08, x[1] - 0.08)
+        root_y = rng.uniform(y[0] + 0.08, y[1] - 0.08)
+        root = Vector((root_x, root_y, 0.32))
+        angle = rng.uniform(0, math.tau)
+        direction = Vector((math.cos(angle), math.sin(angle), 0))
+        width = Vector((-direction.y, direction.x, 0)) * 0.025
+        rise = Vector((0, 0, rng.uniform(0.22, 0.54)))
+        bend = root + 0.6 * rise + 0.05 * direction
+        tip = root + rise + rng.uniform(0.05, 0.29) * direction
+        i = len(vertices)
+        vertices.extend([root, bend - width, tip, bend + width])
+        faces.append((i, i + 1, i + 2, i + 3))
+    add_mesh("Grasses", vertices, faces, mats["grass"])
 
 
 def seams(slope, mats):
@@ -406,15 +477,16 @@ def add_area_light(location, target, size, power, color, reflected=True):
     bpy.context.collection.objects.link(light)
 
 
-def add_lights(center, light):
-    # The key falls on the short walls; the long one stays dark, so the cables stand out.
-    add_area_light((-22, 1, 11), center, 9, 4300 * light, (1.0, 0.98, 0.95))
-    # A cool light from above that separates the roofs from the page.
-    add_area_light((5, 3, 28), center, 13, 3600 * light, (0.86, 0.91, 1.0), reflected=False)
-    # A faint fill for the long wall.
-    add_area_light((14, -24, 10), center, 8, 1700, (0.9, 0.94, 1.0), reflected=False)
-    # A low light from behind that draws the ridges.
-    add_area_light((22, 26, 14), center, 6, 2200 * light, (0.86, 0.91, 1.0), reflected=False)
+def add_lights(center, daylight):
+    # Keep the facade in shade for the live cables, even in direct sun.
+    if daylight:
+        add_area_light((-16, 4, 14), center, 5, 6000, (1.0, 0.94, 0.86))
+        add_area_light((5, 2, 24), center, 14, 3700, (0.73, 0.85, 1.0), reflected=False)
+    else:
+        add_area_light((-14, 6, 10), center, 8, 1600, (0.52, 0.68, 1.0))
+        add_area_light((6, 3, 22), center, 10, 1300, (0.48, 0.64, 1.0), reflected=False)
+    add_area_light((9, -16, 6), center, 10, 1600 if daylight else 950, (0.84, 0.91, 1.0), reflected=False)
+    add_area_light((16, 15, 10), center, 5, 4300, (0.62, 0.78, 1.0), reflected=False)
 
 
 def add_camera(view):

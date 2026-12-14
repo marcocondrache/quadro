@@ -19,14 +19,14 @@ from kit import (
     add_lights,
     add_surroundings,
     box,
-    gable_house,
+    build_exterior,
     house_materials,
     light_material,
     material,
     parse_args,
+    planter,
     render_moments,
     reset_scene,
-    solar_array,
 )
 
 VIEWS = {
@@ -56,14 +56,13 @@ GARAGE = (6.15, 9.15)
 
 
 def build_house(mats):
-    walls, slope = gable_house((0, 10), (0, 6.4), 2.9, mats)
-    solar_array(slope, 8, 2, mats)
-
-    Facade(walls, "-x", 0).window((1.3, 5.1), (0.12, 2.45), 3, mats, sill=False)
-
-    front = Facade(walls, "-y", 0)
+    front = build_exterior(mats)
     front.door(DOOR, (0.05, 2.30), mats)
-    front.window((4.0, 5.3), (0.95, 2.30), 2, mats)
+    front.window((1.78, 2.22), (0.12, 2.30), 1, mats, sill=False)
+    front.window((4.0, 5.3), (0.64, 2.30), 2, mats)
+    front.part("Canopy", (1.52, 3.68), (2.38, 2.48), (-0.88, 0), mats["trim"], 0.015)
+    for x in (1.30, 5.74, 9.52):
+        front.sconce(x, mats)
     front.recess(GARAGE, (0.05, 2.40), 0.30)
     front.part("Garage", GARAGE, (0.05, 2.40), (0.16, 0.20), mats["door"])
     for i in range(1, 5):
@@ -72,9 +71,15 @@ def build_house(mats):
 
 
 def build_ground(mats):
-    street = FENCE_Y[0] - 0.5
-    box("Path", DOOR, (street, 0), (0, 0.03), mats["paving"])
-    box("Driveway", GARAGE, (street, 0), (0, 0.03), mats["paving"])
+    planter((0.12, 1.60), (-0.70, -0.03), mats)
+    planter((3.78, 5.52), (-0.70, -0.03), mats)
+    box("Landing", (1.72, 3.64), (-0.78, 0), (0, 0.06), mats["concrete"], 0.01)
+    for i in range(6):
+        y = -0.80 - 0.70 * i
+        box("Paver", DOOR, (y - 0.62, y), (0, 0.04), mats["concrete"], 0.008)
+    for i in range(4):
+        y = -1.25 * i
+        box("Driveway", GARAGE, (y - 1.23, y), (0, 0.03), mats["paving"], 0.008)
 
 
 def slats(name, x, z, mat):
@@ -96,7 +101,10 @@ def build_fence(mats):
     for start, end in GATES.values():
         for x in (start - PILLAR, end):
             y = (middle - PILLAR / 2, middle + PILLAR / 2)
-            box("Pillar", (x, x + PILLAR), y, (0, PILLAR_TOP), mats["wall"], 0.012)
+            post = (x, x + PILLAR)
+            box("Pillar", post, y, (0, PILLAR_TOP), mats["concrete"], 0.012)
+            box("Marker", post, y, (1.55, 1.58), mats["strip"] or mats["metal"])
+            box("Cap", post, y, (1.58, 1.63), mats["trim"], 0.006)
 
 
 def build_gates(mats):
@@ -131,7 +139,7 @@ def gate_foot(name):
 
 def build_scene(moment):
     reset_scene()
-    mats = house_materials(solar=(0.5, 10.5), windows=moment["windows"])
+    mats = house_materials(moment)
     mats["door"] = material("Door", "#6f6f70", roughness=0.6)
     mats["gate"] = material("Gate", "#b4b4b2", roughness=0.45)
     mats["paving"] = material("Paving", "#3c3c3e", roughness=0.8)
@@ -145,7 +153,7 @@ def build_scene(moment):
     add_surroundings(
         floor_center=(0.5, 0.33), floor_radius=(0.5, 0.33), ambient=moment["ambient"]
     )
-    add_lights((5, 0, 1.5), moment["light"])
+    add_lights((5, 0, 1.5), moment["daylight"])
 
 
 if __name__ == "__main__":
