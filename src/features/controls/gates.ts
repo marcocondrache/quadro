@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { isAvailable, useEntity, useEntityService } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { wait } from "@/lib/wait";
 import { controlsSettings } from "./controls-settings";
 
@@ -10,9 +11,9 @@ export type GateCommand = "ready" | "sending" | "sent" | "failed";
 
 export const commandLabels: Record<GateCommand, string | undefined> = {
   ready: undefined,
-  sending: "Invio…",
-  sent: "Inviato",
-  failed: "Errore",
+  sending: t({ en: "Sending…", it: "Invio…" }),
+  sent: t({ en: "Sent", it: "Inviato" }),
+  failed: t({ en: "Error", it: "Errore" }),
 };
 
 const outcomeMilliseconds = 4000;

@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 /** What the heating page reads and assumes. Adjust it to the installation. */
 export const heatingSettings = {
   entities: {
@@ -12,17 +14,23 @@ export const heatingSettings = {
       "climate.camera_principale_termostato",
     ],
     zones: [
-      { label: "Piano terra", entityId: "climate.riscaldamento_piano_terra" },
-      { label: "Primo piano", entityId: "climate.riscaldamento_primo_piano" },
+      {
+        label: t({ en: "Ground floor", it: "Piano terra" }),
+        entityId: "climate.riscaldamento_piano_terra",
+      },
+      {
+        label: t({ en: "First floor", it: "Primo piano" }),
+        entityId: "climate.riscaldamento_primo_piano",
+      },
     ],
   },
 
   /** The rooms of the thermostats. A room left out takes the name Home Assistant gives it. */
   roomLabels: {
-    "climate.soggiorno_termostato": "Soggiorno",
-    "climate.bagno_primario_termostato": "Bagno primario",
-    "climate.bagno_secondario_termostato": "Bagno secondario",
-    "climate.camera_principale_termostato": "Camera principale",
+    "climate.soggiorno_termostato": t({ en: "Living room", it: "Soggiorno" }),
+    "climate.bagno_primario_termostato": t({ en: "Main bathroom", it: "Bagno primario" }),
+    "climate.bagno_secondario_termostato": t({ en: "Second bathroom", it: "Bagno secondario" }),
+    "climate.camera_principale_termostato": t({ en: "Main bedroom", it: "Camera principale" }),
   } as Record<string, string | undefined>,
 
   /** The outdoor unit takes 8 to 20 W on standby and at least 200 W with the compressor. */

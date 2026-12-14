@@ -1,5 +1,6 @@
 import { CheckIcon } from "@phosphor-icons/react";
 import { DrawerClose } from "@ui-sdk/react/drawer";
+import { t } from "@/lib/i18n";
 import { useMediaService, useStringAttribute, useStringListAttribute } from "./media-entity";
 import { useMediaPlayers } from "./media-players";
 import { Sheet } from "./sheet";
@@ -20,7 +21,7 @@ export default function MoveSheet({ spotifyId, onClosed }: MoveSheetProps) {
     players.find((player) => player.spotifySources.includes(source))?.label ?? source;
 
   return (
-    <Sheet title="Sposta su…" onClosed={onClosed}>
+    <Sheet title={t({ en: "Move to…", it: "Sposta su…" })} onClosed={onClosed}>
       <ul className="-mx-2">
         {sources.map((source) => (
           <li key={source}>

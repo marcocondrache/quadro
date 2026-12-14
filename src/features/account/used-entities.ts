@@ -4,8 +4,9 @@ import { useEnergyEntities, type EnergyEntities } from "@/features/energy/energy
 import { heatingSettings } from "@/features/heating/heating-settings";
 import { mediaSettings } from "@/features/media/media-settings";
 import { useWeatherEntity } from "@/features/weather/weather-entity";
+import { t } from "@/lib/i18n";
 
-/** The kinds of device that get a card in "La mia casa", in the order of the cards. */
+/** The kinds of device that get a card in "My home", in the order of the cards. */
 export const plants = ["energy", "robot", "intercom", "media"] as const;
 
 export type Plant = (typeof plants)[number];
@@ -27,19 +28,31 @@ const mediaEntities = mediaSettings.players.flatMap(
     { entityId, label, plant: "media" },
     // The remote belongs to the TV's own device; the apps may have devices of their own.
     ...(remote
-      ? [{ entityId: remote, label: `Telecomando ${label}`, plant: "media" as const }]
+      ? [
+          {
+            entityId: remote,
+            label: t({ en: `${label} remote`, it: `Telecomando ${label}` }),
+            plant: "media" as const,
+          },
+        ]
       : []),
     ...apps.map((app) => ({ entityId: app })),
   ],
 );
 
 const robotSensors = [
-  { entityId: cleaningSettings.battery, label: "Batteria del robot" },
-  { entityId: cleaningSettings.currentRoom, label: "Stanza del robot" },
-  { entityId: cleaningSettings.error, label: "Errori del robot" },
+  {
+    entityId: cleaningSettings.battery,
+    label: t({ en: "Robot battery", it: "Batteria del robot" }),
+  },
+  {
+    entityId: cleaningSettings.currentRoom,
+    label: t({ en: "Robot room", it: "Stanza del robot" }),
+  },
+  { entityId: cleaningSettings.error, label: t({ en: "Robot errors", it: "Errori del robot" }) },
   ...cleaningSettings.consumables.map(({ label, entityId }) => ({
     entityId,
-    label: `${label} del robot`,
+    label: t({ en: `Robot ${label.toLowerCase()}`, it: `${label} del robot` }),
   })),
 ];
 
@@ -51,17 +64,28 @@ const cleaningEntities = robotSensors
 /** What the settings of the features name. Add the entities of a new feature here. */
 const settingsEntities: UsedEntity[] = [
   { entityId: robot, label: "Robot", plant: "robot" },
-  { entityId: gates.pedestrian, label: "Cancelletto", plant: "intercom" },
-  { entityId: gates.driveway, label: "Cancello", plant: "intercom" },
-  { entityId: blind, label: "Veneziana" },
+  {
+    entityId: gates.pedestrian,
+    label: t({ en: "Pedestrian gate", it: "Cancelletto" }),
+    plant: "intercom",
+  },
+  {
+    entityId: gates.driveway,
+    label: t({ en: "Driveway gate", it: "Cancello" }),
+    plant: "intercom",
+  },
+  { entityId: blind, label: t({ en: "Blind", it: "Veneziana" }) },
   ...lights,
   // No plant: it is the meter of the heat pump, whose device is not the heat pump.
-  { entityId: heating.power, label: "Pompa di calore" },
-  { entityId: heating.outsideTemperature, label: "Sensore esterno" },
+  { entityId: heating.power, label: t({ en: "Heat pump", it: "Pompa di calore" }) },
+  {
+    entityId: heating.outsideTemperature,
+    label: t({ en: "Outdoor sensor", it: "Sensore esterno" }),
+  },
   ...heating.thermostats.map((entityId) => ({ entityId })),
   ...heating.zones.map(({ entityId, label }) => ({
     entityId,
-    label: `Riscaldamento ${label.toLowerCase()}`,
+    label: t({ en: `${label} heating`, it: `Riscaldamento ${label.toLowerCase()}` }),
   })),
   ...mediaEntities,
   ...cleaningEntities,
@@ -87,7 +111,7 @@ export function useUsedEntities(): UsedEntity[] {
   const used = [
     ...energyUsed(energy),
     ...settingsEntities,
-    ...(weather ? [{ entityId: weather, label: "Meteo" }] : []),
+    ...(weather ? [{ entityId: weather, label: t({ en: "Weather", it: "Meteo" }) }] : []),
   ];
   return [...new Map(used.map((entity) => [entity.entityId, entity])).values()];
 }

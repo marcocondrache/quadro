@@ -3,6 +3,7 @@ import { callService, type HassEntities, type HassEntity } from "home-assistant-
 import { controlsSettings } from "@/features/controls/controls-settings";
 import { formatWhole, joinDetails } from "@/lib/format";
 import { useConnection, useHassValue } from "@/lib/hass/hooks";
+import { formatLocale } from "@/lib/i18n";
 import { cleaningSettings } from "./cleaning-settings";
 import { stateLabels } from "./robot-labels";
 
@@ -26,7 +27,7 @@ export function useRobotService() {
     );
 }
 
-/** For example "Alla base · 100%" or "Pulisce · Soggiorno". */
+/** For example "Docked · 100%" or "Cleaning · Living room". */
 export function useRobotDetail(): string | undefined {
   return useHassValue(({ states }) => {
     const state = states[robotId]?.state ?? "";
@@ -55,15 +56,15 @@ export function formatPercent(percent: number): string {
   return `${formatWhole(percent)}%`;
 }
 
-/** Where the robot is and how far it got, for example "Soggiorno · 12 m² · 18 min". */
+/** Where the robot is and how far it got, for example "Living room · 12 m² · 18 min". */
 export function cleaningMetrics(states: HassEntities): string {
   const { cleaned_area: area, cleaning_time: minutes } = states[robotId]?.attributes ?? {};
 
   return joinDetails(
     currentRoom(states),
-    typeof area === "number" && area > 0 ? `${formatNumber(area, "it-IT")} m²` : undefined,
+    typeof area === "number" && area > 0 ? `${formatNumber(area, formatLocale)} m²` : undefined,
     typeof minutes === "number" && minutes > 0
-      ? `${formatNumber(minutes, "it-IT")} min`
+      ? `${formatNumber(minutes, formatLocale)} min`
       : undefined,
   );
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { formatDecimal } from "@/lib/format";
+import { t } from "@/lib/i18n";
 import { formatMoney } from "./energy-format";
 import type { EnergyPaths } from "./energy-paths";
 import { useEnergyPreferences, type EnergySource } from "./energy-preferences";
@@ -40,16 +41,25 @@ function Savings({ grid, totals }: { grid: EnergySource; totals: EnergyPaths }) 
     <div className="mt-10 grid gap-10 border-t border-line pt-8 md:grid-cols-2 md:gap-8">
       <MoneySection
         id="energy-savings"
-        title="Risparmio"
+        title={t({ en: "Savings", it: "Risparmio" })}
         total={money(notBought * price.bought + (earned ?? 0))}
       >
-        <Detail label="Energia non prelevata" value={kwh(notBought)} />
-        {earned !== undefined && <Detail label="Energia immessa" value={kwh(sold)} />}
+        <Detail
+          label={t({ en: "Energy not imported", it: "Energia non prelevata" })}
+          value={kwh(notBought)}
+        />
+        {earned !== undefined && (
+          <Detail label={t({ en: "Energy exported", it: "Energia immessa" })} value={kwh(sold)} />
+        )}
       </MoneySection>
 
-      <MoneySection id="energy-cost" title="Spesa" total={money(bought * price.bought)}>
-        <Detail label="Energia prelevata" value={kwh(bought)} />
-        <Detail label="Prezzo" value={`${money(price.bought)}/kWh`} />
+      <MoneySection
+        id="energy-cost"
+        title={t({ en: "Cost", it: "Spesa" })}
+        total={money(bought * price.bought)}
+      >
+        <Detail label={t({ en: "Energy imported", it: "Energia prelevata" })} value={kwh(bought)} />
+        <Detail label={t({ en: "Price", it: "Prezzo" })} value={`${money(price.bought)}/kWh`} />
       </MoneySection>
     </div>
   );
@@ -68,7 +78,7 @@ function MoneySection({ id, title, total, children }: MoneySectionProps) {
       <h2 id={id} className="text-row">
         {title}
       </h2>
-      <p className="text-detail text-ink-muted">Stima</p>
+      <p className="text-detail text-ink-muted">{t({ en: "Estimate", it: "Stima" })}</p>
 
       <p className="mt-6 text-[2rem]/10 font-medium tracking-tight whitespace-nowrap tabular-nums md:text-5xl">
         {total}

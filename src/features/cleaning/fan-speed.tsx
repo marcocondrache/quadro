@@ -1,5 +1,6 @@
 import { Segmented } from "@/components/segmented";
 import { isAvailable, useHassValue } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { useRequested } from "@/lib/use-requested";
 import { cleaningSettings } from "./cleaning-settings";
 import { robotId, useRobotService } from "./robot";
@@ -13,6 +14,7 @@ export function FanSpeed() {
     return null;
   }
 
+  const title = t({ en: "Suction", it: "Potenza" });
   const options = speeds.map((value: string) => ({
     value,
     label: cleaningSettings.fanSpeedLabels[value.toLowerCase()] ?? value,
@@ -20,14 +22,8 @@ export function FanSpeed() {
 
   return (
     <section className="mt-8">
-      <h2 className="text-title">Potenza</h2>
-      <Segmented
-        label="Potenza"
-        options={options}
-        value={speed}
-        onChange={choose}
-        className="mt-4"
-      />
+      <h2 className="text-title">{title}</h2>
+      <Segmented label={title} options={options} value={speed} onChange={choose} className="mt-4" />
     </section>
   );
 }

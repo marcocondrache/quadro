@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { EnergyNode } from "./energy-entities";
 import { energyNodes } from "./energy-nodes";
 
@@ -41,10 +42,14 @@ export function flowDirection(node: EnergyNode, watts: number): string | undefin
     return undefined;
   }
   if (node === "battery") {
-    return watts < 0 ? "In carica" : "In scarica";
+    return watts < 0
+      ? t({ en: "Charging", it: "In carica" })
+      : t({ en: "Discharging", it: "In scarica" });
   }
   if (node === "grid") {
-    return watts < 0 ? "Immissione" : "Prelievo";
+    return watts < 0
+      ? t({ en: "Exporting", it: "Immissione" })
+      : t({ en: "Importing", it: "Prelievo" });
   }
   return undefined;
 }

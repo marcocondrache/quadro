@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { formatDay, formatDecimal, formatTime, formatWeekday } from "@/lib/format";
+import { t } from "@/lib/i18n";
 import { EnergyBreakdown } from "./energy-breakdown";
 import { EnergyChart } from "./energy-chart";
 import type { EnergyNode } from "./energy-entities";
@@ -16,11 +17,11 @@ import { describeTomorrow, useSolarForecast, type SolarForecast } from "./solar-
 function periodTitle(period: EnergyPeriod): string {
   switch (period) {
     case "day":
-      return "Oggi";
+      return t({ en: "Today", it: "Oggi" });
     case "week":
-      return "Ultimi 7 giorni";
+      return t({ en: "Last 7 days", it: "Ultimi 7 giorni" });
     case "month":
-      return "Ultimi 30 giorni";
+      return t({ en: "Last 30 days", it: "Ultimi 30 giorni" });
     case "year":
       return String(new Date().getFullYear());
   }
@@ -46,7 +47,8 @@ export function EnergyReport() {
   const describe = (index: number) => {
     const { start, paths } = slots[index];
     const readings = sides.map(
-      (side) => `${side.label} ${formatReading(side, paths, "non disponibile")} ${slotUnit}`,
+      (side) =>
+        `${side.label} ${formatReading(side, paths, t({ en: "unavailable", it: "non disponibile" }))} ${slotUnit}`,
     );
     return [slotTitle(start, period), ...readings].join(", ");
   };
@@ -107,7 +109,10 @@ function ForecastSummary({ forecast }: { forecast: SolarForecast }) {
       {forecast.today !== undefined && (
         <span className="inline-flex items-center gap-2">
           <span className="w-4 border-t-[1.5px] border-dashed border-ink" aria-hidden="true" />
-          Previsione {formatWholeKwh(forecast.today)}
+          {t({
+            en: `Forecast ${formatWholeKwh(forecast.today)}`,
+            it: `Previsione ${formatWholeKwh(forecast.today)}`,
+          })}
         </span>
       )}
       {forecast.today !== undefined && tomorrow && <span aria-hidden="true">·</span>}

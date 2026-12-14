@@ -1,5 +1,6 @@
 import type { PointerEvent } from "react";
 import { formatDay, formatTime, formatWeekday } from "@/lib/format";
+import { formatLocale, t } from "@/lib/i18n";
 import { chartScale, percentFromTop } from "./chart-scale";
 import { EnergyBars } from "./energy-bars";
 import { formatMonthInitial } from "./energy-format";
@@ -74,7 +75,9 @@ export function EnergyChart(props: EnergyChartProps) {
         type="range"
         className="sr-only"
         aria-label={label}
-        aria-valuetext={hasData ? describe(selected ?? latest) : "Non disponibile"}
+        aria-valuetext={
+          hasData ? describe(selected ?? latest) : t({ en: "Unavailable", it: "Non disponibile" })
+        }
         disabled={!hasData}
         min={0}
         max={Math.max(latest, 0)}
@@ -104,7 +107,7 @@ function ValueAxis({ scale, unit }: { scale: ReturnType<typeof chartScale>; unit
           style={{ top: `${percentFromTop(scale, tick)}%` }}
         >
           <span className="absolute top-1 left-full ml-2">
-            {Math.abs(tick).toLocaleString("it-IT")}
+            {Math.abs(tick).toLocaleString(formatLocale)}
             {index === 0 && <span className="block">{unit}</span>}
           </span>
         </div>

@@ -2,6 +2,7 @@ import { MusicNotesIcon } from "@phosphor-icons/react";
 import { Button } from "@ui-sdk/react/button";
 import type { ReactNode } from "react";
 import { useHassUrl, useHassValue } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { MediaFeature, useMediaService, useSupports } from "./media-entity";
 import { onHass } from "./media-pictures";
 import { type MediaPlayer, useSpotifyId } from "./media-players";
@@ -9,7 +10,7 @@ import { type MediaFavorite, mediaSettings } from "./media-settings";
 
 const isSpotify = (favorite: MediaFavorite) => favorite.mediaContentId.startsWith("spotify:");
 
-/** "Preferiti": one tap plays it on the selected player. */
+/** "Favorites": one tap plays it on the selected player. */
 export function Favorites({ player }: { player: MediaPlayer }) {
   const spotifyId = useSpotifyId();
   const spotifySource = useSpotifySourceOf(player, spotifyId);
@@ -44,7 +45,7 @@ export function Favorites({ player }: { player: MediaPlayer }) {
   };
 
   return (
-    <MediaShelf title="Preferiti">
+    <MediaShelf title={t({ en: "Favorites", it: "Preferiti" })}>
       {favorites.map((favorite) => (
         <li key={favorite.mediaContentId} className="w-24 shrink-0">
           <Button

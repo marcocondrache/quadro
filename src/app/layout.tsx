@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Quadro" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="it">
+    <html lang="en">
       <body>
         <div className="isolate min-h-dvh overflow-x-clip bg-canvas font-sans text-ink antialiased">
           <HassSession>

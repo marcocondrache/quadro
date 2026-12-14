@@ -1,11 +1,12 @@
 import type { HassEntities } from "home-assistant-js-websocket";
+import { formatLocale, t } from "@/lib/i18n";
 import { schedulesSettings, type ScheduleSection } from "./schedules-settings";
 
 const configured = schedulesSettings.sections.filter((section) => section.automations.length > 0);
 
 function byName(states: HassEntities) {
   const name = (entityId: string) => states[entityId]?.attributes.friendly_name ?? entityId;
-  return (first: string, second: string) => name(first).localeCompare(name(second), "it");
+  return (first: string, second: string) => name(first).localeCompare(name(second), formatLocale);
 }
 
 /** Whether the settings group the automations by subject. */
@@ -21,7 +22,12 @@ export function listedSections(states: HassEntities): ScheduleSection[] {
   }
 
   const automations = Object.keys(states).filter((entityId) => entityId.startsWith("automation."));
-  return [{ label: "Automazioni", automations: automations.sort(byName(states)) }];
+  return [
+    {
+      label: t({ en: "Automations", it: "Automazioni" }),
+      automations: automations.sort(byName(states)),
+    },
+  ];
 }
 
 /** How many of the listed automations are switched on. */

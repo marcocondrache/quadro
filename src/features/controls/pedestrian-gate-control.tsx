@@ -1,4 +1,5 @@
 import { LockIcon, LockOpenIcon } from "@phosphor-icons/react";
+import { t } from "@/lib/i18n";
 import { ControlButton } from "./control-bar";
 import { GateDialog } from "./gate-dialog";
 import { commandLabels, useGate } from "./gates";
@@ -12,8 +13,8 @@ export function PedestrianGateControl() {
       {(ask) => (
         <ControlButton
           icon={sent ? LockOpenIcon : LockIcon}
-          label="Cancelletto"
-          detail={commandLabels[gate.command] ?? "Apri"}
+          label={t({ en: "Pedestrian gate", it: "Cancelletto" })}
+          detail={commandLabels[gate.command] ?? t({ en: "Open", it: "Apri" })}
           active={sent}
           disabled={!gate.available}
           onClick={ask}

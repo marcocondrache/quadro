@@ -3,6 +3,7 @@ import { callService } from "home-assistant-js-websocket";
 import { IconButton } from "@/components/icon-button";
 import { formatDay, formatTime } from "@/lib/format";
 import { useConnection } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import type { PersistentNotification } from "./persistent-notifications";
 
 interface NotificationRowProps {
@@ -13,7 +14,7 @@ interface NotificationRowProps {
 export function NotificationRow({ notification, now }: NotificationRowProps) {
   const connection = useConnection();
   const { notification_id: id, title, message, created_at: createdAt } = notification;
-  const heading = title || "Notifica";
+  const heading = title || t({ en: "Notification", it: "Notifica" });
 
   // The subscription takes the row away once Home Assistant has dismissed it.
   const dismiss = () =>
@@ -33,7 +34,11 @@ export function NotificationRow({ notification, now }: NotificationRowProps) {
           <p className="mt-1 text-detail whitespace-pre-line text-ink/60">{plainText(message)}</p>
         )}
       </div>
-      <IconButton aria-label={`Chiudi: ${heading}`} onClick={dismiss} className="-mt-2.5 -mr-2.5">
+      <IconButton
+        aria-label={t({ en: `Dismiss: ${heading}`, it: `Chiudi: ${heading}` })}
+        onClick={dismiss}
+        className="-mt-2.5 -mr-2.5"
+      >
         <XIcon className="size-5 text-ink-muted" aria-hidden="true" />
       </IconButton>
     </div>

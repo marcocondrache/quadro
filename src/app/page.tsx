@@ -10,6 +10,7 @@ import { HeatingSummary } from "@/features/heating/heating-summary";
 import { NowPlayingCard } from "@/features/media/now-playing-card";
 import { WeatherNow } from "@/features/weather/weather-now";
 import { OverviewNav } from "@/layout/app-nav";
+import { t } from "@/lib/i18n";
 import { useWideScreen } from "@/lib/use-wide-screen";
 
 export default function OverviewPage() {
@@ -21,7 +22,7 @@ export default function OverviewPage() {
       <QuickControls />
       {/* No heading, as Tesla shows none above its charging card. Empty, it takes no space. */}
       <section
-        aria-label="Adesso"
+        aria-label={t({ en: "Now", it: "Adesso" })}
         className="-mx-5 mt-4 flex flex-col gap-3 empty:hidden md:mx-0 md:max-w-4xl"
       >
         <NowPlayingCard />
@@ -31,13 +32,13 @@ export default function OverviewPage() {
       {wide ? (
         // The menu is in the side column here, so the space goes to content.
         <div className="mt-6 grid max-w-4xl gap-4 lg:grid-cols-2">
-          <Tile title="Meteo" href="/meteo" className="lg:col-span-2">
+          <Tile title={t({ en: "Weather", it: "Meteo" })} href="/weather" className="lg:col-span-2">
             <WeatherNow />
           </Tile>
-          <Tile title="Oggi" href="/energia">
+          <Tile title={t({ en: "Today", it: "Oggi" })} href="/energy">
             <TodayTotals />
           </Tile>
-          <Tile title="Riscaldamento" href="/riscaldamento">
+          <Tile title={t({ en: "Heating", it: "Riscaldamento" })} href="/heating">
             <HeatingSummary />
           </Tile>
         </div>

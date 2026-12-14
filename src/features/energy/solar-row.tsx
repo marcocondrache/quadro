@@ -1,8 +1,9 @@
 import { SunIcon } from "@phosphor-icons/react";
 import { HouseRow } from "@/features/weather/house-rows";
+import { t } from "@/lib/i18n";
 import { describeTomorrow, useSolarForecast } from "./solar-forecast";
 
-/** "Sole" in Meteo's "Per la casa": tomorrow's expected production, if a forecast is set. */
+/** "Sun" in Weather's "For the house": tomorrow's expected production, if a forecast is set. */
 export function SolarRow() {
   const forecast = useSolarForecast();
   const detail = forecast && describeTomorrow(forecast);
@@ -12,9 +13,9 @@ export function SolarRow() {
 
   return (
     <HouseRow
-      href="/energia"
+      href="/energy"
       icon={<SunIcon weight="fill" className="size-6" aria-hidden="true" />}
-      title="Sole"
+      title={t({ en: "Sun", it: "Sole" })}
       detail={detail}
     />
   );

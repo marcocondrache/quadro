@@ -3,6 +3,7 @@
 import { Button } from "@ui-sdk/react/button";
 import { useSearchParams } from "next/navigation";
 import { useHassValue } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { ContinueWatching } from "./continue-watching";
 import { Favorites } from "./favorites";
 import { useMediaService } from "./media-entity";
@@ -65,7 +66,7 @@ function SelectedPlayer({ player }: { player: MediaPlayer }) {
   );
 }
 
-/** "Metti tutto in pausa", with two or more playing. */
+/** "Pause all", with two or more playing. */
 function PauseAll() {
   const playing = usePlayingPlayerIds();
   const shown = useShownEntityIds();
@@ -81,7 +82,7 @@ function PauseAll() {
       onClick={() => void callService("media_player", "media_pause", entityIds)}
       className={`mt-8 ${outlinedButtonClass}`}
     >
-      Metti tutto in pausa
+      {t({ en: "Pause all", it: "Metti tutto in pausa" })}
     </Button>
   );
 }

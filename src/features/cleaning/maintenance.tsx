@@ -1,5 +1,6 @@
 import type { HassEntities } from "home-assistant-js-websocket";
 import { useHassValue } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { cleaningSettings } from "./cleaning-settings";
 import { formatPercent } from "./robot";
 
@@ -17,7 +18,7 @@ export function Maintenance() {
 
   return (
     <section className="mt-8">
-      <h2 className="text-title">Manutenzione</h2>
+      <h2 className="text-title">{t({ en: "Maintenance", it: "Manutenzione" })}</h2>
       <ul className="mt-3">
         {consumables.map((consumable) => (
           <ConsumableRow key={consumable.label} {...consumable} />

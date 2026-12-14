@@ -1,5 +1,6 @@
 import type { Connection } from "home-assistant-js-websocket";
 import { useConnection } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { Observable, useObservable } from "@/lib/observable";
 import { Polled } from "@/lib/polled";
 import { formatWholeKwh } from "./energy-format";
@@ -88,9 +89,12 @@ export function useSolarForecast(): SolarForecast | undefined {
   return useObservable(preferences ? forecastOf(connection, preferences) : noForecast);
 }
 
-/** For example "Domani 14 kWh previsti". */
+/** For example "14 kWh expected tomorrow". */
 export function describeTomorrow(forecast: SolarForecast): string | undefined {
   return forecast.tomorrow === undefined
     ? undefined
-    : `Domani ${formatWholeKwh(forecast.tomorrow)} previsti`;
+    : t({
+        en: `${formatWholeKwh(forecast.tomorrow)} expected tomorrow`,
+        it: `Domani ${formatWholeKwh(forecast.tomorrow)} previsti`,
+      });
 }

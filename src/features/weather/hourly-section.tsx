@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useCurrentHour } from "./current-hour";
 import { useForecastValue } from "./forecast";
 import { hoursFrom } from "./forecast-readings";
@@ -12,7 +13,7 @@ export function HourlySection() {
 
   return (
     <section className="mt-8 md:max-w-4xl">
-      <h2 className="text-title">Prossime 24 ore</h2>
+      <h2 className="text-title">{t({ en: "Next 24 hours", it: "Prossime 24 ore" })}</h2>
       <div className="mt-4">
         <HourlyForecast />
       </div>

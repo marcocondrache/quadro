@@ -1,7 +1,7 @@
 export interface PlantReading {
   label: string;
   value: string;
-  /** How far to trust the value, for example "stimato". */
+  /** How far to trust the value, for example "estimated". */
   note?: string;
 }
 

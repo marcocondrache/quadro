@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { EnergyNode } from "./energy-entities";
 import type { EnergyPaths } from "./energy-paths";
 
@@ -30,40 +31,46 @@ export const selfSufficientPaths: (keyof EnergyPaths)[] = ["solarToHome", "batte
 export const energySubjects: Record<EnergyNode, EnergySubject> = {
   solar: {
     above: {
-      label: "Totale prodotta",
-      partsLabel: "Utilizzata da",
+      label: t({ en: "Total produced", it: "Totale prodotta" }),
+      partsLabel: t({ en: "Used by", it: "Utilizzata da" }),
       parts: [
         { node: "home", path: "solarToHome" },
         { node: "battery", path: "solarToBattery" },
         { node: "grid", path: "solarToGrid" },
       ],
-      share: { label: "Autoconsumo", paths: ["solarToHome", "solarToBattery"] },
+      share: {
+        label: t({ en: "Self-consumption", it: "Autoconsumo" }),
+        paths: ["solarToHome", "solarToBattery"],
+      },
     },
   },
   home: {
     above: {
-      label: "Totale consumata",
-      partsLabel: "Proveniente da",
+      label: t({ en: "Total consumed", it: "Totale consumata" }),
+      partsLabel: t({ en: "Coming from", it: "Proveniente da" }),
       parts: [
         { node: "solar", path: "solarToHome" },
         { node: "battery", path: "batteryToHome" },
         { node: "grid", path: "gridToHome" },
       ],
-      share: { label: "Autosufficienza", paths: selfSufficientPaths },
+      share: {
+        label: t({ en: "Self-sufficiency", it: "Autosufficienza" }),
+        paths: selfSufficientPaths,
+      },
     },
   },
   battery: {
     above: {
-      label: "Scaricata",
-      partsLabel: "Scaricata verso",
+      label: t({ en: "Discharged", it: "Scaricata" }),
+      partsLabel: t({ en: "Discharged to", it: "Scaricata verso" }),
       parts: [
         { node: "home", path: "batteryToHome" },
         { node: "grid", path: "batteryToGrid" },
       ],
     },
     below: {
-      label: "Caricata",
-      partsLabel: "Caricata da",
+      label: t({ en: "Charged", it: "Caricata" }),
+      partsLabel: t({ en: "Charged from", it: "Caricata da" }),
       parts: [
         { node: "solar", path: "solarToBattery" },
         { node: "grid", path: "gridToBattery" },
@@ -72,16 +79,16 @@ export const energySubjects: Record<EnergyNode, EnergySubject> = {
   },
   grid: {
     above: {
-      label: "Prelevata",
-      partsLabel: "Prelevata per",
+      label: t({ en: "Imported", it: "Prelevata" }),
+      partsLabel: t({ en: "Imported for", it: "Prelevata per" }),
       parts: [
         { node: "home", path: "gridToHome" },
         { node: "battery", path: "gridToBattery" },
       ],
     },
     below: {
-      label: "Immessa",
-      partsLabel: "Immessa da",
+      label: t({ en: "Exported", it: "Immessa" }),
+      partsLabel: t({ en: "Exported from", it: "Immessa da" }),
       parts: [
         { node: "solar", path: "solarToGrid" },
         { node: "battery", path: "batteryToGrid" },

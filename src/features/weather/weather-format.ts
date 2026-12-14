@@ -1,4 +1,5 @@
-import { formatDegrees } from "@/lib/format";
+import { formatDegrees, formatTime } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
 /** With the minus sign, which is as wide as the digits, unlike the hyphen. */
 function withMinusSign(text: string): string {
@@ -10,39 +11,48 @@ export function formatTemperature(degrees: number): string {
   return withMinusSign(`${Math.round(degrees)}°`);
 }
 
-/** For example "−2,4°". */
+/** For example "−2.4°". */
 export function formatPreciseTemperature(degrees: number): string {
   return withMinusSign(formatDegrees(degrees));
 }
 
-/** "dalle 18", with the forms Italian wants at midnight and at one. */
+/** "from 18:00", or in Italian "dalle 18", with the forms it wants at midnight and at one. */
 export function fromHour(timestamp: number): string {
   const hours = new Date(timestamp).getHours();
   if (hours === 0) {
-    return "da mezzanotte";
+    return t({ en: "from midnight", it: "da mezzanotte" });
   }
-  return hours === 1 ? "dall'1" : `dalle ${hours}`;
+  return t({
+    en: `from ${formatTime(timestamp)}`,
+    it: hours === 1 ? "dall'1" : `dalle ${hours}`,
+  });
 }
 
-/** "alle 23", as `fromHour`. */
+/** "to 23:00", as `fromHour`. */
 export function toHour(timestamp: number): string {
   const hours = new Date(timestamp).getHours();
   if (hours === 0) {
-    return "a mezzanotte";
+    return t({ en: "to midnight", it: "a mezzanotte" });
   }
-  return hours === 1 ? "all'1" : `alle ${hours}`;
+  return t({
+    en: `to ${formatTime(timestamp)}`,
+    it: hours === 1 ? "all'1" : `alle ${hours}`,
+  });
 }
 
 export function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-const compassPoints = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
+const compassPoints = t({
+  en: ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+  it: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
+});
 
 /** Where the wind comes from, from degrees or from the English letters some providers send. */
 export function compassPoint(bearing: unknown): string | undefined {
   if (typeof bearing === "string") {
-    return bearing.replaceAll("W", "O");
+    return t({ en: bearing, it: bearing.replaceAll("W", "O") });
   }
   if (typeof bearing !== "number") {
     return undefined;

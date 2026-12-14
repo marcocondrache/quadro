@@ -2,6 +2,7 @@ import { CaretLeftIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { IconButton } from "@/components/icon-button";
+import { t } from "@/lib/i18n";
 
 interface PageHeaderProps {
   title: string;
@@ -20,7 +21,7 @@ export function PageHeader({ title, status, action, back = "/" }: PageHeaderProp
       <div className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center md:flex md:justify-between">
         <IconButton
           render={<Link href={back} />}
-          aria-label="Torna indietro"
+          aria-label={t({ en: "Go back", it: "Torna indietro" })}
           className="-ml-2.5 md:hidden"
         >
           <CaretLeftIcon weight="bold" className="size-6" aria-hidden="true" />

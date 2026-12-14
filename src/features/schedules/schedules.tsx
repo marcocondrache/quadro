@@ -1,6 +1,7 @@
 import { useHassValue } from "@/lib/hass/hooks";
 import { PageHeader } from "@/layout/page-header";
 import { useToday } from "@/lib/clock";
+import { t } from "@/lib/i18n";
 import { AutomationsLink } from "./automations-link";
 import { formatUpcoming } from "./dates";
 import { HotWaterCard } from "./hot-water-card";
@@ -14,7 +15,11 @@ export function Schedules() {
 
   return (
     <>
-      <PageHeader title="Programmi" status={loaded ? status : ""} action={<AutomationsLink />} />
+      <PageHeader
+        title={t({ en: "Schedules", it: "Programmi" })}
+        status={loaded ? status : ""}
+        action={<AutomationsLink />}
+      />
       <div className="mt-4 divide-y divide-line md:max-w-4xl">
         {sections.map((section) => (
           <ScheduleSection key={section.label} {...section} />
@@ -27,7 +32,7 @@ export function Schedules() {
   );
 }
 
-/** For example "Prossimo: Veneziana alle 17:12". */
+/** For example "Next: Blind at 17:12". */
 function useNextStatus(sections: ListedSchedules["sections"]): string | undefined {
   const today = useToday();
   const [next] = sections
@@ -45,5 +50,6 @@ function useNextStatus(sections: ListedSchedules["sections"]): string | undefine
   }
   // Without subjects, only the automation's own name says what comes next.
   const subject = groupedBySubject ? next.label : (name ?? next.entityId);
-  return `Prossimo: ${subject} ${formatUpcoming(next.next, today)}`;
+  const upcoming = formatUpcoming(next.next, today);
+  return t({ en: `Next: ${subject} ${upcoming}`, it: `Prossimo: ${subject} ${upcoming}` });
 }

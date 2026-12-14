@@ -1,10 +1,11 @@
+import { t } from "@/lib/i18n";
 import { HeatPumpCard } from "./heat-pump-card";
 import { PlantCard, type PlantReading } from "./plant-card";
 import { fetchRegistries, plantDevices, type Device } from "./plant-devices";
 import { useRequest } from "./use-request";
 import { useUsedEntities } from "./used-entities";
 
-/** "I miei impianti": what Home Assistant knows about the devices quadro reads. */
+/** "My systems": what Home Assistant knows about the devices quadro reads. */
 export function HomePlants() {
   const used = useUsedEntities();
   const registries = useRequest(fetchRegistries);
@@ -14,7 +15,7 @@ export function HomePlants() {
 
   return (
     <section className="mt-8 md:max-w-4xl">
-      <h2 className="text-title">I miei impianti</h2>
+      <h2 className="text-title">{t({ en: "My systems", it: "I miei impianti" })}</h2>
       <ul className="mt-4 grid gap-4 lg:grid-cols-2">
         {energy.map(({ device }) => (
           <DeviceCard key={device.id} device={device} />
@@ -33,7 +34,10 @@ export function HomePlants() {
 function DeviceCard({ device }: { device: Device }) {
   const readings: PlantReading[] = [];
   if (device.manufacturer) {
-    readings.push({ label: "Produttore", value: device.manufacturer });
+    readings.push({
+      label: t({ en: "Manufacturer", it: "Produttore" }),
+      value: device.manufacturer,
+    });
   }
   if (device.sw_version) {
     readings.push({ label: "Firmware", value: device.sw_version });
@@ -42,7 +46,7 @@ function DeviceCard({ device }: { device: Device }) {
   return (
     <li>
       <PlantCard
-        name={device.name_by_user || device.name || "Dispositivo"}
+        name={device.name_by_user || device.name || t({ en: "Device", it: "Dispositivo" })}
         model={device.model ?? undefined}
         readings={readings}
       />

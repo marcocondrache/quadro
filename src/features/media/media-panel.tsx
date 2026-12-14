@@ -2,6 +2,7 @@ import { Button } from "@ui-sdk/react/button";
 import { lazy, Suspense, useState } from "react";
 import { Card, CardAction, CardActions } from "@/components/card";
 import { useHassValue } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { MediaFeature, useMediaService, useSupports } from "./media-entity";
 import { type MediaPlayer, useIsTv, useSpotifyId } from "./media-players";
 import { MediaProgress } from "./media-progress";
@@ -35,7 +36,7 @@ export function MediaPanel({ player, entityId, hasMedia }: MediaPanelProps) {
 
   return (
     <Card
-      label="Riproduzione"
+      label={t({ en: "Playback", it: "Riproduzione" })}
       className="mt-6"
       actions={<PanelActions player={player} entityId={entityId} />}
     >
@@ -65,7 +66,7 @@ function useVolumeEntityId(player: MediaPlayer, entityId: string): string | unde
   );
 }
 
-/** "Sposta su… | Spegni". */
+/** "Move to… | Turn off". */
 function PanelActions({ player, entityId }: { player: MediaPlayer; entityId: string }) {
   const spotifyId = useSpotifyId();
   const tv = useIsTv(player);
@@ -88,7 +89,11 @@ function PanelActions({ player, entityId }: { player: MediaPlayer; entityId: str
   return (
     <>
       <CardActions>
-        {canMove && <CardAction onClick={() => setMoving(true)}>Sposta su…</CardAction>}
+        {canMove && (
+          <CardAction onClick={() => setMoving(true)}>
+            {t({ en: "Move to…", it: "Sposta su…" })}
+          </CardAction>
+        )}
         {canStop && (
           <CardAction
             onClick={() =>
@@ -97,7 +102,7 @@ function PanelActions({ player, entityId }: { player: MediaPlayer; entityId: str
                 : callService("media_player", "media_pause", entityId))
             }
           >
-            Spegni
+            {t({ en: "Turn off", it: "Spegni" })}
           </CardAction>
         )}
       </CardActions>
@@ -110,14 +115,14 @@ function PanelActions({ player, entityId }: { player: MediaPlayer; entityId: str
   );
 }
 
-/** "Telecomando", for TVs only. */
+/** "Remote", for TVs only. */
 export function RemoteButton({ player }: { player: MediaPlayer }) {
   const [open, setOpen] = useState(false);
 
   return (
     <>
       <Button onClick={() => setOpen(true)} className={`mt-6 ${outlinedButtonClass}`}>
-        Telecomando
+        {t({ en: "Remote", it: "Telecomando" })}
       </Button>
       {open && (
         <Suspense>

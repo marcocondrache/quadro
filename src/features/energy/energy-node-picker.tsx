@@ -3,6 +3,7 @@ import {
   SegmentedControlIndicator,
   SegmentedControlItem,
 } from "@ui-sdk/react/segmented-control";
+import { t } from "@/lib/i18n";
 import type { EnergyNode } from "./energy-entities";
 import { energyNodes } from "./energy-nodes";
 
@@ -16,7 +17,7 @@ interface EnergyNodePickerProps {
 export function EnergyNodePicker({ value, onChange }: EnergyNodePickerProps) {
   return (
     <SegmentedControl
-      aria-label="Cosa mostrare"
+      aria-label={t({ en: "What to show", it: "Cosa mostrare" })}
       value={value}
       onValueChange={(node) => node && onChange(node)}
       className="flex w-full gap-0 border-2 border-line bg-transparent p-0 md:max-w-md"

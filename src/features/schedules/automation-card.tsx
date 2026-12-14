@@ -3,6 +3,7 @@ import { Card } from "@/components/card";
 import { ToggleSwitch } from "@/components/toggle-switch";
 import { useToday } from "@/lib/clock";
 import { isAvailable, useEntity, useEntityService } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { useRequested } from "@/lib/use-requested";
 import { formatMoment } from "./dates";
 
@@ -29,10 +30,17 @@ export function AutomationCard({ entityId, when }: AutomationCardProps) {
           {when !== undefined && <p className="text-detail">{when}</p>}
           {!Number.isNaN(lastRun) && (
             <p className="text-detail text-ink-muted">
-              Ultima volta {formatMoment(lastRun, today)}
+              {t({
+                en: `Last run ${formatMoment(lastRun, today)}`,
+                it: `Ultima volta ${formatMoment(lastRun, today)}`,
+              })}
             </p>
           )}
-          {!available && <p className="text-detail text-ink-muted">Non disponibile</p>}
+          {!available && (
+            <p className="text-detail text-ink-muted">
+              {t({ en: "Unavailable", it: "Non disponibile" })}
+            </p>
+          )}
         </div>
         <ToggleSwitch
           aria-labelledby={nameId}

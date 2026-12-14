@@ -13,6 +13,7 @@ import { Button } from "@ui-sdk/react/button";
 import type { ReactNode } from "react";
 import { IconButton } from "@/components/icon-button";
 import { useHassValue } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import {
   MediaFeature,
   useEntityState,
@@ -61,7 +62,7 @@ export default function RemoteSheet({ player, onClosed }: RemoteSheetProps) {
     void callService("remote", "send_command", remoteId, { command: commands[command] });
 
   return (
-    <Sheet title="Telecomando" onClosed={onClosed}>
+    <Sheet title={t({ en: "Remote", it: "Telecomando" })} onClosed={onClosed}>
       <div className="flex flex-col gap-6">
         <PowerButton player={player} hasRemote={hasRemote} />
         <Sources entityId={player.entityId} />
@@ -69,7 +70,7 @@ export default function RemoteSheet({ player, onClosed }: RemoteSheetProps) {
           <>
             <ArrowPad send={send} />
             <div className="flex justify-center gap-10">
-              <RemoteKey label="Indietro" onPress={() => send("back")}>
+              <RemoteKey label={t({ en: "Back", it: "Indietro" })} onPress={() => send("back")}>
                 <ArrowUUpLeftIcon className="size-6" aria-hidden="true" />
               </RemoteKey>
               <RemoteKey label="Home" onPress={() => send("home")}>
@@ -82,7 +83,7 @@ export default function RemoteSheet({ player, onClosed }: RemoteSheetProps) {
           <VolumeRocker entityId={player.entityId} send={hasRemote ? send : undefined} />
           {hasRemote && (
             <Rocker
-              label="Canale"
+              label={t({ en: "Channel", it: "Canale" })}
               onUp={() => send("channelUp")}
               onDown={() => send("channelDown")}
             />
@@ -117,7 +118,10 @@ function PowerButton({ player, hasRemote }: { player: MediaPlayer; hasRemote: bo
 
   return (
     <div className="flex justify-center">
-      <RemoteKey label={on ? "Spegni" : "Accendi"} onPress={press}>
+      <RemoteKey
+        label={on ? t({ en: "Turn off", it: "Spegni" }) : t({ en: "Turn on", it: "Accendi" })}
+        onPress={press}
+      >
         <PowerIcon
           weight="bold"
           className={`size-6 ${on ? "text-ink" : "text-ink-muted"}`}
@@ -141,7 +145,7 @@ function Sources({ entityId }: { entityId: string }) {
   return (
     <section aria-labelledby="remote-sources">
       <h3 id="remote-sources" className="text-detail text-ink-muted">
-        Sorgente
+        {t({ en: "Source", it: "Sorgente" })}
       </h3>
       <div className="mt-2 flex flex-wrap gap-2">
         {sources.map((source) => (
@@ -164,11 +168,15 @@ function ArrowPad({ send }: { send: (command: keyof RemoteCommands) => void }) {
 
   return (
     <div className="mx-auto grid w-fit grid-cols-3 grid-rows-3 place-items-center rounded-full bg-elevated/40 p-2">
-      <IconButton aria-label="Su" onClick={() => send("up")} className={`col-start-2 ${key}`}>
+      <IconButton
+        aria-label={t({ en: "Up", it: "Su" })}
+        onClick={() => send("up")}
+        className={`col-start-2 ${key}`}
+      >
         <CaretUpIcon weight="bold" className="size-6" aria-hidden="true" />
       </IconButton>
       <IconButton
-        aria-label="Sinistra"
+        aria-label={t({ en: "Left", it: "Sinistra" })}
         onClick={() => send("left")}
         className={`row-start-2 ${key}`}
       >
@@ -181,14 +189,14 @@ function ArrowPad({ send }: { send: (command: keyof RemoteCommands) => void }) {
         OK
       </Button>
       <IconButton
-        aria-label="Destra"
+        aria-label={t({ en: "Right", it: "Destra" })}
         onClick={() => send("right")}
         className={`row-start-2 ${key}`}
       >
         <CaretRightIcon weight="bold" className="size-6" aria-hidden="true" />
       </IconButton>
       <IconButton
-        aria-label="Giù"
+        aria-label={t({ en: "Down", it: "Giù" })}
         onClick={() => send("down")}
         className={`col-start-2 row-start-3 ${key}`}
       >
@@ -241,7 +249,7 @@ function Rocker({ label, onUp, onDown }: RockerProps) {
       className="flex flex-col items-center rounded-full bg-elevated/40 p-1"
     >
       <IconButton
-        aria-label={`${label} su`}
+        aria-label={t({ en: `${label} up`, it: `${label} su` })}
         onClick={onUp}
         className="size-12 rounded-full hover:bg-elevated"
       >
@@ -251,7 +259,7 @@ function Rocker({ label, onUp, onDown }: RockerProps) {
         {label}
       </span>
       <IconButton
-        aria-label={`${label} giù`}
+        aria-label={t({ en: `${label} down`, it: `${label} giù` })}
         onClick={onDown}
         className="size-12 rounded-full hover:bg-elevated"
       >

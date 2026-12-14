@@ -7,7 +7,7 @@ import { describeTimetable, nextRun, type ReadState, type SunTimes } from "./tim
 
 export interface Schedule {
   entityId: string;
-  /** For example "Al tramonto". Undefined when the configuration can't tell. */
+  /** For example "At sunset". Undefined when the configuration can't tell. */
   when: string | undefined;
   /** The next run, while the automation is on and its triggers say it. */
   next: number | undefined;

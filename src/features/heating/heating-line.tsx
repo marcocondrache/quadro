@@ -1,4 +1,5 @@
 import { formatDegrees, joinDetails } from "@/lib/format";
+import { t } from "@/lib/i18n";
 import { useHeatPumpActivity, useOutsideTemperature } from "./heat-pump";
 import { statusLabels } from "./heating-labels";
 
@@ -9,6 +10,8 @@ export function HeatingLine() {
 
   return joinDetails(
     activity && statusLabels[activity],
-    outside === undefined ? undefined : `Esterno ${formatDegrees(outside)}`,
+    outside === undefined
+      ? undefined
+      : t({ en: `Outside ${formatDegrees(outside)}`, it: `Esterno ${formatDegrees(outside)}` }),
   );
 }

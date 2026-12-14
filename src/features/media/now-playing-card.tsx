@@ -1,6 +1,7 @@
 import { MusicNotesIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { joinDetails } from "@/lib/format";
+import { t } from "@/lib/i18n";
 import { useStringAttribute } from "./media-entity";
 import { useMediaArtist } from "./media-format";
 import { useEntityPicture } from "./media-pictures";
@@ -9,7 +10,7 @@ import { MediaProgressLine } from "./media-progress";
 import { PlayPauseButton } from "./playback-controls";
 
 /**
- * The media card of "Adesso" on the overview: the player that started last.
+ * The media card of "Now" on the overview: the player that started last.
  * Renders nothing while nothing plays.
  */
 export function NowPlayingCard() {
@@ -25,7 +26,7 @@ function PlayerCard({ player }: { player: MediaPlayer }) {
 
   return (
     <section
-      aria-label="In riproduzione"
+      aria-label={t({ en: "Now playing", it: "In riproduzione" })}
       className="relative flex items-center gap-4 overflow-hidden rounded-md bg-raised py-3 pr-2 pl-4"
     >
       <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-elevated">

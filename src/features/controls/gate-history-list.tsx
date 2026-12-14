@@ -1,11 +1,18 @@
 import type { ReactNode } from "react";
 import { formatDay, formatTime } from "@/lib/format";
+import { t } from "@/lib/i18n";
 import { historyDays, useGateHistory, type GatePress } from "./gate-history";
 
 const gateTexts = {
-  pedestrian: { label: "Cancelletto", done: "Aperto" },
+  pedestrian: {
+    label: t({ en: "Pedestrian gate", it: "Cancelletto" }),
+    done: t({ en: "Opened", it: "Aperto" }),
+  },
   // The same command opens and closes it.
-  driveway: { label: "Cancello", done: "Azionato" },
+  driveway: {
+    label: t({ en: "Driveway gate", it: "Cancello" }),
+    done: t({ en: "Operated", it: "Azionato" }),
+  },
 };
 
 export function GateHistoryList() {
@@ -15,10 +22,17 @@ export function GateHistoryList() {
     return null;
   }
   if (history === "failed") {
-    return <Note>Storico non disponibile</Note>;
+    return <Note>{t({ en: "History unavailable", it: "Storico non disponibile" })}</Note>;
   }
   if (history.length === 0) {
-    return <Note>Nessun comando negli ultimi {historyDays} giorni</Note>;
+    return (
+      <Note>
+        {t({
+          en: `No commands in the last ${historyDays} days`,
+          it: `Nessun comando negli ultimi ${historyDays} giorni`,
+        })}
+      </Note>
+    );
   }
 
   const days = new Map<string, GatePress[]>();
@@ -57,7 +71,7 @@ function PressRow({ gate, time, userName }: GatePress) {
         <span className="block">{label}</span>
         {userName !== undefined && (
           <span className="block text-detail text-ink-muted">
-            {done} da {userName}
+            {t({ en: `${done} by ${userName}`, it: `${done} da ${userName}` })}
           </span>
         )}
       </span>
@@ -68,14 +82,14 @@ function PressRow({ gate, time, userName }: GatePress) {
   );
 }
 
-/** "Oggi", "Ieri", then the date. */
+/** "Today", "Yesterday", then the date. */
 function dayLabel(time: number): string {
   const now = new Date();
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
   const date = new Date(time).toDateString();
 
   if (date === now.toDateString()) {
-    return "Oggi";
+    return t({ en: "Today", it: "Oggi" });
   }
-  return date === yesterday.toDateString() ? "Ieri" : formatDay(time);
+  return date === yesterday.toDateString() ? t({ en: "Yesterday", it: "Ieri" }) : formatDay(time);
 }

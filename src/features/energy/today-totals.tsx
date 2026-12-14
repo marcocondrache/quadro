@@ -1,4 +1,5 @@
 import { formatDecimal } from "@/lib/format";
+import { t } from "@/lib/i18n";
 import { formatShare } from "./energy-format";
 import { useEnergyToday } from "./energy-today";
 
@@ -11,10 +12,18 @@ export function TodayTotals() {
 
   return (
     <dl className="flex flex-wrap gap-x-8 gap-y-4">
-      <Total label="Prodotta" value={today && formatDecimal(today.produced)} unit="kWh" />
-      <Total label="Consumata" value={today && formatDecimal(today.consumed)} unit="kWh" />
       <Total
-        label="Autosufficienza"
+        label={t({ en: "Produced", it: "Prodotta" })}
+        value={today && formatDecimal(today.produced)}
+        unit="kWh"
+      />
+      <Total
+        label={t({ en: "Consumed", it: "Consumata" })}
+        value={today && formatDecimal(today.consumed)}
+        unit="kWh"
+      />
+      <Total
+        label={t({ en: "Self-sufficiency", it: "Autosufficienza" })}
         value={
           today?.selfSufficiency === undefined ? undefined : formatShare(today.selfSufficiency)
         }

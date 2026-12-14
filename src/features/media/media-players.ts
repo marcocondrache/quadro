@@ -1,5 +1,6 @@
 import type { HassEntities, HassEntity } from "home-assistant-js-websocket";
 import { useHassValue } from "@/lib/hass/hooks";
+import { formatLocale } from "@/lib/i18n";
 import { mediaSettings, type MediaPlayerSettings, type RemoteCommands } from "./media-settings";
 
 export interface MediaPlayer {
@@ -95,7 +96,7 @@ function discoverPlayers(states: HassEntities, previous: MediaPlayer[]): MediaPl
       const label = String(entity.attributes.friendly_name ?? entity.entity_id);
       return playerOf({ label, entityId: entity.entity_id, spotifySources: [label] });
     })
-    .sort((a, b) => a.label.localeCompare(b.label, "it"));
+    .sort((a, b) => a.label.localeCompare(b.label, formatLocale));
 
   const same =
     players.length === previous.length &&

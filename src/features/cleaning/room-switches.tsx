@@ -1,5 +1,6 @@
 import { ToggleSwitch } from "@/components/toggle-switch";
 import { useHassValue } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { useObservable } from "@/lib/observable";
 import { cleaningSettings } from "./cleaning-settings";
 import { robotId, supportsRoomCleaning } from "./robot";
@@ -7,7 +8,7 @@ import { roomSelection } from "./room-selection";
 
 const { rooms } = cleaningSettings;
 
-/** Chooses what "Avvia pulizia" cleans. */
+/** Chooses what "Start cleaning" cleans. */
 export function RoomSwitches() {
   const supported = useHassValue(({ states }) => supportsRoomCleaning(states[robotId]));
   const chosen = useObservable(roomSelection);
@@ -18,8 +19,13 @@ export function RoomSwitches() {
 
   return (
     <section className="mt-8">
-      <h2 className="text-title">Stanze</h2>
-      <p className="text-detail text-ink-muted">Senza stanze scelte, il robot pulisce tutto</p>
+      <h2 className="text-title">{t({ en: "Rooms", it: "Stanze" })}</h2>
+      <p className="text-detail text-ink-muted">
+        {t({
+          en: "With no rooms chosen, the robot cleans everything",
+          it: "Senza stanze scelte, il robot pulisce tutto",
+        })}
+      </p>
       <ul className="mt-3">
         {rooms.map(({ label, areaId }) => (
           <li key={areaId}>

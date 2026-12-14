@@ -7,6 +7,7 @@ import {
   MenuRadioItem,
   MenuTrigger,
 } from "@ui-sdk/react/menu";
+import { t } from "@/lib/i18n";
 import { useRequested } from "@/lib/use-requested";
 import { useClimateService } from "./climate";
 import { presetLabel } from "./heating-labels";
@@ -26,12 +27,15 @@ export default function PresetMenu({ entityId, presets, current }: PresetMenuPro
       ? Promise.resolve(false)
       : callClimateService("set_preset_mode", { preset_mode: preset }),
   );
-  const label = shown === undefined || shown === "none" ? "Modalità" : presetLabel(shown);
+  const chosen = shown !== undefined && shown !== "none";
+  const label = chosen ? presetLabel(shown) : t({ en: "Mode", it: "Modalità" });
 
   return (
     <Menu>
       <MenuTrigger
-        aria-label={label === "Modalità" ? label : `${label}, cambia modalità`}
+        aria-label={
+          chosen ? t({ en: `${label}, change mode`, it: `${label}, cambia modalità` }) : label
+        }
         className={`${panelButtonClass} text-ink-muted`}
       >
         <LeafIcon weight="fill" className="size-7" aria-hidden="true" />

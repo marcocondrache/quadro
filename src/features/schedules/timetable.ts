@@ -1,4 +1,5 @@
 import { formatTime } from "@/lib/format";
+import { formatLocale, t } from "@/lib/i18n";
 import { weekdays, type Timetable, type Trigger, type Weekday } from "./automation-config";
 
 /** When the sun sets and rises next, from `sun.sun`. */
@@ -104,8 +105,14 @@ function formatDuration(milliseconds: number): string {
 }
 
 const sunTexts = {
-  sunset: { at: "al tramonto", of: "il tramonto", before: "del tramonto" },
-  sunrise: { at: "all'alba", of: "l'alba", before: "dell'alba" },
+  sunset: t({
+    en: { at: "at sunset", after: "after sunset", before: "before sunset" },
+    it: { at: "al tramonto", after: "dopo il tramonto", before: "prima del tramonto" },
+  }),
+  sunrise: t({
+    en: { at: "at sunrise", after: "after sunrise", before: "before sunrise" },
+    it: { at: "all'alba", after: "dopo l'alba", before: "prima dell'alba" },
+  }),
 };
 
 function describeSun(event: keyof typeof sunTexts, offset: number): string {
@@ -113,9 +120,7 @@ function describeSun(event: keyof typeof sunTexts, offset: number): string {
   if (offset === 0) {
     return texts.at;
   }
-  return offset > 0
-    ? `${formatDuration(offset)} dopo ${texts.of}`
-    : `${formatDuration(offset)} prima ${texts.before}`;
+  return `${formatDuration(offset)} ${offset > 0 ? texts.after : texts.before}`;
 }
 
 function describeTrigger(trigger: Trigger, readState: ReadState): string {
@@ -125,23 +130,24 @@ function describeTrigger(trigger: Trigger, readState: ReadState): string {
     case "time": {
       const time = readTime(trigger.at, trigger.offset, readState);
       if (time === undefined) {
-        return "a un orario variabile";
+        return t({ en: "at a varying time", it: "a un orario variabile" });
       }
-      return `alle ${formatTime("date" in time ? time.date : onDay(time.clock, 0, Date.now()))}`;
+      const at = formatTime("date" in time ? time.date : onDay(time.clock, 0, Date.now()));
+      return t({ en: `at ${at}`, it: `alle ${at}` });
     }
     case "event":
-      return "su evento";
+      return t({ en: "on an event", it: "su evento" });
   }
 }
 
 const dayLabels: Record<Weekday, string> = {
-  mon: "lun",
-  tue: "mar",
-  wed: "mer",
-  thu: "gio",
-  fri: "ven",
-  sat: "sab",
-  sun: "dom",
+  mon: t({ en: "Mon", it: "lun" }),
+  tue: t({ en: "Tue", it: "mar" }),
+  wed: t({ en: "Wed", it: "mer" }),
+  thu: t({ en: "Thu", it: "gio" }),
+  fri: t({ en: "Fri", it: "ven" }),
+  sat: t({ en: "Sat", it: "sab" }),
+  sun: t({ en: "Sun", it: "dom" }),
 };
 
 /** The days to name before some triggers that share them, or nothing to add. */
@@ -157,7 +163,7 @@ function describeDays(
   if (days.length < weekdays.length) {
     return days.map((day) => dayLabels[day]).join(", ");
   }
-  // "Al tramonto" already means every day, conditions can skip some days, and
+  // "At sunset" already means every day, conditions can skip some days, and
   // a time read from a sensor can be a single date.
   const everyDay = (trigger: Trigger) => {
     const time =
@@ -165,10 +171,10 @@ function describeDays(
     return time !== undefined && "clock" in time;
   };
   const daily = !conditional && triggers.every(everyDay);
-  return daily ? "ogni giorno" : undefined;
+  return daily ? t({ en: "every day", it: "ogni giorno" }) : undefined;
 }
 
-const list = new Intl.ListFormat("it-IT", { type: "conjunction" });
+const list = new Intl.ListFormat(formatLocale, { type: "conjunction" });
 
 function describeGroup(triggers: Trigger[], conditional: boolean, readState: ReadState): string {
   const times = [...new Set(triggers.map((trigger) => describeTrigger(trigger, readState)))];
@@ -177,7 +183,7 @@ function describeGroup(triggers: Trigger[], conditional: boolean, readState: Rea
     .join(" ");
 }
 
-/** For example "Ogni giorno alle 22:00", "Al tramonto" or "Su evento". */
+/** For example "Every day at 22:00", "At sunset" or "On an event". */
 export function describeTimetable(
   { triggers, conditional }: Timetable,
   readState: ReadState,

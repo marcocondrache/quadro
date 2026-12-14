@@ -3,12 +3,21 @@ import dayHouse from "@/assets/controls-house-day.webp";
 import nightHouse from "@/assets/controls-house-night.webp";
 import { CalloutButton, CalloutLine } from "@/features/house/callout";
 import { HouseScene } from "@/features/house/house-scene";
+import { t } from "@/lib/i18n";
 import { GateDialog } from "./gate-dialog";
 import { commandLabels, useGate, type Gate, type GateName } from "./gates";
 
 const callouts = {
-  pedestrian: { label: "Cancelletto", action: "Apri", placement: "below-left" },
-  driveway: { label: "Cancello", action: "Aziona", placement: "below-right" },
+  pedestrian: {
+    label: t({ en: "Pedestrian gate", it: "Cancelletto" }),
+    action: t({ en: "Open", it: "Apri" }),
+    placement: "below-left",
+  },
+  driveway: {
+    label: t({ en: "Driveway gate", it: "Cancello" }),
+    action: t({ en: "Operate", it: "Aziona" }),
+    placement: "below-right",
+  },
 } as const;
 
 /** The house from the street, with the gates to open where `controls-house.json` says. */

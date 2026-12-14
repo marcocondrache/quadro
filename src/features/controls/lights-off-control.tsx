@@ -1,5 +1,6 @@
 import { LightbulbIcon } from "@phosphor-icons/react";
 import { useEntityService, useHassValue } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { ControlButton } from "./control-bar";
 import { controlsSettings } from "./controls-settings";
 
@@ -15,7 +16,7 @@ export function LightsOffControl() {
   return (
     <ControlButton
       icon={LightbulbIcon}
-      label="Luci"
+      label={t({ en: "Lights", it: "Luci" })}
       detail={litLabel(lit)}
       active={lit > 0}
       disabled={lit === 0}
@@ -26,7 +27,9 @@ export function LightsOffControl() {
 
 function litLabel(lit: number): string {
   if (lit === 0) {
-    return "Spente";
+    return t({ en: "Off", it: "Spente" });
   }
-  return lit === 1 ? "1 accesa" : `${lit} accese`;
+  return lit === 1
+    ? t({ en: "1 on", it: "1 accesa" })
+    : t({ en: `${lit} on`, it: `${lit} accese` });
 }

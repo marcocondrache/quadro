@@ -1,5 +1,6 @@
 import { formatDegrees, joinDetails } from "@/lib/format";
 import { isAvailable, useEntity } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { numberAttribute } from "./climate";
 import { useHeatPumpActivity } from "./heat-pump";
 import { indoorLabels, statusLabels } from "./heating-labels";
@@ -26,10 +27,10 @@ function ZoneSummary({ label, entityId }: { label: string; entityId: string }) {
   const target = numberAttribute(attributes.temperature);
   const setpoint =
     zone?.state === "off"
-      ? "Spento"
+      ? t({ en: "Off", it: "Spento" })
       : target === undefined
         ? undefined
-        : `Impostata a ${formatDegrees(target)}`;
+        : t({ en: `Set to ${formatDegrees(target)}`, it: `Impostata a ${formatDegrees(target)}` });
 
   return (
     <li className="flex items-center gap-4">

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { formatDegrees, joinDetails } from "@/lib/format";
 import { isAvailable, useEntity } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { numberAttribute, stringListAttribute } from "./climate";
 import { useOutsideTemperature } from "./heat-pump";
 import { PowerButton } from "./power-button";
@@ -25,8 +26,18 @@ export function ZoneControls({ entityId }: { entityId: string }) {
     <>
       <p className="min-h-[1lh] text-center text-detail text-ink-muted">
         {joinDetails(
-          current === undefined ? undefined : `Interno ${formatDegrees(current)}`,
-          outside === undefined ? undefined : `Esterno ${formatDegrees(outside)}`,
+          current === undefined
+            ? undefined
+            : t({
+                en: `Inside ${formatDegrees(current)}`,
+                it: `Interno ${formatDegrees(current)}`,
+              }),
+          outside === undefined
+            ? undefined
+            : t({
+                en: `Outside ${formatDegrees(outside)}`,
+                it: `Esterno ${formatDegrees(outside)}`,
+              }),
         )}
       </p>
       {/* The sides have the same width, so the setpoint stays in the middle without them. */}
@@ -46,7 +57,11 @@ export function ZoneControls({ entityId }: { entityId: string }) {
               off={off}
             />
           )}
-          {!available && <p className="text-detail text-ink-muted">Non disponibile</p>}
+          {!available && (
+            <p className="text-detail text-ink-muted">
+              {t({ en: "Unavailable", it: "Non disponibile" })}
+            </p>
+          )}
         </div>
         <div>
           {presets.length > 0 && (

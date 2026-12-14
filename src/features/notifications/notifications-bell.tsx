@@ -1,10 +1,11 @@
 import { BellIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { IconButton } from "@/components/icon-button";
+import { t } from "@/lib/i18n";
 import { usePersistentNotifications } from "./persistent-notifications";
 import { useHasUnavailableEntities } from "./unavailable-entities";
 
-/** Opens "Avvisi", with a dot while anything is listed there. */
+/** Opens "Notifications", with a dot while anything is listed there. */
 export function NotificationsBell() {
   const notifications = usePersistentNotifications();
   const silent = useHasUnavailableEntities();
@@ -12,8 +13,12 @@ export function NotificationsBell() {
 
   return (
     <IconButton
-      render={<Link href="/avvisi" />}
-      aria-label={listed ? "Avvisi, da leggere" : "Avvisi"}
+      render={<Link href="/notifications" />}
+      aria-label={
+        listed
+          ? t({ en: "Notifications, unread", it: "Avvisi, da leggere" })
+          : t({ en: "Notifications", it: "Avvisi" })
+      }
       className="relative -mr-2.5"
     >
       <BellIcon className="size-6" aria-hidden="true" />

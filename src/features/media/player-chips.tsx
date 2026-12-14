@@ -1,6 +1,7 @@
 import { EqualizerIcon } from "@phosphor-icons/react";
 import { Button } from "@ui-sdk/react/button";
 import Link from "next/link";
+import { t } from "@/lib/i18n";
 import { type MediaPlayer, usePlayingPlayerIds } from "./media-players";
 
 interface PlayerChipsProps {
@@ -17,7 +18,7 @@ export function PlayerChips({ players, selectedId }: PlayerChipsProps) {
   ];
 
   return (
-    <nav aria-label="Lettori" className="-mx-7 mt-5 md:mx-0">
+    <nav aria-label={t({ en: "Players", it: "Lettori" })} className="-mx-7 mt-5 md:mx-0">
       <ul className="flex gap-2 overflow-x-auto px-7 [scrollbar-width:none] md:px-0">
         {ordered.map((player) => (
           <li key={player.id} className="shrink-0">
@@ -36,7 +37,9 @@ export function PlayerChips({ players, selectedId }: PlayerChipsProps) {
                 <EqualizerIcon weight="bold" className="size-4" aria-hidden="true" />
               )}
               {player.label}
-              {playing.includes(player.id) && <span className="sr-only">, in riproduzione</span>}
+              {playing.includes(player.id) && (
+                <span className="sr-only">{t({ en: ", playing", it: ", in riproduzione" })}</span>
+              )}
             </Button>
           </li>
         ))}

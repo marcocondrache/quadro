@@ -1,4 +1,5 @@
 import { joinDetails } from "@/lib/format";
+import { t } from "@/lib/i18n";
 import { hour } from "./current-hour";
 import type { Forecast } from "./forecast";
 import { conditionLabel, isSnow } from "./weather-conditions";
@@ -39,16 +40,16 @@ function isWet({ precipitation_probability: chance }: Forecast): boolean {
 }
 
 function precipitationName({ condition }: Forecast): string {
-  return isSnow(condition) ? "Neve" : "Pioggia";
+  return isSnow(condition) ? t({ en: "Snow", it: "Neve" }) : t({ en: "Rain", it: "Pioggia" });
 }
 
-/** "Pioggia dalle 18", for the first wet hour among the next 12. */
+/** "Rain from 18:00", for the first wet hour among the next 12. */
 export function nextPrecipitation(forecast: Forecast[], now: number): string | undefined {
   const wet = hoursFrom(forecast, now).slice(0, 12).find(isWet);
   return wet && `${precipitationName(wet)} ${fromHour(startOf(wet))}`;
 }
 
-/** The first run of wet hours that starts within a day, for example "Dalle 18 alle 23". */
+/** The first run of wet hours that starts within a day, for example "From 18:00 to 23:00". */
 export function wetStretch(forecast: Forecast[], now: number) {
   const hours = hoursFrom(forecast, now);
   const first = hours.findIndex((entry) => startOf(entry) < now + 24 * hour && isWet(entry));
@@ -63,8 +64,11 @@ export function wetStretch(forecast: Forecast[], now: number) {
   const range = end ? `${fromHour(start)} ${end}` : fromHour(start);
 
   return {
+    snow: isSnow(hours[first].condition),
     title: precipitationName(hours[first]),
-    detail: capitalize(isSameDay(start, now) ? range : `domani ${range}`),
+    detail: capitalize(
+      isSameDay(start, now) ? range : t({ en: `tomorrow ${range}`, it: `domani ${range}` }),
+    ),
   };
 }
 
@@ -94,25 +98,33 @@ function degrees(value: number | null | undefined): string | undefined {
   return typeof value === "number" ? formatTemperature(value) : undefined;
 }
 
-/** "Max 11° · Min 2°" for today. */
+/** "High 11° · Low 2°" for today. */
 export function todayRange(days: Forecast[], now: number): string | undefined {
   const today = days.find((entry) => isSameDay(startOf(entry), now));
   const high = degrees(today?.temperature);
   const low = degrees(today?.templow);
-  return joinDetails(high && `Max ${high}`, low && `Min ${low}`) || undefined;
+  return (
+    joinDetails(
+      high && t({ en: `High ${high}`, it: `Max ${high}` }),
+      low && t({ en: `Low ${low}`, it: `Min ${low}` }),
+    ) || undefined
+  );
 }
 
-/** "Domani pioggia · 9°/3°". */
+/** "Rain tomorrow · 9°/3°". */
 function tomorrowSummary(days: Forecast[], now: number): string | undefined {
   const tomorrow = days.find((entry) => isSameDay(startOf(entry), dayAfter(now)));
   if (!tomorrow) {
     return undefined;
   }
-  const label = conditionLabel(tomorrow.condition)?.toLowerCase();
+  const label = conditionLabel(tomorrow.condition);
   const range = [degrees(tomorrow.temperature), degrees(tomorrow.templow)]
     .filter((value) => value !== undefined)
     .join("/");
-  return joinDetails(label ? `Domani ${label}` : "Domani", range || undefined);
+  const summary = label
+    ? t({ en: `${label} tomorrow`, it: `Domani ${label.toLowerCase()}` })
+    : t({ en: "Tomorrow", it: "Domani" });
+  return joinDetails(summary, range || undefined);
 }
 
 /** Today's range during the day, tomorrow's weather in the evening. */

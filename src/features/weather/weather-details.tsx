@@ -1,6 +1,7 @@
 import { useOutsideTemperature } from "@/features/heating/heat-pump";
 import { formatTime, formatWhole } from "@/lib/format";
 import { useHassValue } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { useWeatherEntity } from "./weather-entity";
 import { compassPoint, formatPreciseTemperature, formatTemperature } from "./weather-format";
 
@@ -19,7 +20,7 @@ export function WeatherDetails() {
 
   return (
     <section className="mt-8 md:max-w-4xl">
-      <h2 className="text-title">Dettagli</h2>
+      <h2 className="text-title">{t({ en: "Details", it: "Dettagli" })}</h2>
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6">
         {readings.map(({ label, value, note }) => (
           <div key={label}>
@@ -51,16 +52,22 @@ function useProviderReadings(): Reading[] {
     const value = [`${formatWhole(speed)} ${speedUnit}`, compassPoint(bearing)]
       .filter(Boolean)
       .join(" ");
-    readings.push({ label: "Vento", value });
+    readings.push({ label: t({ en: "Wind", it: "Vento" }), value });
   }
   if (typeof humidity === "number") {
-    readings.push({ label: "Umidità", value: `${formatWhole(humidity)}%` });
+    readings.push({
+      label: t({ en: "Humidity", it: "Umidità" }),
+      value: `${formatWhole(humidity)}%`,
+    });
   }
   if (typeof pressure === "number" && typeof pressureUnit === "string") {
-    readings.push({ label: "Pressione", value: `${formatWhole(pressure)} ${pressureUnit}` });
+    readings.push({
+      label: t({ en: "Pressure", it: "Pressione" }),
+      value: `${formatWhole(pressure)} ${pressureUnit}`,
+    });
   }
   if (typeof uv === "number") {
-    readings.push({ label: "Indice UV", value: formatWhole(uv) });
+    readings.push({ label: t({ en: "UV index", it: "Indice UV" }), value: formatWhole(uv) });
   }
   return readings;
 }
@@ -70,8 +77,8 @@ function useSunReadings(): Reading[] {
   const setting = useHassValue(({ states }) => states["sun.sun"]?.attributes.next_setting);
 
   return [
-    { label: "Alba", at: rising },
-    { label: "Tramonto", at: setting },
+    { label: t({ en: "Sunrise", it: "Alba" }), at: rising },
+    { label: t({ en: "Sunset", it: "Tramonto" }), at: setting },
   ].flatMap(({ label, at }) =>
     typeof at === "string" ? [{ label, value: formatTime(Date.parse(at)) }] : [],
   );
@@ -84,6 +91,18 @@ function useSensorReading(): Reading[] {
     return [];
   }
 
-  const note = typeof provided === "number" ? `meteo ${formatTemperature(provided)}` : undefined;
-  return [{ label: "Sensore di casa", value: formatPreciseTemperature(measured), note }];
+  const note =
+    typeof provided === "number"
+      ? t({
+          en: `forecast ${formatTemperature(provided)}`,
+          it: `meteo ${formatTemperature(provided)}`,
+        })
+      : undefined;
+  return [
+    {
+      label: t({ en: "Home sensor", it: "Sensore di casa" }),
+      value: formatPreciseTemperature(measured),
+      note,
+    },
+  ];
 }

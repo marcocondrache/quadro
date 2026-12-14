@@ -27,6 +27,7 @@ import { useSchedulesDetail } from "@/features/schedules/schedules-detail";
 import { useWeatherDetail } from "@/features/weather/weather-hooks";
 import { formatDecimal } from "@/lib/format";
 import { useHassValue } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { useWideScreen } from "@/lib/use-wide-screen";
 
 /** The column beside every page on wide screens. */
@@ -39,7 +40,7 @@ export function SideNav() {
 
   return (
     <PageNav>
-      <NavRow href="/" exact icon={HouseIcon} title="Panoramica" />
+      <NavRow href="/" exact icon={HouseIcon} title={t({ en: "Overview", it: "Panoramica" })} />
       <PageRows />
     </PageNav>
   );
@@ -56,7 +57,7 @@ export function OverviewNav() {
 
 function PageNav({ children }: { children: ReactNode }) {
   return (
-    <nav aria-label="Pagine" className="relative">
+    <nav aria-label={t({ en: "Pages", it: "Pagine" })} className="relative">
       <ul className="space-y-2 md:space-y-2.5">{children}</ul>
     </nav>
   );
@@ -76,7 +77,7 @@ function PageRows() {
       <li role="presentation">
         <Separator className="mx-5 my-2 w-auto md:mx-7" />
       </li>
-      <NavRow href="/impostazioni" icon={GearIcon} title="Impostazioni" />
+      <NavRow href="/settings" icon={GearIcon} title={t({ en: "Settings", it: "Impostazioni" })} />
     </>
   );
 }
@@ -89,9 +90,20 @@ function ControlsRow() {
     ({ states }) => lightIds.filter((entityId) => states[entityId]?.state === "on").length,
   );
   const detail =
-    lightsOn === 0 ? undefined : lightsOn === 1 ? "1 luce accesa" : `${lightsOn} luci accese`;
+    lightsOn === 0
+      ? undefined
+      : lightsOn === 1
+        ? t({ en: "1 light on", it: "1 luce accesa" })
+        : t({ en: `${lightsOn} lights on`, it: `${lightsOn} luci accese` });
 
-  return <NavRow href="/comandi" icon={SlidersHorizontalIcon} title="Comandi" detail={detail} />;
+  return (
+    <NavRow
+      href="/controls"
+      icon={SlidersHorizontalIcon}
+      title={t({ en: "Controls", it: "Comandi" })}
+      detail={detail}
+    />
+  );
 }
 
 function MediaRow() {
@@ -101,42 +113,68 @@ function MediaRow() {
 function HeatingRow() {
   return (
     <NavRow
-      href="/riscaldamento"
+      href="/heating"
       icon={ThermometerHotIcon}
-      title="Riscaldamento"
+      title={t({ en: "Heating", it: "Riscaldamento" })}
       detail={useHeatingDetail()}
     />
   );
 }
 
 function CleaningRow() {
-  return <NavRow href="/pulizie" icon={BroomIcon} title="Pulizie" detail={useRobotDetail()} />;
+  return (
+    <NavRow
+      href="/cleaning"
+      icon={BroomIcon}
+      title={t({ en: "Cleaning", it: "Pulizie" })}
+      detail={useRobotDetail()}
+    />
+  );
 }
 
 /**
  * One `recorder/statistic_during_period` per solar meter, rather than the day's
- * history the overview's "Oggi" tile reads: this row is on every page.
+ * history the overview's "Today" tile reads: this row is on every page.
  */
 function EnergyRow() {
   const kwh = useSolarToday();
 
   return (
     <NavRow
-      href="/energia"
+      href="/energy"
       icon={LightningIcon}
-      title="Energia"
-      detail={kwh === undefined ? undefined : `${formatDecimal(kwh)} kWh generati oggi`}
+      title={t({ en: "Energy", it: "Energia" })}
+      detail={
+        kwh === undefined
+          ? undefined
+          : t({
+              en: `${formatDecimal(kwh)} kWh generated today`,
+              it: `${formatDecimal(kwh)} kWh generati oggi`,
+            })
+      }
     />
   );
 }
 
 function WeatherRow() {
-  return <NavRow href="/meteo" icon={CloudSunIcon} title="Meteo" detail={useWeatherDetail()} />;
+  return (
+    <NavRow
+      href="/weather"
+      icon={CloudSunIcon}
+      title={t({ en: "Weather", it: "Meteo" })}
+      detail={useWeatherDetail()}
+    />
+  );
 }
 
 function SchedulesRow() {
   return (
-    <NavRow href="/programmi" icon={AlarmIcon} title="Programmi" detail={useSchedulesDetail()} />
+    <NavRow
+      href="/schedules"
+      icon={AlarmIcon}
+      title={t({ en: "Schedules", it: "Programmi" })}
+      detail={useSchedulesDetail()}
+    />
   );
 }
 

@@ -4,7 +4,7 @@ import { energyNodes } from "./energy-nodes";
 import type { EnergyPaths } from "./energy-paths";
 import { sidesOf, sideTotal, type EnergySide, type EnergySubject } from "./energy-subjects";
 
-/** Below this a part reads as 0,0 kWh and would leave only a sliver. */
+/** Below this a part reads as 0.0 kWh and would leave only a sliver. */
 const smallestPart = 0.05;
 
 interface EnergyBarsProps {

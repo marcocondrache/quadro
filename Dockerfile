@@ -7,7 +7,7 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
 COPY . .
-# The release that "Impostazioni" shows. A build without one calls itself "Sviluppo".
+# The release that "Settings" shows. A build without one calls itself "Development".
 ARG NEXT_PUBLIC_VERSION
 RUN bun run build
 

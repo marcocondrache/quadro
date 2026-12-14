@@ -6,6 +6,7 @@ import {
   NumberInputGroup,
   NumberInputIncrement,
 } from "@ui-sdk/react/number-input";
+import { formatLocale, t } from "@/lib/i18n";
 import { useRequested } from "@/lib/use-requested";
 import { numberAttribute, useClimateService } from "./climate";
 
@@ -50,17 +51,23 @@ export function SetpointStepper({ entityId, target, min, max, off }: SetpointSte
       largeStep={step}
       smallStep={step}
       format={format}
-      locale="it-IT"
+      locale={formatLocale}
     >
       <NumberInputGroup className="flex items-center justify-center border-0 bg-transparent">
-        <NumberInputDecrement aria-label="Abbassa la temperatura" className={caretClass}>
+        <NumberInputDecrement
+          aria-label={t({ en: "Lower the temperature", it: "Abbassa la temperatura" })}
+          className={caretClass}
+        >
           <CaretLeftIcon weight="bold" className="size-6" aria-hidden="true" />
         </NumberInputDecrement>
         <NumberInputControl
-          aria-label="Temperatura impostata"
+          aria-label={t({ en: "Set temperature", it: "Temperatura impostata" })}
           className={`h-14 w-[5.5rem] min-w-0 flex-none border-0 bg-transparent p-0 text-center text-4xl font-light tabular-nums focus-visible:outline-2 focus-visible:outline-ink-muted ${off ? "text-ink-muted" : "text-ink"}`}
         />
-        <NumberInputIncrement aria-label="Alza la temperatura" className={caretClass}>
+        <NumberInputIncrement
+          aria-label={t({ en: "Raise the temperature", it: "Alza la temperatura" })}
+          className={caretClass}
+        >
           <CaretRightIcon weight="bold" className="size-6" aria-hidden="true" />
         </NumberInputIncrement>
       </NumberInputGroup>

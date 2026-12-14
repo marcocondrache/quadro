@@ -7,6 +7,7 @@ import {
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Row } from "@/components/row";
+import { t } from "@/lib/i18n";
 import { useCurrentHour } from "./current-hour";
 import { floorWaterAt } from "./floor-water";
 import { useForecast } from "./forecast";
@@ -20,7 +21,7 @@ import { formatTemperature } from "./weather-format";
 export function HouseRows({ children }: { children?: ReactNode }) {
   return (
     <section className="mt-8 hidden has-[li]:block md:max-w-4xl">
-      <h2 className="text-title">Per la casa</h2>
+      <h2 className="text-title">{t({ en: "For the house", it: "Per la casa" })}</h2>
       <ul className="-mx-3 mt-2">
         {children}
         <HeatingRow />
@@ -77,10 +78,13 @@ function HeatingRow() {
 
   return (
     <HouseRow
-      href="/riscaldamento"
+      href="/heating"
       icon={<ThermometerHotIcon weight="fill" className="size-6" aria-hidden="true" />}
-      title="Riscaldamento"
-      detail={`Stanotte ${formatTemperature(low)}: acqua del pavimento a ${formatTemperature(water)} · stima`}
+      title={t({ en: "Heating", it: "Riscaldamento" })}
+      detail={t({
+        en: `Tonight ${formatTemperature(low)}: floor water at ${formatTemperature(water)} · estimate`,
+        it: `Stanotte ${formatTemperature(low)}: acqua del pavimento a ${formatTemperature(water)} · stima`,
+      })}
     />
   );
 }
@@ -92,7 +96,7 @@ function RainRow() {
   if (!stretch) {
     return null;
   }
-  const Glyph = stretch.title === "Neve" ? CloudSnowIcon : CloudRainIcon;
+  const Glyph = stretch.snow ? CloudSnowIcon : CloudRainIcon;
 
   return (
     <HouseRow

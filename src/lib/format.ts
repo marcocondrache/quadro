@@ -1,14 +1,14 @@
 import { formatNumber } from "@ui-sdk/core/number";
+import { formatLocale } from "@/lib/i18n";
 
 const oneDecimal = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
 
-/** Italian leaves four figures together, as in "1018 hPa". */
 export function formatWhole(value: number): string {
-  return formatNumber(value, "it-IT", { maximumFractionDigits: 0 });
+  return formatNumber(value, formatLocale, { maximumFractionDigits: 0 });
 }
 
 export function formatDecimal(value: number): string {
-  return formatNumber(value, "it-IT", oneDecimal);
+  return formatNumber(value, formatLocale, oneDecimal);
 }
 
 export function formatKilowatts(watts: number): string {
@@ -19,26 +19,26 @@ export function formatDegrees(degrees: number): string {
   return `${formatDecimal(degrees)}°`;
 }
 
-/** Puts the known details on one line, for example "In funzione · Acqua a 24°". */
+/** Puts the known details on one line, for example "Running · Water at 24°". */
 export function joinDetails(...details: (string | undefined)[]): string {
   return details.filter((detail) => detail !== undefined).join(" · ");
 }
 
-const time = new Intl.DateTimeFormat("it-IT", { hour: "numeric", minute: "2-digit" });
-const weekday = new Intl.DateTimeFormat("it-IT", { weekday: "short" });
-const day = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short" });
+const time = new Intl.DateTimeFormat(formatLocale, { hour: "numeric", minute: "2-digit" });
+const weekday = new Intl.DateTimeFormat(formatLocale, { weekday: "short" });
+const day = new Intl.DateTimeFormat(formatLocale, { day: "numeric", month: "short" });
 
-/** For example "14:35". */
+/** For example "14:35", or "2:35 PM" in the United States. */
 export function formatTime(timestamp: number): string {
   return time.format(timestamp);
 }
 
-/** For example "sab". */
+/** For example "Sat". */
 export function formatWeekday(timestamp: number): string {
   return weekday.format(timestamp);
 }
 
-/** For example "12 dic". */
+/** For example "12 Dec", or "Dec 12" in the United States. */
 export function formatDay(timestamp: number): string {
   return day.format(timestamp);
 }

@@ -5,6 +5,7 @@ import { Card } from "@/components/card";
 import { formatDecimal } from "@/lib/format";
 import { useConnection, useHassValue } from "@/lib/hass/hooks";
 import { totalWatts } from "@/lib/hass/power";
+import { t } from "@/lib/i18n";
 import { useEnergyEntities } from "./energy-entities";
 import { statisticsInterval } from "./statistics";
 
@@ -129,10 +130,14 @@ export function SurplusTip() {
       <div className="flex items-center gap-4">
         <InfoIcon weight="fill" className="size-6 shrink-0 text-battery" aria-hidden="true" />
         <div>
-          <h3 className="text-subtitle text-battery">Energia in più</h3>
+          <h3 className="text-subtitle text-battery">
+            {t({ en: "Extra energy", it: "Energia in più" })}
+          </h3>
           <p className="mt-0.5 text-detail text-ink-muted">
-            Batterie piene e {formatDecimal(surplus)} kW verso la rete: buon momento per lavatrice e
-            lavastoviglie
+            {t({
+              en: `Batteries full and ${formatDecimal(surplus)} kW going to the grid: a good time for the washing machine and the dishwasher`,
+              it: `Batterie piene e ${formatDecimal(surplus)} kW verso la rete: buon momento per lavatrice e lavastoviglie`,
+            })}
           </p>
         </div>
       </div>

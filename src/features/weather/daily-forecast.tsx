@@ -1,4 +1,5 @@
 import { formatWeekday } from "@/lib/format";
+import { t } from "@/lib/i18n";
 import { Chance } from "./chance";
 import { ConditionGlyph } from "./condition-glyph";
 import { useCurrentHour } from "./current-hour";
@@ -28,7 +29,7 @@ export function DailyForecast() {
 
   return (
     <section className="mt-8 md:max-w-4xl">
-      <h2 className="text-title">Prossimi 7 giorni</h2>
+      <h2 className="text-title">{t({ en: "Next 7 days", it: "Prossimi 7 giorni" })}</h2>
       <ul className="mt-2">
         {days.map((day) => (
           <Day
@@ -37,7 +38,7 @@ export function DailyForecast() {
             week={week}
             name={
               new Date(startOf(day)).toDateString() === today
-                ? "Oggi"
+                ? t({ en: "Today", it: "Oggi" })
                 : capitalize(formatWeekday(startOf(day)))
             }
           />
@@ -56,7 +57,7 @@ function Day({ day, week, name }: { day: Forecast; week: Range; name: string }) 
       <ConditionGlyph condition={day.condition} />
       <Chance percent={day.precipitation_probability} />
       <span className="text-right text-ink-muted">
-        <span className="sr-only">Minima </span>
+        <span className="sr-only">{t({ en: "Low ", it: "Minima " })}</span>
         {typeof low === "number" ? formatTemperature(low) : "–"}
       </span>
       <span aria-hidden="true" className="relative h-1 rounded-full bg-raised">
@@ -65,7 +66,7 @@ function Day({ day, week, name }: { day: Forecast; week: Range; name: string }) 
         )}
       </span>
       <span className="text-right">
-        <span className="sr-only">Massima </span>
+        <span className="sr-only">{t({ en: "High ", it: "Massima " })}</span>
         {typeof high === "number" ? formatTemperature(high) : "–"}
       </span>
     </li>

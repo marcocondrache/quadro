@@ -16,6 +16,7 @@ import {
 import { useState } from "react";
 import { IconButton } from "@/components/icon-button";
 import { useHassValue } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { wait } from "@/lib/wait";
 import {
   MediaFeature,
@@ -51,7 +52,7 @@ export function PlayPauseButton({
   const Icon = playing ? PauseIcon : PlayIcon;
   return (
     <IconButton
-      aria-label={playing ? "Pausa" : "Riproduci"}
+      aria-label={playing ? t({ en: "Pause", it: "Pausa" }) : t({ en: "Play", it: "Riproduci" })}
       onClick={() =>
         void callService("media_player", playing ? "media_pause" : "media_play", entityId)
       }
@@ -72,7 +73,7 @@ export function TransportControls({ entityId }: { entityId: string }) {
     <div className="flex items-center justify-center gap-8">
       {canGoBack && (
         <IconButton
-          aria-label="Precedente"
+          aria-label={t({ en: "Previous", it: "Precedente" })}
           onClick={() => void callService("media_player", "media_previous_track", entityId)}
           className="size-14 text-ink-muted hover:text-ink"
         >
@@ -82,7 +83,7 @@ export function TransportControls({ entityId }: { entityId: string }) {
       <PlayPauseButton entityId={entityId} iconClassName="size-10" className="size-16" />
       {canGoOn && (
         <IconButton
-          aria-label="Successivo"
+          aria-label={t({ en: "Next", it: "Successivo" })}
           onClick={() => void callService("media_player", "media_next_track", entityId)}
           className="size-14 text-ink-muted hover:text-ink"
         >
@@ -126,7 +127,9 @@ export function VolumeControl({ entityId }: { entityId: string }) {
     <div className="flex items-center gap-3">
       {canMute ? (
         <IconButton
-          aria-label={muted ? "Riattiva l'audio" : "Silenzia"}
+          aria-label={
+            muted ? t({ en: "Unmute", it: "Riattiva l'audio" }) : t({ en: "Mute", it: "Silenzia" })
+          }
           aria-pressed={muted}
           onClick={() =>
             void callService("media_player", "volume_mute", entityId, { is_volume_muted: !muted })

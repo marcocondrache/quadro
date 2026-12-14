@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { signOut } from "@/lib/hass/auth";
 import { useConnection } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 
 const ConfirmDialog = lazy(() => import("@/components/confirm-dialog"));
 
@@ -20,9 +21,12 @@ export function SignOutDialog({ onClosed }: { onClosed: () => void }) {
   return (
     <Suspense>
       <ConfirmDialog
-        question="Uscire da Quadro?"
-        description="Per tornare dovrai accedere di nuovo a Home Assistant."
-        action="Esci"
+        question={t({ en: "Sign out of Quadro?", it: "Uscire da Quadro?" })}
+        description={t({
+          en: "To come back, you'll need to sign in to Home Assistant again.",
+          it: "Per tornare dovrai accedere di nuovo a Home Assistant.",
+        })}
+        action={t({ en: "Sign out", it: "Esci" })}
         onConfirm={() => void confirm()}
         onClosed={onClosed}
       />

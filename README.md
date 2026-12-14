@@ -7,6 +7,9 @@ websocket API.
 In Italian a quadro is both a painting and an electrical panel. This one is
 both: a picture of the house that also controls it.
 
+It speaks English and Italian, following the language of the browser, and
+falls back to English for any other.
+
 ## Sign in
 
 quadro signs in with Home Assistant's own login page: it asks for the address of
@@ -93,14 +96,14 @@ house; what is left empty is left out of the pages:
   play on each, their remotes and Spotify's names for them, and the favorites.
   While it lists no players, every `media_player` is a player of its own.
 - `src/features/cleaning/cleaning-settings.ts`: the robot's battery, room, error
-  and consumable sensors, the rooms to choose from, and Italian names for its
-  speeds and errors.
-- `src/features/schedules/schedules-settings.ts`: the automations of "Programmi",
+  and consumable sensors, the rooms to choose from, and names for its speeds and
+  errors.
+- `src/features/schedules/schedules-settings.ts`: the automations of "Schedules",
   by subject. While none is listed, the page shows every automation.
 
 Two parts of the energy page come from Home Assistant's Energy dashboard rather
-than from quadro: "Risparmio" appears once a grid price is set on the grid, and
-"Previsione" and Meteo's "Sole" once a solar forecast is set on the panels.
+than from quadro: "Savings" appears once a grid price is set on the grid, and
+"Forecast" and Weather's "Sun" once a solar forecast is set on the panels.
 
 ## Deployment
 

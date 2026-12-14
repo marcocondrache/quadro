@@ -3,6 +3,7 @@ import { Button } from "@ui-sdk/react/button";
 import type { Connection } from "home-assistant-js-websocket";
 import { useEffect, useState } from "react";
 import { useConnection, useHassValue } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { useMediaService } from "./media-entity";
 import { MediaShelf } from "./favorites";
 import { useSignedPicture } from "./media-pictures";
@@ -19,7 +20,7 @@ interface BrowsedMedia {
   children?: BrowsedMedia[];
 }
 
-/** "Continua a guardare": the On Deck of the Plex server, for a TV with a Plex client. */
+/** "Continue watching": the On Deck of the Plex server, for a TV with a Plex client. */
 export function ContinueWatching({ player }: { player: MediaPlayer }) {
   const plexId = usePlexClient(player);
   const items = useOnDeck(plexId);
@@ -30,7 +31,7 @@ export function ContinueWatching({ player }: { player: MediaPlayer }) {
   }
 
   return (
-    <MediaShelf title="Continua a guardare">
+    <MediaShelf title={t({ en: "Continue watching", it: "Continua a guardare" })}>
       {items.map((item) => (
         <li key={item.media_content_id} className="w-28 shrink-0">
           <Button

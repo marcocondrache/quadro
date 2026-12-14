@@ -8,11 +8,12 @@ import { WeatherDetails } from "@/features/weather/weather-details";
 import { WeatherHouse } from "@/features/weather/weather-house";
 import { WeatherAttribution, WeatherStatus } from "@/features/weather/weather-status";
 import { PageHeader } from "@/layout/page-header";
+import { t } from "@/lib/i18n";
 
 export default function WeatherPage() {
   return (
     <section>
-      <PageHeader title="Meteo" status={<WeatherStatus />} />
+      <PageHeader title={t({ en: "Weather", it: "Meteo" })} status={<WeatherStatus />} />
       <WeatherHouse />
       <HourlySection />
       <DailyForecast />

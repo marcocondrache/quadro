@@ -15,7 +15,7 @@ export interface RemoteCommands {
 
 /** A place where media plays, whatever the app. */
 export interface MediaPlayerSettings {
-  /** "TV Soggiorno", "Cucina". */
+  /** "Living room TV", "Kitchen". */
   label: string;
   /** The TV's or the speaker's own `media_player`. */
   entityId: string;
@@ -26,7 +26,7 @@ export interface MediaPlayerSettings {
   remoteCommands?: Partial<RemoteCommands>;
   /** The names Spotify gives this speaker in its `source`. */
   spotifySources?: string[];
-  /** Offers the remote and "Continua a guardare". Left out, the entity's `device_class` decides. */
+  /** Offers the remote and "Continue watching". Left out, the entity's `device_class` decides. */
   tv?: boolean;
 }
 
@@ -52,13 +52,13 @@ export interface MediaSettings {
  * {
  *   players: [
  *     {
- *       label: "TV Soggiorno",
- *       entityId: "media_player.tv_soggiorno",
- *       apps: ["media_player.plex_tv_soggiorno", "media_player.android_tv_soggiorno"],
- *       remote: "remote.tv_soggiorno",
+ *       label: t({ en: "Living room TV", it: "TV Soggiorno" }),
+ *       entityId: "media_player.living_room_tv",
+ *       apps: ["media_player.plex_living_room_tv", "media_player.android_living_room_tv"],
+ *       remote: "remote.living_room_tv",
  *       tv: true,
  *     },
- *     { label: "Cucina", entityId: "media_player.cucina", spotifySources: ["Cucina"] },
+ *     { label: "Kitchen", entityId: "media_player.kitchen", spotifySources: ["Kitchen"] },
  *   ],
  *   favorites: [
  *     {

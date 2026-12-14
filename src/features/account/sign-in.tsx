@@ -5,15 +5,25 @@ import { Field, FieldError, FieldLabel } from "@ui-sdk/react/field";
 import { Input } from "@ui-sdk/react/input";
 import { type FormEvent, useState } from "react";
 import { lastHassUrl, signIn, type SignInProblem } from "@/lib/hass/auth";
+import { t } from "@/lib/i18n";
 
 function problemMessage(problem: SignInProblem): string {
   switch (problem) {
     case "expired":
-      return "L'accesso è scaduto. Accedi di nuovo.";
+      return t({
+        en: "Your sign-in has expired. Sign in again.",
+        it: "L'accesso è scaduto. Accedi di nuovo.",
+      });
     case "insecure":
-      return "Quadro è su https, quindi anche Home Assistant deve esserlo.";
+      return t({
+        en: "Quadro is on https, so Home Assistant must be too.",
+        it: "Quadro è su https, quindi anche Home Assistant deve esserlo.",
+      });
     case "failed":
-      return `Home Assistant non ha completato l'accesso. Controlla che ${location.origin} sia tra i cors_allowed_origins della sua configurazione.`;
+      return t({
+        en: `Home Assistant didn't complete the sign-in. Check that ${location.origin} is among the cors_allowed_origins of its configuration.`,
+        it: `Home Assistant non ha completato l'accesso. Controlla che ${location.origin} sia tra i cors_allowed_origins della sua configurazione.`,
+      });
   }
 }
 
@@ -39,7 +49,12 @@ export function SignIn({ problem }: { problem?: SignInProblem }) {
     const url = parseHassUrl(address);
 
     if (!url) {
-      setError("Scrivi un indirizzo come https://homeassistant.local:8123.");
+      setError(
+        t({
+          en: "Enter an address like https://homeassistant.local:8123.",
+          it: "Scrivi un indirizzo come https://homeassistant.local:8123.",
+        }),
+      );
     } else if (isInsecure(url)) {
       setError(problemMessage("insecure"));
     } else {
@@ -50,9 +65,14 @@ export function SignIn({ problem }: { problem?: SignInProblem }) {
 
   return (
     <section className="mx-auto max-w-sm px-7 pt-16 pb-10">
-      <h1 className="text-title">Accedi a Home Assistant</h1>
+      <h1 className="text-title">
+        {t({ en: "Sign in to Home Assistant", it: "Accedi a Home Assistant" })}
+      </h1>
       <p className="mt-2 text-detail text-ink/60">
-        Quadro legge e comanda la casa con il tuo account di Home Assistant.
+        {t({
+          en: "Quadro reads and controls the house with your Home Assistant account.",
+          it: "Quadro legge e comanda la casa con il tuo account di Home Assistant.",
+        })}
       </p>
       {problem && (
         <p role="alert" className="mt-6 text-detail text-danger">
@@ -61,7 +81,9 @@ export function SignIn({ problem }: { problem?: SignInProblem }) {
       )}
       <form onSubmit={submit} className="mt-8 flex flex-col gap-6">
         <Field name="hass-url" invalid={error ? true : undefined} className="gap-2">
-          <FieldLabel className="text-detail text-ink/70">Indirizzo di Home Assistant</FieldLabel>
+          <FieldLabel className="text-detail text-ink/70">
+            {t({ en: "Home Assistant address", it: "Indirizzo di Home Assistant" })}
+          </FieldLabel>
           <Input
             required
             value={address}
@@ -76,11 +98,18 @@ export function SignIn({ problem }: { problem?: SignInProblem }) {
             }}
             className="h-12 px-4 text-row"
           />
-          <FieldError match="valueMissing">{"Scrivi l'indirizzo di Home Assistant."}</FieldError>
+          <FieldError match="valueMissing">
+            {t({
+              en: "Enter the address of Home Assistant.",
+              it: "Scrivi l'indirizzo di Home Assistant.",
+            })}
+          </FieldError>
           {error && <FieldError match>{error}</FieldError>}
         </Field>
         <Button type="submit" data-variant="solid" disabled={leaving} className="h-12">
-          {leaving ? "Apro Home Assistant…" : "Continua"}
+          {leaving
+            ? t({ en: "Opening Home Assistant…", it: "Apro Home Assistant…" })
+            : t({ en: "Continue", it: "Continua" })}
         </Button>
       </form>
     </section>

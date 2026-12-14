@@ -1,5 +1,6 @@
 import type { HassEntity } from "home-assistant-js-websocket";
 import { isAvailable, useEntity, useEntityService } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { BlindIcon } from "./blind-icon";
 import { ControlButton } from "./control-bar";
 import { controlsSettings } from "./controls-settings";
@@ -15,7 +16,7 @@ export function BlindControl() {
   return (
     <ControlButton
       icon={BlindIcon}
-      label="Veneziana"
+      label={t({ en: "Blind", it: "Veneziana" })}
       detail={blindLabel(blind)}
       active={moving}
       disabled={!isAvailable(blind)}
@@ -41,14 +42,16 @@ function blindLabel(blind: HassEntity | undefined): string {
 
   switch (blind?.state) {
     case "opening":
-      return "Si apre";
+      return t({ en: "Opening", it: "Si apre" });
     case "closing":
-      return "Si chiude";
+      return t({ en: "Closing", it: "Si chiude" });
     case "closed":
-      return "Chiusa";
+      return t({ en: "Closed", it: "Chiusa" });
     case "open":
-      return typeof position === "number" && position < 100 ? `Aperta ${position}%` : "Aperta";
+      return typeof position === "number" && position < 100
+        ? t({ en: `Open ${position}%`, it: `Aperta ${position}%` })
+        : t({ en: "Open", it: "Aperta" });
     default:
-      return "Non disponibile";
+      return t({ en: "Unavailable", it: "Non disponibile" });
   }
 }

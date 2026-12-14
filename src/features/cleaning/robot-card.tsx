@@ -1,5 +1,6 @@
 import { Card, CardAction, CardActions } from "@/components/card";
 import { isAvailable, useEntity, useHassValue } from "@/lib/hass/hooks";
+import { t } from "@/lib/i18n";
 import { cleaningMetrics, errorText, robotId, useRobotService } from "./robot";
 import { stateLabels } from "./robot-labels";
 import { roomSelection } from "./room-selection";
@@ -7,10 +8,10 @@ import { roomSelection } from "./room-selection";
 type RobotAction = "start" | "resume" | "pause" | "return";
 
 const actionLabels: Record<RobotAction, string> = {
-  start: "Avvia pulizia",
-  resume: "Riprendi",
-  pause: "Pausa",
-  return: "Torna alla base",
+  start: t({ en: "Start cleaning", it: "Avvia pulizia" }),
+  resume: t({ en: "Resume", it: "Riprendi" }),
+  pause: t({ en: "Pause", it: "Pausa" }),
+  return: t({ en: "Return to dock", it: "Torna alla base" }),
 };
 
 const actionsByState: Record<string, RobotAction[] | undefined> = {
@@ -48,7 +49,10 @@ export function RobotCard({ onlyWhileWorking = false, className }: RobotCardProp
       actions={actions && <RobotActions actions={actions} />}
     >
       <h2 className="text-row">
-        Robot <span className="text-ink-muted">· {stateLabels[state] ?? "Non disponibile"}</span>
+        Robot{" "}
+        <span className="text-ink-muted">
+          · {stateLabels[state] ?? t({ en: "Unavailable", it: "Non disponibile" })}
+        </span>
       </h2>
       {(state === "cleaning" || state === "paused") && <CleaningMetrics />}
       {state === "error" && <RobotError />}

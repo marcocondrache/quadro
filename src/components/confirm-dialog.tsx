@@ -6,6 +6,7 @@ import {
   AlertDialogDescription,
   AlertDialogTitle,
 } from "@ui-sdk/react/alert-dialog";
+import { t } from "@/lib/i18n";
 
 interface ConfirmDialogProps {
   question: string;
@@ -49,7 +50,9 @@ export default function ConfirmDialog(props: ConfirmDialogProps) {
           </AlertDialogDescription>
         </div>
         <div className="grid grid-cols-2 border-t border-canvas">
-          <AlertDialogClose className={actionClass}>Annulla</AlertDialogClose>
+          <AlertDialogClose className={actionClass}>
+            {t({ en: "Cancel", it: "Annulla" })}
+          </AlertDialogClose>
           <AlertDialogClose
             value="confirm"
             className={`${actionClass} border-s border-canvas font-semibold`}

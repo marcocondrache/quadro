@@ -1,4 +1,5 @@
 import { formatTime } from "@/lib/format";
+import { t } from "@/lib/i18n";
 import { Chance } from "./chance";
 import { ConditionGlyph } from "./condition-glyph";
 import { useCurrentHour } from "./current-hour";
@@ -20,7 +21,7 @@ export function HourlyForecast({ hours = 24 }: { hours?: number }) {
       {upcoming.map((entry) => (
         <li key={entry.datetime} className="flex flex-col items-center gap-2">
           <span className="text-detail text-ink-muted">
-            {startOf(entry) === now ? "Ora" : formatTime(startOf(entry))}
+            {startOf(entry) === now ? t({ en: "Now", it: "Ora" }) : formatTime(startOf(entry))}
           </span>
           <ConditionGlyph condition={entry.condition} />
           <span>

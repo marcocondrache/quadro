@@ -7,6 +7,7 @@ import { forgetSignIn, restoreAuth, type SignInProblem, signInProblem } from "@/
 import { connectHass } from "@/lib/hass/connect";
 import { HassProvider } from "@/lib/hass/context";
 import type { HassStore } from "@/lib/hass/store";
+import { locale } from "@/lib/i18n";
 import { SignIn } from "./sign-in";
 import { Unreachable } from "./unreachable";
 
@@ -44,6 +45,11 @@ let opening: Promise<Session> | undefined;
 export function HassSession({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [session, setSession] = useState<Session>();
+
+  // The export is built in English: only the browser knows which language it shows.
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, []);
 
   useEffect(() => {
     opening ??= openSession();

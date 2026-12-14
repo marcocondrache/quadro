@@ -7,6 +7,7 @@ import { FlowLine } from "@/features/house/flow-line";
 import { HouseScene } from "@/features/house/house-scene";
 import { formatKilowatts } from "@/lib/format";
 import { usePower } from "@/lib/hass/power";
+import { t } from "@/lib/i18n";
 import { HeatPumpFan } from "./heat-pump-fan";
 import {
   isCompressorRunning,
@@ -46,7 +47,7 @@ export function HeatingHouse() {
             artwork={layout}
             placement="above-right"
             value={indoorLabels[activity]}
-            label="Unità interna"
+            label={t({ en: "Indoor unit", it: "Unità interna" })}
           />
           <OutdoorUnitCallout activity={activity} />
         </>
@@ -114,8 +115,8 @@ function FloorCallout() {
         artwork={layout}
         placement="above-right"
         value={`${Math.round(water)}°`}
-        label="Acqua pavimento"
-        detail="Da curva climatica"
+        label={t({ en: "Floor water", it: "Acqua pavimento" })}
+        detail={t({ en: "From the heating curve", it: "Da curva climatica" })}
       />
     )
   );
@@ -132,7 +133,7 @@ function OutdoorUnitCallout({ activity }: { activity: HeatPumpActivity }) {
         artwork={layout}
         placement="below-right"
         value={formatKilowatts(watts)}
-        label="Unità esterna"
+        label={t({ en: "Outdoor unit", it: "Unità esterna" })}
         detail={outdoorLabel(activity)}
       />
     )
