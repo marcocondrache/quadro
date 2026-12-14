@@ -6,8 +6,8 @@ import {
   getAuth,
 } from "home-assistant-js-websocket";
 
-const tokensKey = "nido:hass-tokens";
-const hassUrlKey = "nido:hass-url";
+const tokensKey = "quadro:hass-tokens";
+const hassUrlKey = "quadro:hass-url";
 
 export type SignInProblem = "expired" | "failed" | "insecure";
 

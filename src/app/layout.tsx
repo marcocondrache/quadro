@@ -5,7 +5,7 @@ import { AppHeader } from "@/layout/app-header";
 import { SideNav } from "@/layout/app-nav";
 import "@/styles/index.css";
 
-export const metadata: Metadata = { title: "Nido" };
+export const metadata: Metadata = { title: "Quadro" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-nido is a React home control panel, a Next.js app that talks to Home Assistant over its websocket API. It is built as a static export: every page is a client component that renders once `HassSession` (`src/features/account/hass-session.tsx`) has signed in with Home Assistant's login, connected and filled the `HassStore`; components read it through the hooks in `src/lib/hass/hooks.ts`.
+quadro is a React home control panel, a Next.js app that talks to Home Assistant over its websocket API. It is built as a static export: every page is a client component that renders once `HassSession` (`src/features/account/hass-session.tsx`) has signed in with Home Assistant's login, connected and filled the `HassStore`; components read it through the hooks in `src/lib/hass/hooks.ts`.
 
 ## Layout
 

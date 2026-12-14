@@ -1,17 +1,20 @@
-# nido
+# quadro
 
 A home control panel for Home Assistant, written in React with Next.js. It is
 a web app of its own, which reads and controls the house over Home Assistant's
 websocket API.
 
+In Italian a quadro is both a painting and an electrical panel. This one is
+both: a picture of the house that also controls it.
+
 ## Sign in
 
-nido signs in with Home Assistant's own login page: it asks for the address of
+quadro signs in with Home Assistant's own login page: it asks for the address of
 Home Assistant, sends you there, and keeps the tokens it gets back on the
 device, refreshing them as they expire. Nothing about the house is in the build.
 
 The websocket works from any origin, but the tokens come from a request that
-Home Assistant only answers for the origins it allows. Add nido's, and the dev
+Home Assistant only answers for the origins it allows. Add quadro's, and the dev
 server's, to `configuration.yaml`:
 
 ```yaml
@@ -84,6 +87,6 @@ so the view only shows that the command was sent.
 
 `mise run build` exports the app as static files to `out/`: one HTML file per
 page, and the scripts, styles and images under `/_next/static`. Releases publish
-`ghcr.io/marcocondrache/nido`: nginx serving them on port 8080. Everything under
+`ghcr.io/marcocondrache/quadro`: nginx serving them on port 8080. Everything under
 `/_next/static` is content-hashed and cached for good; the pages are revalidated
 on every load, so a new release shows up on the next one.

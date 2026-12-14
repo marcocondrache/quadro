@@ -11,7 +11,7 @@ function problemMessage(problem: SignInProblem): string {
     case "expired":
       return "L'accesso è scaduto. Accedi di nuovo.";
     case "insecure":
-      return "nido è su https, quindi anche Home Assistant deve esserlo.";
+      return "Quadro è su https, quindi anche Home Assistant deve esserlo.";
     case "failed":
       return `Home Assistant non ha completato l'accesso. Controlla che ${location.origin} sia tra i cors_allowed_origins della sua configurazione.`;
   }
@@ -52,7 +52,7 @@ export function SignIn({ problem }: { problem?: SignInProblem }) {
     <section className="mx-auto max-w-sm px-7 pt-16 pb-10">
       <h1 className="text-title">Accedi a Home Assistant</h1>
       <p className="mt-2 text-detail text-ink/60">
-        nido legge e comanda la casa con il tuo account di Home Assistant.
+        Quadro legge e comanda la casa con il tuo account di Home Assistant.
       </p>
       {problem && (
         <p role="alert" className="mt-6 text-detail text-danger">

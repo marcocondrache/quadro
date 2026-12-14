@@ -29,7 +29,7 @@ export function SignOutButton() {
       {asking && (
         <Suspense>
           <ConfirmDialog
-            question="Uscire da nido?"
+            question="Uscire da Quadro?"
             description="Per tornare dovrai accedere di nuovo a Home Assistant."
             action="Esci"
             onConfirm={() => void confirm()}
