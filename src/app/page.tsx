@@ -12,12 +12,13 @@ import { WeatherNow } from "@/features/weather/weather-now";
 import { OverviewNav } from "@/layout/app-nav";
 import { t } from "@/lib/i18n";
 import { useWideScreen } from "@/lib/use-wide-screen";
+import { PageTransition } from "@/layout/page-transition";
 
 export default function OverviewPage() {
   const wide = useWideScreen();
 
   return (
-    <section>
+    <PageTransition>
       <EnergyHouse />
       <QuickControls />
       {/* No heading, as Tesla shows none above its charging card. Empty, it takes no space. */}
@@ -51,6 +52,6 @@ export default function OverviewPage() {
           <OverviewNav />
         </div>
       )}
-    </section>
+    </PageTransition>
   );
 }

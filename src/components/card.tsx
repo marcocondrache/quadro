@@ -43,7 +43,7 @@ export function CardAction({ className = "", ...button }: CardActionProps) {
   return (
     <Button
       {...button}
-      className={`h-14 rounded-none border-0 bg-transparent text-detail text-ink-muted -outline-offset-2 hover:bg-ink/5 hover:text-ink ${className}`}
+      className={`h-14 rounded-none border-0 bg-transparent text-detail text-ink-muted -outline-offset-2 transition-[background-color] duration-150 hover:bg-ink/5 hover:text-ink active:scale-none active:bg-ink/10 active:duration-0 ${className}`}
     />
   );
 }

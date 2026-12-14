@@ -14,7 +14,7 @@ export function SwitchRow({ title, detail, checked, disabled, onCheckedChange }:
   return (
     <Field
       disabled={disabled}
-      className="relative -mx-3 min-h-16 flex-row items-center gap-4 rounded-xl px-3 py-3 not-data-disabled:hover:bg-raised/60"
+      className="group/toggle relative -mx-3 min-h-16 flex-row items-center gap-4 rounded-xl px-3 py-3 transition-[background-color] duration-150 not-data-disabled:hover:bg-raised/60 not-data-disabled:active:bg-raised not-data-disabled:active:duration-0"
     >
       <div className="min-w-0 flex-1">
         <FieldLabel className="text-row text-ink after:absolute after:inset-0 after:rounded-xl not-data-disabled:after:cursor-pointer data-disabled:text-ink/60">

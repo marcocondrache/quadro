@@ -20,7 +20,7 @@ export function Tile({ title, href, className = "", children }: TileProps) {
       <h2 id={titleId} className="text-subtitle">
         <Link
           href={href}
-          className="-mx-2 -my-1 flex items-center justify-between gap-2 rounded-md px-2 py-1 text-ink no-underline outline-none hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-ink-muted"
+          className="-mx-2 -my-1 flex items-center justify-between gap-2 rounded-md px-2 py-1 text-ink no-underline outline-none transition-[background-color] duration-150 hover:bg-ink/5 focus-visible:outline-2 active:bg-ink/10 active:duration-0 focus-visible:outline-ink-muted"
         >
           {title}
           <RowCaret />

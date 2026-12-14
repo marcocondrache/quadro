@@ -8,10 +8,11 @@ import { WeatherReport } from "@/features/weather/weather-report";
 import { WeatherAttribution, WeatherStatus } from "@/features/weather/weather-status";
 import { PageHeader } from "@/layout/page-header";
 import { t } from "@/lib/i18n";
+import { PageTransition } from "@/layout/page-transition";
 
 export default function WeatherPage() {
   return (
-    <section>
+    <PageTransition>
       <PageHeader title={t({ en: "Weather", it: "Meteo" })} status={<WeatherStatus />} />
       <WeatherReport />
       <DailyForecast />
@@ -20,6 +21,6 @@ export default function WeatherPage() {
         <SolarRow />
       </HouseRows>
       <WeatherAttribution />
-    </section>
+    </PageTransition>
   );
 }

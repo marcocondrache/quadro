@@ -4,6 +4,7 @@ import { ConnectionStatus } from "@/features/account/connection-status";
 import { HassSession } from "@/features/account/hass-session";
 import { AppHeader } from "@/layout/app-header";
 import { SideNav } from "@/layout/app-nav";
+import { ScrollMemory } from "@/layout/scroll-memory";
 import { ServiceWorker } from "@/layout/service-worker";
 import "@/styles/index.css";
 
@@ -34,8 +35,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* Clear of the notch, the status bar and the home indicator. */}
         <div className="isolate min-h-dvh overflow-x-clip bg-canvas pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] font-sans text-ink antialiased">
           <HassSession>
-            {/* At most the side column, its gap and 56rem of content with its padding, centered. */}
-            <div className="mx-auto max-w-[84.5rem]">
+            {/* At most the side column, its gap and 56rem of content with its padding, centered. Fades in once connected. */}
+            <div className="mx-auto max-w-[84.5rem] transition-opacity duration-300 ease-out starting:opacity-0">
               <AppHeader />
               <div className="md:grid md:grid-cols-[clamp(16rem,30vw,24rem)_minmax(0,1fr)] md:gap-8">
                 <div className="hidden px-5 pt-4 md:block">
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               </div>
             </div>
             <ConnectionStatus />
+            <ScrollMemory />
           </HassSession>
         </div>
         <ServiceWorker />

@@ -61,7 +61,7 @@ export function SheetOption({ label, current, onChoose }: SheetOptionProps) {
     <DrawerClose
       aria-current={current || undefined}
       onClick={onChoose}
-      className="h-14 w-full justify-between rounded-md border-0 bg-transparent px-3 text-left text-row hover:bg-elevated"
+      className="h-14 w-full justify-between rounded-md border-0 bg-transparent px-3 text-left text-row transition-[background-color] duration-150 hover:bg-elevated active:scale-none active:bg-elevated active:duration-0"
     >
       {label}
       {current && <CheckIcon className="size-5" aria-hidden="true" />}

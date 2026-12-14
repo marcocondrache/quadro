@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { IconButton } from "@/components/icon-button";
 import { t } from "@/lib/i18n";
+import { popTransition } from "./page-transition";
+import { returnToOffset } from "./scroll-memory";
 
 interface PageHeaderProps {
   title: string;
@@ -20,7 +22,14 @@ export function PageHeader({ title, status, action, back = "/" }: PageHeaderProp
     <div>
       <div className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center md:flex md:justify-between">
         <IconButton
-          render={<Link href={back} />}
+          render={
+            <Link
+              href={back}
+              transitionTypes={popTransition}
+              scroll={false}
+              onNavigate={returnToOffset}
+            />
+          }
           aria-label={t({ en: "Go back", it: "Torna indietro" })}
           className="-ml-2.5 md:hidden"
         >

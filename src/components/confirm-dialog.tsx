@@ -19,7 +19,7 @@ interface ConfirmDialogProps {
 }
 
 const actionClass =
-  "h-14 rounded-none border-0 bg-transparent text-detail -outline-offset-2 hover:bg-ink/5";
+  "h-14 rounded-none border-0 bg-transparent text-detail -outline-offset-2 transition-[background-color] duration-150 hover:bg-ink/5 active:scale-none active:bg-ink/10 active:duration-0";
 
 /** A question that is open as long as it is mounted. Load it lazily: it weighs 30 kB gzipped. */
 export default function ConfirmDialog(props: ConfirmDialogProps) {

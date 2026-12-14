@@ -4,6 +4,7 @@ import { IconButton } from "@/components/icon-button";
 import { t } from "@/lib/i18n";
 import { usePersistentNotifications } from "./persistent-notifications";
 import { useHasUnavailableEntities } from "./unavailable-entities";
+import { pushTransition } from "@/layout/page-transition";
 
 /** Opens "Notifications", with a dot while anything is listed there. */
 export function NotificationsBell() {
@@ -13,7 +14,7 @@ export function NotificationsBell() {
 
   return (
     <IconButton
-      render={<Link href="/notifications" />}
+      render={<Link href="/notifications" transitionTypes={pushTransition} />}
       aria-label={
         listed
           ? t({ en: "Notifications, unread", it: "Avvisi, da leggere" })

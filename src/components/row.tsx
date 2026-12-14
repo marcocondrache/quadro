@@ -17,7 +17,7 @@ export function Row({ icon, title, detail, trailing, className = "", ...button }
   return (
     <Button
       {...button}
-      className={`group h-auto justify-start gap-4 rounded-xl border-0 bg-transparent text-left text-row whitespace-normal no-underline -outline-offset-4 hover:bg-raised/60 ${className}`}
+      className={`group h-auto justify-start gap-4 rounded-xl border-0 bg-transparent text-left text-row whitespace-normal no-underline -outline-offset-4 transition-[background-color] duration-150 hover:bg-raised/60 active:scale-none active:bg-raised active:duration-0 ${className}`}
     >
       {icon}
       <RowText title={title} detail={detail} />

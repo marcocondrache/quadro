@@ -9,6 +9,7 @@ import { floorWaterAt } from "./floor-water";
 import { useForecast } from "./forecast";
 import { nightLow, wetStretch } from "./forecast-readings";
 import { formatTemperature } from "./weather-format";
+import { pushTransition } from "@/layout/page-transition";
 
 /**
  * What the weather means for the house. Rows passed as children come first; they
@@ -46,7 +47,7 @@ export function HouseRow({ icon, title, detail, href }: HouseRowProps) {
     <li>
       {href ? (
         <Row
-          render={<Link href={href} />}
+          render={<Link href={href} transitionTypes={pushTransition} />}
           className="min-h-16 w-full px-3 py-2"
           icon={muted}
           title={title}

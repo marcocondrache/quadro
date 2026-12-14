@@ -11,8 +11,11 @@ export function AppHeader() {
   // The overview has no title of its own.
   const Title = onOverview ? "h1" : "span";
 
+  // On phones it belongs to the overview, so it leaves and comes back with it.
   return (
-    <header className={`px-7 pt-6 pb-4 md:block md:px-10 ${onOverview ? "block" : "hidden"}`}>
+    <header
+      className={`px-7 pt-6 pb-4 max-md:[view-transition-class:page] max-md:[view-transition-name:app-header] md:block md:px-10 ${onOverview ? "block" : "hidden"}`}
+    >
       <div className="flex items-center justify-between">
         <Title className="text-title">{t({ en: "Home", it: "Casa" })}</Title>
         <NotificationsBell />
