@@ -10,7 +10,13 @@ import "@/styles/index.css";
 export const metadata: Metadata = {
   title: "Quadro",
   applicationName: "Quadro",
-  icons: { icon: "/icon.png", apple: "/apple-touch-icon.png" },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
   // Opened from the home screen, iOS draws the status bar over the page, which leaves it room.
   appleWebApp: { capable: true, title: "Quadro", statusBarStyle: "black-translucent" },
 };

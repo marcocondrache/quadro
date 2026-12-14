@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 256 256">
+  <title>Quadro</title>
+  <rect width="256" height="256" fill="#161718"/>
+  <g transform="translate(1 4)" fill="#3d6be2">
+    <path fill="#fff" d="M174 208H110Q40 208 40 138V110Q40 40 110 40H138Q208 40 208 110V138Q208 158 203 169L166 132V113Q166 108 162 105L130 80Q124 75 118 80L86 105Q82 108 82 113V157Q82 166 91 166H132Z"/>
+    <rect x="109" y="117" width="30" height="30" rx="7"/>
+    <path d="M153 137Q153 133 156 136L225 205Q228 208 224 208H191Q189 208 187 206L155 174Q153 172 153 170Z"/>
+  </g>
+</svg>

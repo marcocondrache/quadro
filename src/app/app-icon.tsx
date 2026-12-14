@@ -1,15 +1,18 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-// Phosphor's filled house, the icon of the overview, on a 256 unit grid.
-const house =
-  "M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z";
+// The logo, which is also the favicon as it is.
+const logo = readFile(join(process.cwd(), "public/icon.svg"), "base64");
 
 /**
- * The house in the middle half of a square of the page's color. Android crops
- * icons to its own shapes, which keep the middle 80%, so one image serves both.
+ * The logo as a PNG of `size` pixels. Android crops icons to its own shapes,
+ * which keep only a circle in the middle 80%: `scale` shrinks the logo onto
+ * its background to fit the tail of the Q in it.
  */
-export function appIcon(size: number): ImageResponse {
-  const glyph = size / 2;
+export async function appIcon(size: number, scale = 1): Promise<ImageResponse> {
+  const src = `data:image/svg+xml;base64,${await logo}`;
+  const side = Math.round(size * scale);
 
   return new ImageResponse(
     <div
@@ -22,9 +25,7 @@ export function appIcon(size: number): ImageResponse {
         background: "#161718",
       }}
     >
-      <svg width={glyph} height={glyph} viewBox="0 0 256 256">
-        <path d={house} fill="#f3f3f3" />
-      </svg>
+      <img src={src} width={side} height={side} alt="" />
     </div>,
     { width: size, height: size },
   );
