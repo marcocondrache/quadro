@@ -1,9 +1,8 @@
 import { lazy, Suspense } from "react";
-import { formatDegrees, joinDetails } from "@/lib/format";
+import { formatDegrees } from "@/lib/format";
 import { isAvailable, useEntity } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
 import { numberAttribute, stringListAttribute } from "./climate";
-import { useOutsideTemperature } from "./heat-pump";
 import { PowerButton } from "./power-button";
 import { SetpointStepper } from "./setpoint-stepper";
 
@@ -13,7 +12,6 @@ const PresetMenu = lazy(() => import("./preset-menu"));
 /** The temperatures of a zone and what can be changed about it. */
 export function ZoneControls({ entityId }: { entityId: string }) {
   const zone = useEntity(entityId);
-  const outside = useOutsideTemperature();
   const available = isAvailable(zone);
   const attributes = available ? zone.attributes : {};
   const current = numberAttribute(attributes.current_temperature);
@@ -25,20 +23,8 @@ export function ZoneControls({ entityId }: { entityId: string }) {
   return (
     <>
       <p className="min-h-[1lh] text-center text-detail text-ink-muted">
-        {joinDetails(
-          current === undefined
-            ? undefined
-            : t({
-                en: `Inside ${formatDegrees(current)}`,
-                it: `Interno ${formatDegrees(current)}`,
-              }),
-          outside === undefined
-            ? undefined
-            : t({
-                en: `Outside ${formatDegrees(outside)}`,
-                it: `Esterno ${formatDegrees(outside)}`,
-              }),
-        )}
+        {current !== undefined &&
+          t({ en: `Inside ${formatDegrees(current)}`, it: `Interno ${formatDegrees(current)}` })}
       </p>
       {/* The sides have the same width, so the setpoint stays in the middle without them. */}
       <div className="-mx-3 mt-3 grid min-h-16 grid-cols-[3.5rem_1fr_3.5rem] items-center">

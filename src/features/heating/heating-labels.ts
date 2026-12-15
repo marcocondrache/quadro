@@ -1,7 +1,11 @@
+import type { HassEntity } from "home-assistant-js-websocket";
+import { formatDegrees } from "@/lib/format";
+import { isAvailable } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
-import { isCompressorRunning, type HeatPumpActivity } from "./heat-pump";
+import { numberAttribute } from "./climate";
+import type { HeatPumpActivity } from "./heat-pump";
 
-/** The heat pump as a whole. */
+/** Whether the heat pump works, where there is no room for what it does. */
 export const statusLabels: Record<HeatPumpActivity, string> = {
   floor: t({ en: "Running", it: "In funzione" }),
   tank: t({ en: "Running", it: "In funzione" }),
@@ -9,16 +13,26 @@ export const statusLabels: Record<HeatPumpActivity, string> = {
   idle: t({ en: "Idle", it: "Ferma" }),
 };
 
-/** Where the indoor unit sends the heat, or the water without it. */
-export const indoorLabels: Record<HeatPumpActivity, string> = {
-  floor: t({ en: "Floor", it: "Pavimento" }),
-  tank: t({ en: "Hot water", it: "Acqua calda" }),
-  circulation: t({ en: "Circulation", it: "Circolazione" }),
-  idle: t({ en: "Standby", it: "In attesa" }),
+/** What the heat pump does, in full. */
+export const activityLabels: Record<HeatPumpActivity, string> = {
+  floor: t({ en: "Heating the floor", it: "Scalda il pavimento" }),
+  tank: t({ en: "Making hot water", it: "Prepara l'acqua calda" }),
+  circulation: t({ en: "Circulating water", it: "Fa circolare l'acqua" }),
+  idle: t({ en: "Idle", it: "Ferma" }),
 };
 
-export function outdoorLabel(activity: HeatPumpActivity): string {
-  return isCompressorRunning(activity) ? statusLabels.floor : statusLabels.idle;
+/** The temperature a zone or a room is set to. Undefined while it is unknown. */
+export function setpointLabel(climate: HassEntity | undefined): string | undefined {
+  if (!isAvailable(climate)) {
+    return undefined;
+  }
+  if (climate.state === "off") {
+    return t({ en: "Off", it: "Spento" });
+  }
+  const target = numberAttribute(climate.attributes.temperature);
+  return target === undefined
+    ? undefined
+    : t({ en: `Set to ${formatDegrees(target)}`, it: `Impostata a ${formatDegrees(target)}` });
 }
 
 /** Home Assistant's own presets. A preset the integration adds keeps its name. */

@@ -1,9 +1,10 @@
 import { ReadingRow } from "@/components/row";
 import { Section } from "@/components/section";
-import { formatDegrees } from "@/lib/format";
+import { formatDegrees, joinDetails } from "@/lib/format";
 import { isAvailable, useEntity } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
 import { numberAttribute } from "./climate";
+import { setpointLabel } from "./heating-labels";
 import { heatingSettings } from "./heating-settings";
 
 const { entities, roomLabels } = heatingSettings;
@@ -39,11 +40,12 @@ function HeatingRoom({ entityId }: { entityId: string }) {
       <ReadingRow
         title={name}
         detail={
-          !available
-            ? t({ en: "Unavailable", it: "Non disponibile" })
-            : asksForHeat
-              ? t({ en: "Calling for heat", it: "Chiede calore" })
-              : undefined
+          available
+            ? joinDetails(
+                setpointLabel(thermostat),
+                asksForHeat ? t({ en: "Calling for heat", it: "Chiede calore" }) : undefined,
+              )
+            : t({ en: "Unavailable", it: "Non disponibile" })
         }
         value={current === undefined ? "–" : formatDegrees(current)}
         className="py-2"

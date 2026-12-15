@@ -16,13 +16,15 @@ import {
   useHeatPumpActivity,
   type HeatPumpActivity,
 } from "./heat-pump";
-import { indoorLabels, outdoorLabel } from "./heating-labels";
 import { heatingSettings } from "./heating-settings";
 
 const { entities } = heatingSettings;
 const powerEntities = [entities.power];
 
-/** The live heating of the house, drawn over the artwork where `heating-house.json` says. */
+/**
+ * The live heating of the house, drawn over the artwork where `heating-house.json` says.
+ * The line under the title says in words what the heat pump does.
+ */
 export function HeatingHouse() {
   const activity = useHeatPumpActivity();
 
@@ -40,18 +42,7 @@ export function HeatingHouse() {
       }
     >
       <FloorCallout />
-      {activity && (
-        <>
-          <Callout
-            point={layout.devices.tower}
-            artwork={layout}
-            placement="above-right"
-            value={indoorLabels[activity]}
-            label={t({ en: "Indoor unit", it: "Unità interna" })}
-          />
-          <OutdoorUnitCallout activity={activity} />
-        </>
-      )}
+      <OutdoorUnitCallout />
     </HouseScene>
   );
 }
@@ -114,16 +105,16 @@ function FloorCallout() {
         point={layout.devices.floor}
         artwork={layout}
         placement="above-right"
-        value={`${Math.round(water)}°`}
+        // Worked out from the weather curve, not measured.
+        value={t({ en: `About ${Math.round(water)}°`, it: `Circa ${Math.round(water)}°` })}
         label={t({ en: "Floor water", it: "Acqua pavimento" })}
-        detail={t({ en: "From the heating curve", it: "Da curva climatica" })}
       />
     )
   );
 }
 
 /** On its own because the power changes every few seconds. */
-function OutdoorUnitCallout({ activity }: { activity: HeatPumpActivity }) {
+function OutdoorUnitCallout() {
   const watts = usePower(powerEntities);
 
   return (
@@ -134,7 +125,6 @@ function OutdoorUnitCallout({ activity }: { activity: HeatPumpActivity }) {
         placement="below-right"
         value={formatKilowatts(watts)}
         label={t({ en: "Outdoor unit", it: "Unità esterna" })}
-        detail={outdoorLabel(activity)}
       />
     )
   );
