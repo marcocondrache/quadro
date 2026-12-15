@@ -28,12 +28,12 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
       }}
       className={`relative isolate grid auto-cols-fr grid-flow-col rounded-md border-2 border-line p-0.5 ${className}`}
     >
-      <SegmentedControlIndicator className="absolute top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) -z-10 h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width) rounded-[0.25rem] bg-elevated transition-[left,width] duration-200 not-data-visible:hidden data-[activation-direction=none]:transition-none motion-reduce:transition-none" />
+      <SegmentedControlIndicator className="absolute top-(--segmented-control-indicator-top) left-0 -z-10 h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width) translate-x-(--segmented-control-indicator-left) rounded-[0.25rem] bg-elevated transition-[translate,width] duration-200 not-data-visible:hidden data-[activation-direction=none]:transition-none motion-reduce:transition-none" />
       {options.map((option) => (
         <SegmentedControlItem
           key={option.value}
           value={option.value}
-          className="h-10 min-w-0 rounded-[0.25rem] border-0 bg-transparent px-3 text-detail text-ink-muted transition-colors data-checked:text-ink"
+          className="h-10 min-w-0 rounded-[0.25rem] border-0 bg-transparent px-3 text-detail text-ink-muted transition-colors duration-200 data-checked:text-ink"
         >
           {option.label}
         </SegmentedControlItem>

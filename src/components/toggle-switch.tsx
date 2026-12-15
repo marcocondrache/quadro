@@ -20,7 +20,7 @@ export function ToggleSwitch({ className = "", onCheckedChange, ...props }: Togg
         }
         onCheckedChange?.(checked, details);
       }}
-      className={`group/toggle h-[1.9375rem] w-[3.1875rem] shrink-0 border-0 bg-elevated p-0.5 transition-colors data-checked:bg-accent motion-reduce:transition-none ${className}`}
+      className={`group/toggle h-[1.9375rem] w-[3.1875rem] shrink-0 border-0 bg-elevated p-0.5 transition-colors data-checked:bg-accent ${className}`}
     >
       <SwitchThumb className="size-[1.6875rem] bg-ink shadow-sm transition-[translate,width] data-checked:ms-0 data-checked:translate-x-5 not-data-disabled:group-active/toggle:w-[2.125rem] not-data-disabled:group-active/toggle:data-checked:translate-x-[0.8125rem] motion-reduce:transition-none" />
     </Switch>
