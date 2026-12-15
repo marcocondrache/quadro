@@ -1,13 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
 import type { Connection } from "home-assistant-js-websocket";
+import { useToday } from "@/lib/clock";
 import { useConnection } from "@/lib/hass/hooks";
-import { useObservable } from "@/lib/observable";
-import { Polled } from "@/lib/polled";
-import {
-  noPreferences,
-  statisticsOf,
-  useEnergyPreferences,
-  type EnergyPreferences,
-} from "./energy-preferences";
+import { polled } from "@/lib/hass/queries";
+import { noPreferences, statisticsOf, useEnergyPreferences } from "./energy-preferences";
 import { statisticsInterval } from "./statistics";
 
 /** How much a total has grown since midnight, or null before its first statistic of the day. */
@@ -26,29 +22,23 @@ async function fetchTodayKwh(connection: Connection, statisticId: string): Promi
 async function fetchSolarToday(
   connection: Connection,
   statisticIds: string[],
-): Promise<number | undefined> {
+): Promise<number | null> {
   const changes = await Promise.all(statisticIds.map((id) => fetchTodayKwh(connection, id)));
   const known = changes.filter((change) => change !== null);
 
-  return known.length > 0 ? known.reduce((sum, change) => sum + change, 0) : undefined;
-}
-
-type SolarToday = Polled<number | undefined>;
-
-// Keyed by the preferences, so new ones bring a new total.
-const stores = new WeakMap<EnergyPreferences, SolarToday>();
-
-function solarTodayOf(connection: Connection, preferences: EnergyPreferences): SolarToday {
-  const statisticIds = statisticsOf(preferences, "solar", "stat_energy_from");
-  const store =
-    stores.get(preferences) ??
-    new Polled(connection, () => fetchSolarToday(connection, statisticIds), statisticsInterval);
-  stores.set(preferences, store);
-  return store;
+  return known.length > 0 ? known.reduce((sum, change) => sum + change, 0) : null;
 }
 
 /** Today's solar production in kWh, or undefined while unknown. */
 export function useSolarToday(): number | undefined {
+  const connection = useConnection();
   const preferences = useEnergyPreferences() ?? noPreferences;
-  return useObservable(solarTodayOf(useConnection(), preferences));
+  const statisticIds = statisticsOf(preferences, "solar", "stat_energy_from");
+  const { data } = useQuery({
+    ...polled(statisticsInterval),
+    queryKey: ["solar-today", useToday(), statisticIds],
+    queryFn: () => fetchSolarToday(connection, statisticIds),
+    enabled: statisticIds.length > 0,
+  });
+  return data ?? undefined;
 }

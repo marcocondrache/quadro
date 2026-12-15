@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { isAvailable, useEntity, useEntityService } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
-import { wait } from "@/lib/wait";
 import { controlsSettings } from "./controls-settings";
 
 export type GateName = keyof typeof controlsSettings.gates;
@@ -21,22 +20,29 @@ const outcomeMilliseconds = 4000;
 export interface Gate {
   command: GateCommand;
   available: boolean;
-  press: () => Promise<void>;
+  press: () => void;
 }
+
+const commandOf = {
+  idle: "ready",
+  pending: "sending",
+  success: "sent",
+  error: "failed",
+} as const;
 
 export function useGate(name: GateName): Gate {
   const entityId = controlsSettings.gates[name];
   const available = isAvailable(useEntity(entityId));
   const callEntityService = useEntityService();
-  const [command, setCommand] = useState<GateCommand>("ready");
+  const { mutate, status, reset } = useMutation({
+    mutationFn: async () => {
+      if (!(await callEntityService("button", "press", entityId))) {
+        throw new Error(`Could not press ${entityId}`);
+      }
+    },
+  });
+  const press = () =>
+    mutate(undefined, { onSettled: () => setTimeout(reset, outcomeMilliseconds) });
 
-  const press = async () => {
-    setCommand("sending");
-    const done = await callEntityService("button", "press", entityId);
-    setCommand(done ? "sent" : "failed");
-    await wait(outcomeMilliseconds);
-    setCommand("ready");
-  };
-
-  return { command, available, press };
+  return { command: commandOf[status], available, press };
 }

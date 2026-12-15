@@ -1,6 +1,7 @@
-import type { Connection } from "home-assistant-js-websocket";
+import { useQuery } from "@tanstack/react-query";
+import { minute } from "@/lib/clock";
 import { useConnection } from "@/lib/hass/hooks";
-import { Observable, useObservable } from "@/lib/observable";
+import { keepTrying } from "@/lib/hass/queries";
 
 export interface EnergySource {
   type: string;
@@ -56,82 +57,16 @@ export function statisticsOf(
   });
 }
 
-const firstRetryDelay = 1000;
-const longestRetryDelay = 30_000;
-
-/**
- * Fetches the preferences while anything is subscribed: again after a failure,
- * with a growing delay, and after the websocket reconnects. The last answer stays
- * while a newer one is on its way or failing, and when the newer one says the same:
- * what was fetched for it is kept by its identity.
- */
-class PreferencesStore extends Observable<EnergyPreferences | undefined> {
-  readonly #connection: Connection;
-  #requesting = false;
-  #retryDelay = firstRetryDelay;
-  #retryTimer: ReturnType<typeof setTimeout> | undefined;
-
-  constructor(connection: Connection) {
-    super(undefined);
-    this.#connection = connection;
-  }
-
-  protected override onObserved() {
-    this.#connection.addEventListener("ready", this.#refresh);
-    this.#refresh();
-  }
-
-  protected override onUnobserved() {
-    this.#connection.removeEventListener("ready", this.#refresh);
-    clearTimeout(this.#retryTimer);
-  }
-
-  #refresh = () => {
-    clearTimeout(this.#retryTimer);
-    this.#retryDelay = firstRetryDelay;
-    void this.#request();
-  };
-
-  async #request() {
-    // A lost connection rejects the requests it was carrying, so one that is
-    // still pending will be answered by the current connection.
-    if (this.#requesting) {
-      return;
-    }
-    this.#requesting = true;
-    try {
-      const preferences = await this.#connection.sendMessagePromise<EnergyPreferences>({
-        type: "energy/get_prefs",
-      });
-      if (JSON.stringify(preferences) !== JSON.stringify(this.read())) {
-        this.publish(preferences);
-      }
-    } catch (error) {
-      console.error("Could not read the energy configuration", error);
-      this.#scheduleRetry();
-    } finally {
-      this.#requesting = false;
-    }
-  }
-
-  #scheduleRetry() {
-    if (!this.isObserved) {
-      return;
-    }
-    this.#retryTimer = setTimeout(() => void this.#request(), this.#retryDelay);
-    this.#retryDelay = Math.min(this.#retryDelay * 2, longestRetryDelay);
-  }
-}
-
-const stores = new WeakMap<Connection, PreferencesStore>();
-
-function storeFor(connection: Connection): PreferencesStore {
-  const store = stores.get(connection) ?? new PreferencesStore(connection);
-  stores.set(connection, store);
-  return store;
-}
-
 /** Undefined until Home Assistant has answered once. All callers share one request. */
 export function useEnergyPreferences(): EnergyPreferences | undefined {
-  return useObservable(storeFor(useConnection()));
+  const connection = useConnection();
+  const { data } = useQuery({
+    queryKey: ["energy-preferences"],
+    queryFn: () => connection.sendMessagePromise<EnergyPreferences>({ type: "energy/get_prefs" }),
+    // Read all over the app: not every component that mounts has to ask again.
+    staleTime: 5 * minute,
+    refetchOnReconnect: "always",
+    retry: keepTrying,
+  });
+  return data;
 }

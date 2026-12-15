@@ -41,7 +41,7 @@ export function GateDialog({ name, gate, children }: GateDialogProps) {
         <Suspense>
           <ConfirmDialog
             {...texts[name]}
-            onConfirm={() => void gate.press()}
+            onConfirm={() => gate.press()}
             onClosed={() => setAsking(false)}
           />
         </Suspense>

@@ -1,11 +1,12 @@
+import { useQuery } from "@tanstack/react-query";
 import type { Connection } from "home-assistant-js-websocket";
+import { useToday } from "@/lib/clock";
 import { useConnection } from "@/lib/hass/hooks";
+import { polled } from "@/lib/hass/queries";
 import { t } from "@/lib/i18n";
-import { Observable, useObservable } from "@/lib/observable";
-import { Polled } from "@/lib/polled";
 import { formatWholeKwh } from "./energy-format";
 import { startOfDay } from "./energy-history";
-import { useEnergyPreferences, type EnergyPreferences } from "./energy-preferences";
+import { noPreferences, useEnergyPreferences, type EnergyPreferences } from "./energy-preferences";
 
 export interface ForecastHour {
   start: number;
@@ -58,35 +59,21 @@ async function fetchForecast(connection: Connection, entries: string[]): Promise
   return { today: total(todayByHour), tomorrow: total(hoursBetween(tomorrow, after)), todayByHour };
 }
 
-const noForecast = new Observable<SolarForecast | undefined>(undefined);
-
-// Keyed by the preferences, so new ones bring a new forecast.
-const stores = new WeakMap<EnergyPreferences, Polled<SolarForecast>>();
-
-function forecastOf(
-  connection: Connection,
-  preferences: EnergyPreferences,
-): Observable<SolarForecast | undefined> {
-  const entries = forecastEntries(preferences);
-  if (entries.length === 0) {
-    return noForecast;
-  }
-  const store =
-    stores.get(preferences) ??
-    new Polled(connection, () => fetchForecast(connection, entries), forecastInterval);
-  stores.set(preferences, store);
-  return store;
-}
-
 /**
  * The solar production expected today and tomorrow, from the forecast set on the
- * solar panels in the Energy dashboard. Undefined without one, while it loads and
- * after a failure. Every caller shares one request.
+ * solar panels in the Energy dashboard. Undefined without one and while it loads.
+ * Every caller shares one request.
  */
 export function useSolarForecast(): SolarForecast | undefined {
   const connection = useConnection();
-  const preferences = useEnergyPreferences();
-  return useObservable(preferences ? forecastOf(connection, preferences) : noForecast);
+  const entries = forecastEntries(useEnergyPreferences() ?? noPreferences);
+  const { data } = useQuery({
+    ...polled(forecastInterval),
+    queryKey: ["solar-forecast", useToday(), entries],
+    queryFn: () => fetchForecast(connection, entries),
+    enabled: entries.length > 0,
+  });
+  return data;
 }
 
 /** For example "14 kWh expected tomorrow". */

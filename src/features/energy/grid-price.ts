@@ -1,7 +1,8 @@
-import { getConfig, type Connection, type HassEntities } from "home-assistant-js-websocket";
+import { useQuery } from "@tanstack/react-query";
+import { getConfig, type HassEntities } from "home-assistant-js-websocket";
+import { minute } from "@/lib/clock";
 import { useConnection, useHassValue } from "@/lib/hass/hooks";
-import { useObservable } from "@/lib/observable";
-import { Polled } from "@/lib/polled";
+import { polled } from "@/lib/hass/queries";
 import type { EnergyPreferences, EnergySource } from "./energy-preferences";
 
 /** Per kWh, in `currency`. */
@@ -66,15 +67,13 @@ function pricePerKwh(states: HassEntities, entityId: string): number | undefined
   return unit.endsWith("/Wh") ? price * 1000 : price;
 }
 
-const hour = 60 * 60 * 1000;
-const currencies = new WeakMap<Connection, Polled<string>>();
-
 /** The currency set in Home Assistant, read once an hour while it is shown. */
 function useCurrency(): string | undefined {
   const connection = useConnection();
-  const store =
-    currencies.get(connection) ??
-    new Polled(connection, () => getConfig(connection).then(({ currency }) => currency), hour);
-  currencies.set(connection, store);
-  return useObservable(store);
+  const { data } = useQuery({
+    ...polled(60 * minute),
+    queryKey: ["currency"],
+    queryFn: async () => (await getConfig(connection)).currency,
+  });
+  return data;
 }

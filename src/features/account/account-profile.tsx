@@ -1,13 +1,15 @@
 import { UserIcon } from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
 import { Avatar, AvatarFallback } from "@ui-sdk/react/avatar";
 import { getUser } from "home-assistant-js-websocket";
-import { useHassUrl } from "@/lib/hass/hooks";
-import { useRequest } from "./use-request";
+import { useConnection, useHassUrl } from "@/lib/hass/hooks";
 
 /** Who is signed in, and to which Home Assistant. */
 export function AccountProfile() {
   const address = useHassUrl();
-  const name = useRequest(getUser)?.name;
+  const connection = useConnection();
+  const { data: user } = useQuery({ queryKey: ["user"], queryFn: () => getUser(connection) });
+  const name = user?.name;
 
   return (
     <div className="flex items-center gap-4">

@@ -17,7 +17,7 @@ import { useState } from "react";
 import { IconButton } from "@/components/icon-button";
 import { useHassValue } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
-import { wait } from "@/lib/wait";
+import { useRequested } from "@/lib/use-requested";
 import {
   MediaFeature,
   useEntityState,
@@ -94,9 +94,6 @@ export function TransportControls({ entityId }: { entityId: string }) {
   );
 }
 
-/** Players report the new volume a little after the service ends. */
-const reportMilliseconds = 1500;
-
 /** The volume slider with the mute button on its left. Renders nothing without a volume to set. */
 export function VolumeControl({ entityId }: { entityId: string }) {
   const level = useNumberAttribute(entityId, "volume_level");
@@ -104,22 +101,19 @@ export function VolumeControl({ entityId }: { entityId: string }) {
   const canSet = useSupports(entityId, MediaFeature.volumeSet);
   const canMute = useSupports(entityId, MediaFeature.volumeMute);
   const callService = useMediaService();
-  /** What the slider was moved to, shown until the player reports it. */
-  const [moved, setMoved] = useState<number>();
+  const [volume, setVolume] = useRequested(Math.round((level ?? 0) * 100), (percent) =>
+    callService("media_player", "volume_set", entityId, { volume_level: percent / 100 }),
+  );
+  /** Where the slider is while a finger moves it. */
+  const [dragged, setDragged] = useState<number>();
 
   if (!canSet || level === undefined) {
     return null;
   }
 
-  const commit = async (percent: number) => {
-    setMoved(percent);
-    const sent = await callService("media_player", "volume_set", entityId, {
-      volume_level: percent / 100,
-    });
-    if (sent) {
-      await wait(reportMilliseconds);
-    }
-    setMoved((latest) => (latest === percent ? undefined : latest));
+  const commit = (percent: number) => {
+    setVolume(percent);
+    setDragged(undefined);
   };
 
   const MuteIcon = muted ? SpeakerSimpleSlashIcon : SpeakerSimpleHighIcon;
@@ -142,13 +136,13 @@ export function VolumeControl({ entityId }: { entityId: string }) {
         <MuteIcon weight="fill" className="size-6 shrink-0 text-ink-muted" aria-hidden="true" />
       )}
       <Slider
-        value={moved ?? Math.round(level * 100)}
+        value={dragged ?? volume}
         min={0}
         max={100}
         step={1}
         format={(value) => `${value}%`}
-        onValueChange={(value) => setMoved(typeof value === "number" ? value : value[0])}
-        onValueCommit={(value) => void commit(typeof value === "number" ? value : (value[0] ?? 0))}
+        onValueChange={(value) => setDragged(typeof value === "number" ? value : value[0])}
+        onValueCommit={(value) => commit(typeof value === "number" ? value : (value[0] ?? 0))}
         className="min-w-0 flex-1"
       >
         <SliderControl className="flex h-11 items-center">

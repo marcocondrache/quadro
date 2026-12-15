@@ -1,5 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
 import type { Connection } from "home-assistant-js-websocket";
-import { useEffect, useState } from "react";
 import { useConnection } from "@/lib/hass/hooks";
 import { controlsSettings } from "./controls-settings";
 import type { GateName } from "./gates";
@@ -71,30 +71,12 @@ async function fetchPresses(connection: Connection): Promise<GatePress[]> {
     .sort((first, second) => second.time - first.time);
 }
 
-/** Read once per visit. Undefined until Home Assistant answers. */
+/** Read on every visit. Undefined until Home Assistant answers. */
 export function useGateHistory(): GatePress[] | "failed" | undefined {
   const connection = useConnection();
-  const [history, setHistory] = useState<GatePress[] | "failed">();
-
-  useEffect(() => {
-    let stale = false;
-    fetchPresses(connection).then(
-      (presses) => {
-        if (!stale) {
-          setHistory(presses);
-        }
-      },
-      (error: unknown) => {
-        console.error("Could not read the logbook", error);
-        if (!stale) {
-          setHistory("failed");
-        }
-      },
-    );
-    return () => {
-      stale = true;
-    };
-  }, [connection]);
-
-  return history;
+  const { data, isError } = useQuery({
+    queryKey: ["gate-history"],
+    queryFn: () => fetchPresses(connection),
+  });
+  return isError ? "failed" : data;
 }

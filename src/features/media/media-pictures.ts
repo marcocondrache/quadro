@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { useConnection, useHassUrl } from "@/lib/hass/hooks";
 import { useStringAttribute } from "./media-entity";
 
@@ -27,37 +27,25 @@ const signedSeconds = 60 * 60;
 export function useSignedPicture(path: string | undefined): string | undefined {
   const connection = useConnection();
   const hassUrl = useHassUrl();
-  const [signed, setSigned] = useState<{ path: string; url: string }>();
+  const { data: signed } = useQuery({
+    queryKey: ["signed-path", path],
+    queryFn:
+      path === undefined || isAbsolute(path)
+        ? skipToken
+        : () =>
+            connection.sendMessagePromise<{ path: string }>({
+              type: "auth/sign_path",
+              path,
+              expires: signedSeconds,
+            }),
+    // A new signature would load the same picture again, and an old one expires: each
+    // lasts as long as what shows it.
+    staleTime: Infinity,
+    gcTime: 0,
+  });
 
-  useEffect(() => {
-    if (path === undefined || isAbsolute(path)) {
-      return;
-    }
-    let current = true;
-    connection
-      .sendMessagePromise<{ path: string }>({
-        type: "auth/sign_path",
-        path,
-        expires: signedSeconds,
-      })
-      .then(
-        (answer) => {
-          if (current) {
-            setSigned({ path, url: onHass(hassUrl, answer.path) });
-          }
-        },
-        (error: unknown) => console.error("Could not sign the path of a picture", error),
-      );
-    return () => {
-      current = false;
-    };
-  }, [connection, hassUrl, path]);
-
-  if (path === undefined) {
-    return undefined;
-  }
-  if (isAbsolute(path)) {
+  if (path !== undefined && isAbsolute(path)) {
     return path;
   }
-  return signed?.path === path ? signed.url : undefined;
+  return signed && onHass(hassUrl, signed.path);
 }

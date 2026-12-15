@@ -1,5 +1,5 @@
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { Connection } from "home-assistant-js-websocket";
-import { useEffect, useState } from "react";
 import { useConnection } from "@/lib/hass/hooks";
 
 export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
@@ -152,28 +152,21 @@ async function fetchTimetable(
 
 export type Timetables = ReadonlyMap<string, Timetable | undefined>;
 
-/**
- * The timetable of each automation, read once per visit. Undefined until all
- * have answered. `entityIds` is a comma separated list, stable between renders.
- */
-export function useTimetables(entityIds: string): Timetables | undefined {
+async function fetchTimetables(connection: Connection, entityIds: string[]): Promise<Timetables> {
+  return new Map(
+    await Promise.all(
+      entityIds.map(async (id) => [id, await fetchTimetable(connection, id)] as const),
+    ),
+  );
+}
+
+/** The timetable of each automation, read on every visit. Undefined until all have answered. */
+export function useTimetables(entityIds: string[]): Timetables | undefined {
   const connection = useConnection();
-  const [timetables, setTimetables] = useState<Timetables>();
-
-  useEffect(() => {
-    let stale = false;
-    const ids = entityIds === "" ? [] : entityIds.split(",");
-    void Promise.all(
-      ids.map(async (id) => [id, await fetchTimetable(connection, id)] as const),
-    ).then((entries) => {
-      if (!stale) {
-        setTimetables(new Map(entries));
-      }
-    });
-    return () => {
-      stale = true;
-    };
-  }, [connection, entityIds]);
-
-  return timetables;
+  const { data } = useQuery({
+    queryKey: ["timetables", entityIds],
+    queryFn: () => fetchTimetables(connection, entityIds),
+    placeholderData: keepPreviousData,
+  });
+  return data;
 }

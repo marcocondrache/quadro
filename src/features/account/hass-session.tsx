@@ -1,5 +1,6 @@
 "use client";
 
+import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type Auth, ERR_INVALID_AUTH } from "home-assistant-js-websocket";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
@@ -12,6 +13,7 @@ import {
 } from "@/lib/hass/auth";
 import { connectHass } from "@/lib/hass/connect";
 import { HassProvider } from "@/lib/hass/context";
+import { createQueryClient } from "@/lib/hass/queries";
 import type { HassStore } from "@/lib/hass/store";
 import { locale } from "@/lib/i18n";
 import { SignIn } from "./sign-in";
@@ -20,7 +22,7 @@ import { Unreachable } from "./unreachable";
 type Session =
   | { status: "signed-out"; problem?: SignInProblem; configuredUrl?: string }
   | { status: "unreachable"; hassUrl: string }
-  | { status: "connected"; store: HassStore; configuredUrl?: string };
+  | { status: "connected"; store: HassStore; queryClient: QueryClient; configuredUrl?: string };
 
 function expired(configuredUrl: string | undefined): Session {
   return { status: "signed-out", problem: "expired", configuredUrl };
@@ -37,7 +39,9 @@ async function openSession(): Promise<Session> {
   }
 
   try {
-    return { status: "connected", store: await connectHass(auth), configuredUrl };
+    const store = await connectHass(auth);
+    const queryClient = createQueryClient(store.connection);
+    return { status: "connected", store, queryClient, configuredUrl };
   } catch (error) {
     if (error === ERR_INVALID_AUTH) {
       forgetSignIn();
@@ -97,6 +101,10 @@ export function HassSession({ children }: { children: ReactNode }) {
     case "unreachable":
       return <Unreachable hassUrl={session.hassUrl} />;
     case "connected":
-      return <HassProvider value={session.store}>{children}</HassProvider>;
+      return (
+        <HassProvider value={session.store}>
+          <QueryClientProvider client={session.queryClient}>{children}</QueryClientProvider>
+        </HassProvider>
+      );
   }
 }

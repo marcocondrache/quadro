@@ -167,10 +167,10 @@ interface TemperatureSummaryProps {
 /** The condition and today's range, or the condition the daily forecast gives a later day. */
 function TemperatureSummary({ condition, day, now }: TemperatureSummaryProps) {
   const range = useForecastValue("daily", (days) =>
-    day === undefined && days ? todayRange(days, now) : undefined,
+    day === undefined ? todayRange(days, now) : undefined,
   );
   const dayCondition = useForecastValue("daily", (days) =>
-    day === undefined ? undefined : days?.find((entry) => sameDay(startOf(entry), day))?.condition,
+    day === undefined ? undefined : days.find((entry) => sameDay(startOf(entry), day))?.condition,
   );
   return <Summary condition={day === undefined ? condition : dayCondition} text={range} />;
 }

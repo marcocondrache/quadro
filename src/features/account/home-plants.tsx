@@ -1,15 +1,20 @@
+import { useQuery } from "@tanstack/react-query";
 import { Section } from "@/components/section";
+import { useConnection } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
 import { HeatPumpCard } from "./heat-pump-card";
 import { PlantCard, type PlantReading } from "./plant-card";
 import { fetchRegistries, plantDevices, type Device } from "./plant-devices";
-import { useRequest } from "./use-request";
 import { useUsedEntities } from "./used-entities";
 
 /** "My systems": what Home Assistant knows about the devices quadro reads. */
 export function HomePlants() {
   const used = useUsedEntities();
-  const registries = useRequest(fetchRegistries);
+  const connection = useConnection();
+  const { data: registries } = useQuery({
+    queryKey: ["registries"],
+    queryFn: () => fetchRegistries(connection),
+  });
   const found = registries ? plantDevices(used, registries) : [];
   const energy = found.filter(({ plant }) => plant === "energy");
   const others = found.filter(({ plant }) => plant !== "energy");

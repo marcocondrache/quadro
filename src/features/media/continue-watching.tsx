@@ -1,7 +1,7 @@
 import { FilmStripIcon } from "@phosphor-icons/react";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { Button } from "@ui-sdk/react/button";
 import type { Connection } from "home-assistant-js-websocket";
-import { useEffect, useState } from "react";
 import { useConnection, useHassValue } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
 import { useMediaService } from "./media-entity";
@@ -79,27 +79,11 @@ function usePlexClient(player: MediaPlayer): string | undefined {
 /** Undefined until Home Assistant answers, and when the On Deck can't be found. */
 function useOnDeck(entityId: string | undefined): BrowsedMedia[] | undefined {
   const connection = useConnection();
-  const [found, setFound] = useState<{ entityId: string; items: BrowsedMedia[] }>();
-
-  useEffect(() => {
-    if (!entityId) {
-      return;
-    }
-    let current = true;
-    findOnDeck(connection, entityId).then(
-      (items) => {
-        if (current) {
-          setFound({ entityId, items });
-        }
-      },
-      (error: unknown) => console.error("Could not browse Plex", error),
-    );
-    return () => {
-      current = false;
-    };
-  }, [connection, entityId]);
-
-  return found && found.entityId === entityId ? found.items : undefined;
+  const { data } = useQuery({
+    queryKey: ["on-deck", entityId],
+    queryFn: entityId ? () => findOnDeck(connection, entityId) : skipToken,
+  });
+  return data;
 }
 
 function browse(connection: Connection, entityId: string, media?: BrowsedMedia) {

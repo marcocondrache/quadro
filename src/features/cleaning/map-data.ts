@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { keepPreviousData, skipToken, useQuery } from "@tanstack/react-query";
 import { useEntityPicture } from "@/features/media/media-pictures";
 import type { MapData } from "./floor-plan";
 
@@ -18,26 +18,20 @@ export function useMapData(
   version: string | undefined,
   cache: RequestCache = "default",
 ): MapAnswer {
-  const [answer, setAnswer] = useState<MapAnswer>();
-
-  const ask = useEffectEvent((signal: AbortSignal) =>
-    url === undefined ? Promise.resolve(null) : fetchMap(url, cache, signal),
-  );
-
-  useEffect(() => {
-    if (version === undefined) {
-      return;
-    }
-    const asking = new AbortController();
-    void ask(asking.signal).then((map) => {
-      if (!asking.signal.aborted) {
-        setAnswer(map);
-      }
-    });
-    return () => asking.abort();
-  }, [version]);
-
-  return answer;
+  const { data } = useQuery({
+    queryKey: ["map", url && new URL(url).pathname, version],
+    queryFn:
+      url === undefined || version === undefined
+        ? skipToken
+        : ({ signal }) => fetchMap(url, cache, signal),
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+    // A cleaning brings a new map every few seconds. The browser keeps those worth keeping.
+    gcTime: 0,
+    // It comes over HTTP, so it doesn't wait for the websocket.
+    networkMode: "always",
+  });
+  return data;
 }
 
 async function fetchMap(

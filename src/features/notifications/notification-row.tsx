@@ -1,6 +1,6 @@
 import { XIcon } from "@phosphor-icons/react";
+import { useMutation } from "@tanstack/react-query";
 import { callService } from "home-assistant-js-websocket";
-import { useState } from "react";
 import { IconButton } from "@/components/icon-button";
 import { Leaving, leaveMilliseconds } from "@/components/leaving";
 import { formatDay, formatTime } from "@/lib/format";
@@ -19,22 +19,16 @@ export function NotificationRow({ notification, now }: NotificationRowProps) {
   const { notification_id: id, title, message, created_at: createdAt } = notification;
   const heading = title || t({ en: "Notification", it: "Notifica" });
 
-  const [dismissed, setDismissed] = useState(false);
-
-  const dismiss = async () => {
-    setDismissed(true);
-    // The subscription takes the row away as soon as Home Assistant knows, which would cut its exit short.
-    await wait(leaveMilliseconds);
-    try {
+  const dismissal = useMutation({
+    mutationFn: async () => {
+      // The subscription takes the row away as soon as Home Assistant knows, which would cut its exit short.
+      await wait(leaveMilliseconds);
       await callService(connection, "persistent_notification", "dismiss", { notification_id: id });
-    } catch (error) {
-      console.error("Could not dismiss a notification", error);
-      setDismissed(false);
-    }
-  };
+    },
+  });
 
   return (
-    <Leaving leaving={dismissed}>
+    <Leaving leaving={dismissal.isPending || dismissal.isSuccess}>
       <div className="flex items-start gap-2 py-3">
         <div className="min-w-0 flex-1 wrap-anywhere">
           <div className="flex items-baseline justify-between gap-3">
@@ -47,7 +41,7 @@ export function NotificationRow({ notification, now }: NotificationRowProps) {
         </div>
         <IconButton
           aria-label={t({ en: `Dismiss: ${heading}`, it: `Chiudi: ${heading}` })}
-          onClick={() => void dismiss()}
+          onClick={() => dismissal.mutate()}
           className="-mt-2.5 -mr-2.5"
         >
           <XIcon className="size-5 text-ink-muted" aria-hidden="true" />

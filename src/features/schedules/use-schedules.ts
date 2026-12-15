@@ -39,7 +39,7 @@ export function useSchedules(): Schedules {
   ) as ScheduleSection[];
   const entityIds = sections.flatMap((section) => section.automations);
 
-  const timetables = useTimetables(entityIds.join(","));
+  const timetables = useTimetables(entityIds);
   const readState = useTimeEntities(timetables);
   const sun = useSunTimes();
   const switchedOn = useHassValue((state) =>
