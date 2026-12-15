@@ -39,7 +39,7 @@ export function restoreAuth(configuredUrl?: string): Promise<Auth> {
 
 /**
  * The address of Home Assistant in `/config.json`, as `{ "hassUrl": "…" }`.
- * A container that mounts the file signs everyone in there, without asking.
+ * A deployment with the file signs everyone in there, without asking.
  */
 export async function configuredHassUrl(): Promise<string | undefined> {
   const response = await fetch("/config.json").catch(() => undefined);
@@ -53,6 +53,17 @@ export async function configuredHassUrl(): Promise<string | undefined> {
     return undefined;
   }
   return new URL(hassUrl).origin;
+}
+
+// A page on https can't open an http websocket, except to the machine itself.
+export function isInsecure(hassUrl: string): boolean {
+  const { protocol, hostname } = new URL(hassUrl);
+  return location.protocol === "https:" && protocol === "http:" && hostname !== "localhost";
+}
+
+/** Whether Home Assistant's login page just sent the browser back here. */
+export function isBackFromLogin(): boolean {
+  return new URLSearchParams(location.search).has("auth_callback");
 }
 
 /** Leaves for Home Assistant's login page, which comes back to this page. */

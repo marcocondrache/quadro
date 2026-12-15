@@ -5,7 +5,14 @@ import { forgetSignIn } from "@/lib/hass/auth";
 import { t } from "@/lib/i18n";
 
 /** Keeps the sign-in: Home Assistant may only be restarting, or the phone offline. */
-export function Unreachable({ hassUrl }: { hassUrl: string }) {
+export function Unreachable({
+  hassUrl,
+  canChangeAddress,
+}: {
+  hassUrl: string;
+  /** False when the deployment chooses the address. */
+  canChangeAddress: boolean;
+}) {
   function signInElsewhere() {
     forgetSignIn();
     location.reload();
@@ -26,12 +33,14 @@ export function Unreachable({ hassUrl }: { hassUrl: string }) {
         <Button data-variant="solid" onClick={() => location.reload()} className="h-12">
           {t({ en: "Try again", it: "Riprova" })}
         </Button>
-        <Button
-          onClick={signInElsewhere}
-          className="h-12 border-2 border-line bg-transparent hover:bg-raised"
-        >
-          {t({ en: "Sign in with another address", it: "Accedi con un altro indirizzo" })}
-        </Button>
+        {canChangeAddress && (
+          <Button
+            onClick={signInElsewhere}
+            className="h-12 border-2 border-line bg-transparent hover:bg-raised"
+          >
+            {t({ en: "Sign in with another address", it: "Accedi con un altro indirizzo" })}
+          </Button>
+        )}
       </div>
     </section>
   );

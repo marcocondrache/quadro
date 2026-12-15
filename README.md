@@ -130,8 +130,8 @@ the home screen looks for a release whenever it comes back to the front, and
 reloads into it the next time it goes to the background.
 
 To sign everyone in to one Home Assistant, mount a `config.json` with its address
-next to the pages. The sign-in then shows that address instead of asking for one,
-and a sign-in saved for another address is set aside:
+next to the pages. Quadro then never asks for an address: it opens the login of that
+Home Assistant directly, and sets aside a sign-in saved for another one:
 
 ```json
 { "hassUrl": "https://homeassistant.example.com" }

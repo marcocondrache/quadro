@@ -4,7 +4,7 @@ import { Button } from "@ui-sdk/react/button";
 import { Field, FieldError, FieldLabel } from "@ui-sdk/react/field";
 import { Input } from "@ui-sdk/react/input";
 import { type FormEvent, useState } from "react";
-import { lastHassUrl, signIn, type SignInProblem } from "@/lib/hass/auth";
+import { isInsecure, lastHassUrl, signIn, type SignInProblem } from "@/lib/hass/auth";
 import { t } from "@/lib/i18n";
 
 function problemMessage(problem: SignInProblem): string {
@@ -28,15 +28,10 @@ function problemMessage(problem: SignInProblem): string {
 }
 
 /** The origin of the address typed, with https when it has no scheme. */
-function parseHassUrl(text: string): URL | undefined {
+function parseHassUrl(text: string): string | undefined {
   const trimmed = text.trim();
   const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-  return URL.canParse(withScheme) ? new URL(withScheme) : undefined;
-}
-
-// A page on https can't open an http websocket, except to the machine itself.
-function isInsecure(url: URL): boolean {
-  return location.protocol === "https:" && url.protocol === "http:" && url.hostname !== "localhost";
+  return URL.canParse(withScheme) ? new URL(withScheme).origin : undefined;
 }
 
 export function SignIn({
@@ -44,12 +39,14 @@ export function SignIn({
   configuredUrl,
 }: {
   problem?: SignInProblem;
-  /** The address the deployment signs in to, which then isn't asked for. */
+  /** The address the deployment signs in to, shown here only when that had a problem. */
   configuredUrl?: string;
 }) {
   const [address, setAddress] = useState(lastHassUrl);
   const [error, setError] = useState<string>();
   const [leaving, setLeaving] = useState(false);
+  // Only whoever deploys quadro can fix the address it is configured with.
+  const stuck = configuredUrl !== undefined && problem === "insecure";
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -66,7 +63,7 @@ export function SignIn({
       setError(problemMessage("insecure"));
     } else {
       setLeaving(true);
-      void signIn(url.origin);
+      void signIn(url);
     }
   }
 
@@ -93,11 +90,6 @@ export function SignIn({
               {t({ en: "Home Assistant address", it: "Indirizzo di Home Assistant" })}
             </p>
             <p className="text-row break-all">{configuredUrl}</p>
-            {error && (
-              <p role="alert" className="text-detail text-danger">
-                {error}
-              </p>
-            )}
           </div>
         ) : (
           <Field name="hass-url" invalid={error ? true : undefined} className="gap-2">
@@ -127,7 +119,7 @@ export function SignIn({
             {error && <FieldError match>{error}</FieldError>}
           </Field>
         )}
-        <Button type="submit" data-variant="solid" disabled={leaving} className="h-12">
+        <Button type="submit" data-variant="solid" disabled={leaving || stuck} className="h-12">
           {leaving
             ? t({ en: "Opening Home Assistant…", it: "Apro Home Assistant…" })
             : t({ en: "Continue", it: "Continua" })}

@@ -7,7 +7,10 @@ import { type ReactNode, useEffect, useState } from "react";
 import {
   configuredHassUrl,
   forgetSignIn,
+  isBackFromLogin,
+  isInsecure,
   restoreAuth,
+  signIn,
   type SignInProblem,
   signInProblem,
 } from "@/lib/hass/auth";
@@ -21,11 +24,24 @@ import { Unreachable } from "./unreachable";
 
 type Session =
   | { status: "signed-out"; problem?: SignInProblem; configuredUrl?: string }
-  | { status: "unreachable"; hassUrl: string }
+  | { status: "leaving" }
+  | { status: "unreachable"; hassUrl: string; configuredUrl?: string }
   | { status: "connected"; store: HassStore; queryClient: QueryClient; configuredUrl?: string };
 
-function expired(configuredUrl: string | undefined): Session {
-  return { status: "signed-out", problem: "expired", configuredUrl };
+/** Asks to sign in, or leaves at once for the login page of the configured address. */
+function signedOut(configuredUrl?: string, problem?: SignInProblem): Session {
+  if (!configuredUrl) {
+    return { status: "signed-out", problem };
+  }
+  if (isInsecure(configuredUrl)) {
+    return { status: "signed-out", problem: "insecure", configuredUrl };
+  }
+  // The login page may send back at once, so leaving again on a problem could loop.
+  if (isBackFromLogin()) {
+    return { status: "signed-out", problem, configuredUrl };
+  }
+  void signIn(configuredUrl);
+  return { status: "leaving" };
 }
 
 async function openSession(): Promise<Session> {
@@ -35,7 +51,7 @@ async function openSession(): Promise<Session> {
   try {
     auth = await restoreAuth(configuredUrl);
   } catch (error) {
-    return { status: "signed-out", problem: signInProblem(error), configuredUrl };
+    return signedOut(configuredUrl, signInProblem(error));
   }
 
   try {
@@ -45,9 +61,9 @@ async function openSession(): Promise<Session> {
   } catch (error) {
     if (error === ERR_INVALID_AUTH) {
       forgetSignIn();
-      return expired(configuredUrl);
+      return signedOut(configuredUrl, "expired");
     }
-    return { status: "unreachable", hassUrl: auth.data.hassUrl };
+    return { status: "unreachable", hassUrl: auth.data.hassUrl, configuredUrl };
   }
 }
 
@@ -69,7 +85,7 @@ export function HassSession({ children }: { children: ReactNode }) {
     opening ??= openSession();
     void opening.then((opened) => {
       setSession(opened);
-      if (new URLSearchParams(location.search).has("auth_callback")) {
+      if (isBackFromLogin()) {
         router.replace(location.pathname);
       }
     });
@@ -87,7 +103,7 @@ export function HassSession({ children }: { children: ReactNode }) {
     const signOutExpired = (_: unknown, error: unknown) => {
       if (error === ERR_INVALID_AUTH) {
         forgetSignIn();
-        setSession(expired(configuredUrl));
+        setSession(signedOut(configuredUrl, "expired"));
       }
     };
     connection.addEventListener("reconnect-error", signOutExpired);
@@ -96,11 +112,12 @@ export function HassSession({ children }: { children: ReactNode }) {
 
   switch (session?.status) {
     case undefined:
+    case "leaving":
       return null;
     case "signed-out":
       return <SignIn problem={session.problem} configuredUrl={session.configuredUrl} />;
     case "unreachable":
-      return <Unreachable hassUrl={session.hassUrl} />;
+      return <Unreachable hassUrl={session.hassUrl} canChangeAddress={!session.configuredUrl} />;
     case "connected":
       return (
         <HassProvider value={session.store}>
