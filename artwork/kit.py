@@ -547,6 +547,9 @@ class Layout:
     def path(self, points):
         return [self.project(point) for point in points]
 
+    def paths(self, paths):
+        return [self.path(points) for points in paths]
+
     def width_at(self, metres, view):
         """How wide something is at the distance the view looks at."""
         camera = bpy.context.scene.camera.data

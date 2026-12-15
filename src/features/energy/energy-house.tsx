@@ -1,10 +1,10 @@
 import layout from "@/assets/energy-house.json";
 import dayHouse from "@/assets/energy-house-day.webp";
 import nightHouse from "@/assets/energy-house-night.webp";
-import { FlowLine } from "@/features/house/flow-line";
 import { HouseScene, type Frames } from "@/features/house/house-scene";
 import { useEntity } from "@/lib/hass/hooks";
 import { usePower } from "@/lib/hass/power";
+import { EnergyCable } from "./energy-cable";
 import { EnergyCallout } from "./energy-callout";
 import { useEnergyEntities, type EnergyNode } from "./energy-entities";
 import { energyFlows } from "./energy-flows";
@@ -34,21 +34,13 @@ export function EnergyHouse() {
       nightImage={nightHouse.src}
       artwork={layout}
       frames={frames}
-      lines={nodes.map((node) => {
-        const flow = flows[node];
-        return (
-          flow && (
-            <FlowLine
-              key={node}
-              points={layout.cables[node]}
-              width={layout.cableWidth}
-              color={flow.color}
-              reversed={flow.reversed}
-              fadeStart={node === "grid"}
-            />
-          )
-        );
-      })}
+      lines={
+        <>
+          {nodes.map((node) => (
+            <EnergyCable key={node} node={node} flow={flows[node]} />
+          ))}
+        </>
+      }
     >
       <EnergyCallout node="solar" watts={power.solar} />
       <EnergyCallout node="home" watts={power.home} />

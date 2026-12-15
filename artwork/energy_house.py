@@ -59,16 +59,22 @@ def home_conduit(height):
     return [rail(INVERTER_RIGHT, height), rail(HOUSE_ENTRY, height), (HOUSE_ENTRY, 0.04, height)]
 
 
-# The corners of each cable, listed in the direction the energy usually flows.
+def battery_conduit(height):
+    return [rail(BATTERY_END, height), rail(INVERTER_LEFT, height)]
+
+
+# The corners of every conduit of each cable, listed in the direction the energy usually flows.
 CABLES = {
-    "solar": [rail(INVERTER_X, 2.62), rail(INVERTER_X, INVERTER_TOP)],
-    "battery": [rail(BATTERY_END, LOWER), rail(INVERTER_LEFT, LOWER)],
-    "home": home_conduit(UPPER),
+    "solar": [[rail(INVERTER_X, 2.62), rail(INVERTER_X, INVERTER_TOP)]],
+    "battery": [battery_conduit(UPPER), battery_conduit(LOWER)],
+    "home": [home_conduit(UPPER), home_conduit(LOWER)],
     "grid": [
-        (7.6, -4.6, CABLE_RADIUS),
-        (INVERTER_X, -0.35, CABLE_RADIUS),
-        rail(INVERTER_X, 0.30),
-        rail(INVERTER_X, INVERTER_BASE),
+        [
+            (7.6, -4.6, CABLE_RADIUS),
+            (INVERTER_X, -0.35, CABLE_RADIUS),
+            rail(INVERTER_X, 0.30),
+            rail(INVERTER_X, INVERTER_BASE),
+        ]
     ],
 }
 
@@ -117,7 +123,7 @@ def cable_material():
     split = nodes.new("ShaderNodeSeparateXYZ")
     links.new(position.outputs["Position"], split.inputs[0])
     fade = nodes.new("ShaderNodeMapRange")
-    fade.inputs["From Min"].default_value = CABLES["grid"][0][1]
+    fade.inputs["From Min"].default_value = CABLES["grid"][0][0][1]
     fade.inputs["From Max"].default_value = -2.2
     links.new(split.outputs["Y"], fade.inputs["Value"])
     links.new(fade.outputs[0], nodes["Principled BSDF"].inputs["Alpha"])
@@ -126,20 +132,20 @@ def cable_material():
 
 def build_cables():
     mat = cable_material()
-    for name, corners in CABLES.items():
-        add_tube(name, rounded(corners), CABLE_RADIUS, mat)
-    add_tube("Battery return", [rail(BATTERY_END, UPPER), rail(INVERTER_LEFT, UPPER)], CABLE_RADIUS, mat)
-    add_tube("Home return", rounded(home_conduit(LOWER)), CABLE_RADIUS, mat)
+    for name, conduits in CABLES.items():
+        for corners in conduits:
+            add_tube(name, rounded(corners), CABLE_RADIUS, mat)
 
 
 def visible_cables():
     # The SVG sits above the render. Start each outgoing line where it clears the cover.
     camera = bpy.context.scene.camera.location
-    cables = {name: rounded(corners) for name, corners in CABLES.items()}
+    cables = {name: [rounded(corners) for corners in conduits] for name, conduits in CABLES.items()}
     for name, face in (("battery", BATTERY_FACE), ("home", INVERTER_FACE)):
-        edge, _, height = cables[name][0]
-        hidden = (edge - camera.x) * (CABLE_DEPTH - face) / (face - camera.y)
-        cables[name][0] = rail(edge + hidden, height)
+        for conduit in cables[name]:
+            edge, _, height = conduit[0]
+            hidden = (edge - camera.x) * (CABLE_DEPTH - face) / (face - camera.y)
+            conduit[0] = rail(edge + hidden, height)
     return cables
 
 
@@ -163,5 +169,5 @@ if __name__ == "__main__":
     layout.write(
         cableWidth=layout.width_at(2 * CABLE_RADIUS, VIEWS[args.view]),
         devices={name: layout.project(point) for name, point in DEVICES.items()},
-        cables={name: layout.path(points) for name, points in visible_cables().items()},
+        cables={name: layout.paths(conduits) for name, conduits in visible_cables().items()},
     )
