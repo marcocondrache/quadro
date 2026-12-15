@@ -30,7 +30,7 @@ export function CleaningHistory() {
   }
 
   return (
-    <div className="mt-2 grid gap-x-10 gap-y-3 [--plan-height:clamp(14rem,40svh,30rem)] @2xl:grid-cols-[minmax(0,1fr)_22rem] md:mt-5 md:gap-y-6 md:[--plan-height:clamp(24rem,calc(100svh-12rem),42rem)]">
+    <div className="mt-2 grid gap-x-10 gap-y-3 [--plan-height:clamp(16rem,46svh,30rem)] @2xl:grid-cols-[minmax(0,1fr)_22rem] md:mt-5 md:gap-y-6 md:[--plan-height:clamp(24rem,calc(100svh-12rem),42rem)]">
       {/* Stays in sight while the list scrolls, as a tap there changes it. */}
       <div className="sticky top-0 z-10 -mx-7 self-start bg-canvas px-7 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 md:top-4 md:mx-0 md:p-0">
         <CleaningMap key={shown.id} cleaning={shown} />

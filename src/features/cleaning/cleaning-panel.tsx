@@ -25,7 +25,8 @@ import { roomLabel, useChosenRooms, useFloors, useRobotFloor, useRooms } from ".
 /** What the robot will do on the floor being looked at, or how far it got with what it is doing. */
 export function CleaningPanel({ floor }: { floor: Floor }) {
   return (
-    <Card label="Robot">
+    // The rim keeps the lines of the map off the card where it lies over them.
+    <Card label="Robot" className="ring-4 ring-canvas @2xl:ring-0">
       <RobotProblems />
       <PanelContent floor={floor} />
     </Card>
@@ -75,13 +76,19 @@ interface PanelTextProps {
   title: string;
   detail: string;
   trailing?: ReactNode;
+  /** One line where the map is above, so it gets the room. A detail that doesn't fit is left out. */
+  brief?: boolean;
 }
 
-function PanelText({ title, detail, trailing }: PanelTextProps) {
+function PanelText({ title, detail, trailing, brief = false }: PanelTextProps) {
   return (
-    <div className="flex min-h-12 items-start justify-between gap-3">
-      <div className="min-w-0">
-        <h2 className="text-row text-balance">{title}</h2>
+    <div
+      className={`flex justify-between gap-3 @2xl:min-h-12 @2xl:items-start ${brief ? "items-center" : "items-start"}`}
+    >
+      <div
+        className={`min-w-0 ${brief ? "@max-2xl:flex @max-2xl:h-[1.625rem] @max-2xl:flex-wrap @max-2xl:items-baseline @max-2xl:gap-x-2 @max-2xl:overflow-hidden" : ""}`}
+      >
+        <h2 className={`text-row text-balance ${brief ? "@max-2xl:truncate" : ""}`}>{title}</h2>
         <p className="text-detail text-ink-muted tabular-nums">{detail}</p>
       </div>
       {trailing}
@@ -107,43 +114,44 @@ function NextCleaning({ floor }: { floor: Floor }) {
     <>
       {chosen.length === 0 ? (
         <PanelText
+          brief
           title={t({ en: "Whole floor", it: "Tutto il piano" })}
-          detail={t({
-            en: "Tap the map to choose only some rooms",
-            it: "Tocca la mappa per scegliere solo alcune stanze",
-          })}
+          detail={t({ en: "Tap the rooms you want", it: "Tocca le stanze che vuoi" })}
         />
       ) : (
         <PanelText
+          brief
           title={listRooms(names)}
           detail={t({ en: "Only the rooms you chose", it: "Solo le stanze che hai scelto" })}
           trailing={
             <IconButton
               aria-label={t({ en: "Clean the whole floor", it: "Pulisci tutto il piano" })}
               onClick={clear}
-              className="-mt-2 -mr-2 text-ink-muted"
+              className="-my-2.5 -mr-2 shrink-0 text-ink-muted"
             >
               <XIcon weight="bold" className="size-5" aria-hidden="true" />
             </IconButton>
           }
         />
       )}
-      <ProgramButton />
-      <PanelButtons>
-        {actions.map(({ id, label, run }) => (
-          <PanelButton
-            key={id}
-            primary={id === "start"}
-            onClick={async () => {
-              if ((await run()) && id === "start") {
-                clear();
-              }
-            }}
-          >
-            {label}
-          </PanelButton>
-        ))}
-      </PanelButtons>
+      <div className="mt-3 flex flex-wrap gap-2 @2xl:flex-col @2xl:gap-4">
+        <ProgramButton />
+        <PanelButtons>
+          {actions.map(({ id, label, run }) => (
+            <PanelButton
+              key={id}
+              primary={id === "start"}
+              onClick={async () => {
+                if ((await run()) && id === "start") {
+                  clear();
+                }
+              }}
+            >
+              {label}
+            </PanelButton>
+          ))}
+        </PanelButtons>
+      </div>
     </>
   );
 }
@@ -174,11 +182,12 @@ function CleaningUnderWay() {
   return (
     <>
       <PanelText
+        brief
         title={room ?? t({ en: "At the station", it: "Alla stazione" })}
         detail={metrics}
         trailing={
           percent !== undefined && (
-            <p className="text-title tabular-nums" aria-hidden="true">
+            <p className="text-row tabular-nums @2xl:text-title" aria-hidden="true">
               {formatPercent(percent)}
             </p>
           )
@@ -189,7 +198,7 @@ function CleaningUnderWay() {
           aria-label={t({ en: "Cleaned", it: "Pulito" })}
           value={percent}
           max={100}
-          className="mt-3 h-1.5 rounded-full bg-elevated"
+          className="mt-2 h-1.5 rounded-full bg-elevated @2xl:mt-3"
         />
       )}
       <PlainButtons />
@@ -212,6 +221,7 @@ function OtherFloor({ floor, robotFloor }: OtherFloorProps) {
   return (
     <>
       <PanelText
+        brief
         title={
           there === undefined
             ? t({ en: "The robot is on another floor", it: "Il robot è su un altro piano" })
@@ -222,7 +232,7 @@ function OtherFloor({ floor, robotFloor }: OtherFloorProps) {
           it: "Per pulire qui, prima portalo su questo piano",
         })}
       />
-      <PanelButtons>
+      <PanelButtons className="mt-3 @2xl:mt-4">
         <PanelButton
           onClick={() =>
             callEntityService("select", "select_option", cleaningSettings.floor, {
@@ -240,7 +250,7 @@ function OtherFloor({ floor, robotFloor }: OtherFloorProps) {
 /** What can be asked once a cleaning began. */
 function PlainButtons() {
   return (
-    <PanelButtons>
+    <PanelButtons className="mt-3 @2xl:mt-4">
       {useRobotActions().map(({ id, label, run }) => (
         <PanelButton key={id} primary={id === "resume"} onClick={run}>
           {label}
@@ -250,8 +260,15 @@ function PlainButtons() {
   );
 }
 
-function PanelButtons({ children }: { children: ReactNode }) {
-  return <div className="mt-4 grid auto-cols-fr grid-flow-col gap-2">{children}</div>;
+interface PanelButtonsProps {
+  className?: string;
+  children: ReactNode;
+}
+
+function PanelButtons({ className = "", children }: PanelButtonsProps) {
+  return (
+    <div className={`grid grow auto-cols-fr grid-flow-col gap-2 ${className}`}>{children}</div>
+  );
 }
 
 interface PanelButtonProps {

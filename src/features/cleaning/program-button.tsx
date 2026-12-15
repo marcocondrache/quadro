@@ -2,13 +2,12 @@ import { SlidersHorizontalIcon } from "@phosphor-icons/react";
 import { Button } from "@ui-sdk/react/button";
 import type { HassEntities } from "home-assistant-js-websocket";
 import { lazy, Suspense, useState } from "react";
-import { RowCaret } from "@/components/row";
 import { isAvailable, useHassValue } from "@/lib/hass/hooks";
 import { cleaningSettings, type RobotChoice } from "./cleaning-settings";
 
 const ProgramSheet = lazy(() => import("./program-sheet"));
 
-/** How the next cleaning goes, for example "Vacuum and mop · Routine". Opens what changes it. */
+/** How the next cleaning goes, for example "Vacuum and mop" over "Routine". Opens what changes it. */
 export function ProgramButton() {
   const [open, setOpen] = useState(false);
   const mode = useHassValue(({ states }) => firstKnown(states, cleaningSettings.modes));
@@ -23,18 +22,17 @@ export function ProgramButton() {
       <Button
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="mt-3 h-12 w-full justify-start gap-2.5 rounded-md border-0 bg-canvas/60 px-3 text-detail hover:bg-canvas"
+        className="h-12 grow justify-start gap-2.5 rounded-md border-0 bg-canvas/60 px-3 text-detail hover:bg-canvas"
       >
         <SlidersHorizontalIcon
           weight="fill"
           className="size-5 shrink-0 text-ink-muted"
           aria-hidden="true"
         />
-        <span className="min-w-0 flex-1 truncate text-left">
-          {mode}
-          {program && <span className="text-ink-muted"> · {program}</span>}
+        <span className="min-w-0 text-left">
+          <span className="block truncate">{mode}</span>
+          {program && <span className="block text-label text-ink-muted">{program}</span>}
         </span>
-        <RowCaret />
       </Button>
       {open && (
         <Suspense>
