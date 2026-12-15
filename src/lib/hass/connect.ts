@@ -12,7 +12,8 @@ export async function connectHass(auth: Auth): Promise<HassStore> {
   const connection = await createConnection({ auth });
 
   const store = new HassStore(connection);
-  subscribeEntities(connection, (states) => store.update({ states }));
+  // Home Assistant packs the changes of a moment together: they reach the store as one.
+  subscribeEntities(connection, (states) => store.update({ states }), { batchUpdates: true });
   followVisibility(connection);
 
   return store;
