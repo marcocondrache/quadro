@@ -19,7 +19,10 @@ export default function OverviewPage() {
 
   return (
     <PageTransition>
-      <EnergyHouse />
+      {/* No title above it, so the sky reaches up to the header. */}
+      <div className="-mt-6 md:-mt-4">
+        <EnergyHouse />
+      </div>
       <QuickControls />
       {/* No heading, as Tesla shows none above its charging card. Empty, it takes no space. */}
       <section

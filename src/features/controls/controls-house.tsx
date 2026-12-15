@@ -2,10 +2,15 @@ import layout from "@/assets/controls-house.json";
 import dayHouse from "@/assets/controls-house-day.webp";
 import nightHouse from "@/assets/controls-house-night.webp";
 import { CalloutButton, CalloutLine } from "@/features/house/callout";
-import { HouseScene } from "@/features/house/house-scene";
+import { HouseScene, type Frames } from "@/features/house/house-scene";
 import { t } from "@/lib/i18n";
 import { GateDialog } from "./gate-dialog";
 import { commandLabels, useGate, type Gate, type GateName } from "./gates";
+
+const frames: Frames = {
+  phone: { left: 300, top: 90, width: 1500, height: 1400 },
+  wide: { left: 0, top: 90, width: 2000, height: 1420 },
+};
 
 const callouts = {
   pedestrian: {
@@ -16,7 +21,8 @@ const callouts = {
   driveway: {
     label: t({ en: "Driveway gate", it: "Cancello" }),
     action: t({ en: "Operate", it: "Aziona" }),
-    placement: "below-right",
+    // Over the fence between the gates: on the other side it would run off a phone.
+    placement: "below-left",
   },
 } as const;
 
@@ -29,8 +35,8 @@ export function ControlsHouse() {
     <HouseScene
       dayImage={dayHouse.src}
       nightImage={nightHouse.src}
-      width={layout.width}
-      height={layout.height}
+      artwork={layout}
+      frames={frames}
       lines={
         <>
           {pedestrian.command === "sent" && <GateGlow name="pedestrian" />}
@@ -61,11 +67,13 @@ function GateCallout({ name, gate }: { name: GateName; gate: Gate }) {
       <GateDialog name={name} gate={gate}>
         {(ask) => (
           <CalloutButton placement={placement} disabled={!gate.available} onClick={ask}>
-            <span className="block text-detail md:text-row" aria-live="polite">
+            <span className="block text-detail @2xl:text-row" aria-live="polite">
               {commandLabels[gate.command] ?? action}
             </span>
             {/* Read after the action, so the button is named like a command. */}
-            <span className="order-first block text-label text-ink/70 md:text-detail">{label}</span>
+            <span className="order-first block text-label text-ink/70 @2xl:text-detail">
+              {label}
+            </span>
           </CalloutButton>
         )}
       </GateDialog>

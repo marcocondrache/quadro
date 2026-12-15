@@ -7,9 +7,10 @@ export interface SkyState {
   /** From 0 to 1 around sunrise and sunset, when the horizon turns warm. */
   dusk: number;
   body: "sun" | "moon";
-  /** Where the sun or the moon is over the house, as fractions of the picture. */
+  /** Where the sun or the moon is across the picture, from 0 on the left to 1. */
   x: number;
-  y: number;
+  /** From 0 behind the house, where it rises and sets, to 1 at the top of its path. */
+  height: number;
   /** Fades the sun and the moon where they rise and set. */
   visibility: number;
   /** From 0 at new moon through 0.5 at full moon to 1. */
@@ -22,13 +23,10 @@ const day = 24 * hour;
 const newMoon = Date.UTC(2000, 0, 6, 18, 14);
 const lunarMonth = 29.530588853 * day;
 
-/** The path over the house, as fractions of the picture. */
+/** The path over the house. Its ends are fractions of the picture. */
 const path = {
   left: 0.03,
   right: 0.97,
-  horizon: 0.46,
-  /** Between the title of the page and the callouts, so that it crosses behind neither. */
-  top: 0.02,
   /** The part of the day, or of the night, spent climbing and then again descending. */
   climb: 0.2,
 };
@@ -55,15 +53,15 @@ export function skyAt(sun: HassEntity): SkyState {
 }
 
 /** Climbs along one side of the picture, crosses over the house and descends along the other. */
-function pointOnPath(progress: number): Pick<SkyState, "x" | "y" | "visibility"> {
-  const { left, right, horizon, top, climb } = path;
+function pointOnPath(progress: number): Pick<SkyState, "x" | "height" | "visibility"> {
+  const { left, right, climb } = path;
   const crossed = clamp((progress - climb) / (1 - 2 * climb), 0, 1);
   const climbed = clamp(Math.min(progress, 1 - progress) / climb, 0, 1);
   const height = Math.sin((Math.PI / 2) * climbed);
 
   return {
     x: left + (right - left) * crossed,
-    y: horizon + (top - horizon) * height,
+    height,
     visibility: clamp(height * 5, 0, 1),
   };
 }

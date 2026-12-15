@@ -4,7 +4,7 @@ import dayHouse from "@/assets/heating-house-day.webp";
 import nightHouse from "@/assets/heating-house-night.webp";
 import { Callout } from "@/features/house/callout";
 import { FlowLine } from "@/features/house/flow-line";
-import { HouseScene } from "@/features/house/house-scene";
+import { HouseScene, type Frames } from "@/features/house/house-scene";
 import { formatKilowatts } from "@/lib/format";
 import { usePower } from "@/lib/hass/power";
 import { t } from "@/lib/i18n";
@@ -21,6 +21,11 @@ import { heatingSettings } from "./heating-settings";
 const { entities } = heatingSettings;
 const powerEntities = [entities.power];
 
+const frames: Frames = {
+  phone: { left: 307, top: 45, width: 1333, height: 1245 },
+  wide: { left: 0, top: -50, width: 2000, height: 1330 },
+};
+
 /**
  * The live heating of the house, drawn over the artwork where `heating-house.json` says.
  * The line under the title says in words what the heat pump does.
@@ -32,8 +37,8 @@ export function HeatingHouse() {
     <HouseScene
       dayImage={dayHouse.src}
       nightImage={nightHouse.src}
-      width={layout.width}
-      height={layout.height}
+      artwork={layout}
+      frames={frames}
       lines={
         <>
           {activity && <HeatFlows activity={activity} />}
@@ -122,7 +127,7 @@ function OutdoorUnitCallout() {
       <Callout
         point={layout.devices.unit}
         artwork={layout}
-        placement="below-right"
+        placement="below-left"
         value={formatKilowatts(watts)}
         label={t({ en: "Outdoor unit", it: "Unità esterna" })}
       />

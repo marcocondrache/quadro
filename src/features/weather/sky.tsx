@@ -5,12 +5,16 @@ import type { Weather } from "./weather-conditions";
 
 const skyArea = "absolute -inset-x-[55%] -top-60 bottom-[36%] -z-10";
 
+/** Down the middle of the sky band, between the title of the page and the callouts. */
+const pathTop = "var(--sky-band) / 2";
+const horizon = "46%";
+
 const fromAbove = "bg-[radial-gradient(50%_100%_at_50%_0%,currentColor_25%,transparent)]";
 const alongHorizon = "bg-[radial-gradient(42%_36%_at_50%_64%,currentColor,transparent)]";
 
 /** The sky behind the house. It reaches past the picture and fades into the page. */
 export function Sky({ sky, weather }: { sky: SkyState; weather: Weather }) {
-  const { daylight, dusk, body, x, y, visibility, moonPhase } = sky;
+  const { daylight, dusk, body, x, height, visibility, moonPhase } = sky;
   // Few clouds leave the sky blue, then it turns grey and hides the sun.
   const overcast = Math.max(0, (weather.clouds - 0.4) / 0.6);
 
@@ -30,7 +34,7 @@ export function Sky({ sky, weather }: { sky: SkyState; weather: Weather }) {
         className="absolute -z-10"
         style={{
           left: `${x * 100}%`,
-          top: `${y * 100}%`,
+          top: `calc(${height} * ${pathTop} + ${1 - height} * ${horizon})`,
           opacity: visibility * Math.max(0, 1 - 1.15 * overcast),
         }}
       >

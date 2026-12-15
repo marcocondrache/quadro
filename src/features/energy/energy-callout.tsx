@@ -8,7 +8,7 @@ import { energyNodes } from "./energy-nodes";
 const placements = {
   solar: "above-right",
   home: "above-right",
-  battery: "below-left",
+  battery: "below-right",
   grid: "below-right",
 } as const;
 
