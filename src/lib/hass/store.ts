@@ -1,33 +1,22 @@
 import type { Connection, HassEntities } from "home-assistant-js-websocket";
-import { Observable } from "@/lib/observable";
+import { createStore, type StoreApi } from "zustand";
 
 export interface HassState {
+  /** The same for the whole life of the store. */
+  connection: Connection;
   states: HassEntities;
 }
-
-/** What the store holds until Home Assistant sends its entities, right after connecting. */
-export const noStates: HassEntities = {};
 
 /**
  * Holds the latest Home Assistant state outside React. Home Assistant pushes
  * state changes many times a second, so components subscribe to the slice they
  * read instead of re-rendering from the top.
  */
-export class HassStore extends Observable<HassState> {
-  readonly connection: Connection;
+export type HassStore = StoreApi<HassState>;
 
-  constructor(connection: Connection) {
-    super({ states: noStates });
-    this.connection = connection;
-  }
+/** What the store holds until Home Assistant sends its entities, right after connecting. */
+export const noStates: HassEntities = {};
 
-  update(patch: Partial<HassState>) {
-    const state = this.read();
-    const changed = (Object.keys(patch) as Array<keyof HassState>).some(
-      (key) => patch[key] !== state[key],
-    );
-    if (changed) {
-      this.publish({ ...state, ...patch });
-    }
-  }
+export function createHassStore(connection: Connection): HassStore {
+  return createStore<HassState>(() => ({ connection, states: noStates }));
 }

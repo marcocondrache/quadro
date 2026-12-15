@@ -1,5 +1,5 @@
+import { create } from "zustand";
 import { useHassValue } from "@/lib/hass/hooks";
-import { Observable, useObservable } from "@/lib/observable";
 import { controlsSettings } from "@/features/controls/controls-settings";
 import { cleaningSettings, type Floor } from "./cleaning-settings";
 
@@ -72,30 +72,25 @@ interface Choice {
 }
 
 /** The rooms that "Start cleaning" cleans, none for the whole floor. */
-class RoomSelection extends Observable<Choice> {
-  constructor() {
-    super({ floorId: "", ids: noIds });
-  }
+const useChoice = create<Choice>(() => ({ floorId: "", ids: noIds }));
 
-  choose(floorId: string, id: number, chosen: boolean) {
-    const current = this.read();
+function choose(floorId: string, id: number, chosen: boolean) {
+  useChoice.setState((current) => {
     const others = current.floorId === floorId ? current.ids.filter((other) => other !== id) : [];
-    this.publish({ floorId, ids: chosen ? [...others, id] : others });
-  }
-
-  clear() {
-    this.publish({ floorId: "", ids: noIds });
-  }
+    return { floorId, ids: chosen ? [...others, id] : others };
+  });
 }
 
-const selection = new RoomSelection();
+function clear() {
+  useChoice.setState({ floorId: "", ids: noIds });
+}
 
 export function useChosenRooms(floorId: string) {
-  const choice = useObservable(selection);
+  const chosen = useChoice((choice) => (choice.floorId === floorId ? choice.ids : noIds));
 
   return {
-    chosen: choice.floorId === floorId ? choice.ids : noIds,
-    choose: (id: number, chosen: boolean) => selection.choose(floorId, id, chosen),
-    clear: () => selection.clear(),
+    chosen,
+    choose: (id: number, pressed: boolean) => choose(floorId, id, pressed),
+    clear,
   };
 }

@@ -40,7 +40,7 @@ async function openSession(): Promise<Session> {
 
   try {
     const store = await connectHass(auth);
-    const queryClient = createQueryClient(store.connection);
+    const queryClient = createQueryClient(store.getState().connection);
     return { status: "connected", store, queryClient, configuredUrl };
   } catch (error) {
     if (error === ERR_INVALID_AUTH) {
@@ -75,7 +75,8 @@ export function HassSession({ children }: { children: ReactNode }) {
     });
   }, [router]);
 
-  const connection = session?.status === "connected" ? session.store.connection : undefined;
+  const connection =
+    session?.status === "connected" ? session.store.getState().connection : undefined;
   const configuredUrl = session?.status === "connected" ? session.configuredUrl : undefined;
   useEffect(() => {
     if (!connection) {

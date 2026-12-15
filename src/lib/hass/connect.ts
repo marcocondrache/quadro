@@ -5,15 +5,15 @@ import {
   subscribeEntities,
 } from "home-assistant-js-websocket";
 import { minute } from "@/lib/clock";
-import { HassStore } from "./store";
+import { createHassStore, type HassStore } from "./store";
 
 /** Opens the websocket and keeps the store filled with the state of the house. */
 export async function connectHass(auth: Auth): Promise<HassStore> {
   const connection = await createConnection({ auth });
 
-  const store = new HassStore(connection);
+  const store = createHassStore(connection);
   // Home Assistant packs the changes of a moment together: they reach the store as one.
-  subscribeEntities(connection, (states) => store.update({ states }), { batchUpdates: true });
+  subscribeEntities(connection, (states) => store.setState({ states }), { batchUpdates: true });
   followVisibility(connection);
 
   return store;

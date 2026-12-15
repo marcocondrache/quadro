@@ -1,5 +1,6 @@
 import { callService, type HassEntity } from "home-assistant-js-websocket";
 import { useSyncExternalStore } from "react";
+import { useStore } from "zustand";
 import { useHassStore } from "./context";
 import { noStates, type HassState } from "./store";
 
@@ -9,8 +10,7 @@ import { noStates, type HassState } from "./store";
  * a freshly built array or object would re-render on every state change.
  */
 export function useHassValue<T>(read: (state: HassState) => T): T {
-  const store = useHassStore();
-  return useSyncExternalStore(store.subscribe, () => read(store.read()));
+  return useStore(useHassStore(), read);
 }
 
 /** Unchanged entities keep their object identity, so this re-renders only for `entityId`. */
@@ -25,7 +25,7 @@ export function useStatesArrived(): boolean {
 
 /** Calls a service on some entities. Resolves to false when it fails. */
 export function useEntityService() {
-  const { connection } = useHassStore();
+  const connection = useConnection();
 
   return (
     domain: string,
@@ -45,7 +45,8 @@ export function isAvailable(entity: HassEntity | undefined): entity is HassEntit
 
 /** For websocket calls beyond the entities: history, statistics, energy. */
 export function useConnection() {
-  return useHassStore().connection;
+  // Read without subscribing, as it never changes.
+  return useHassStore().getState().connection;
 }
 
 /** False while the websocket is down and reconnecting, after a drop or a rest in the background. */
