@@ -1,6 +1,6 @@
 import { LockIcon, LockOpenIcon } from "@phosphor-icons/react";
 import { t } from "@/lib/i18n";
-import { ControlButton } from "./control-bar";
+import { ControlButton } from "@/components/control-bar";
 import { GateDialog } from "./gate-dialog";
 import { commandLabels, useGate } from "./gates";
 

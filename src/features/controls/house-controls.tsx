@@ -1,6 +1,6 @@
 import { t } from "@/lib/i18n";
 import { BlindControl } from "./blind-control";
-import { ControlBar } from "./control-bar";
+import { ControlBar } from "@/components/control-bar";
 import { LightsOffControl } from "./lights-off-control";
 import { RobotControl } from "./robot-control";
 

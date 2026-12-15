@@ -2,7 +2,7 @@ import { BroomIcon } from "@phosphor-icons/react";
 import { stateLabels } from "@/features/cleaning/robot-labels";
 import { isAvailable, useEntity, useEntityService } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
-import { ControlButton } from "./control-bar";
+import { ControlButton } from "@/components/control-bar";
 import { controlsSettings } from "./controls-settings";
 
 const { robot: entityId } = controlsSettings;

@@ -2,7 +2,7 @@ import type { HassEntity } from "home-assistant-js-websocket";
 import { isAvailable, useEntity, useEntityService } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
 import { BlindIcon } from "./blind-icon";
-import { ControlButton } from "./control-bar";
+import { ControlButton } from "@/components/control-bar";
 import { controlsSettings } from "./controls-settings";
 
 const { blind: entityId } = controlsSettings;

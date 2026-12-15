@@ -1,7 +1,7 @@
 import { LightbulbIcon } from "@phosphor-icons/react";
 import { useEntityService, useHassValue } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
-import { ControlButton } from "./control-bar";
+import { ControlButton } from "@/components/control-bar";
 import { controlsSettings } from "./controls-settings";
 
 const lights = controlsSettings.lights.map(({ entityId }) => entityId);
