@@ -2,6 +2,7 @@ import { InfoIcon } from "@phosphor-icons/react";
 import type { Connection } from "home-assistant-js-websocket";
 import { useEffect, useState } from "react";
 import { Card } from "@/components/card";
+import { Leaving, leaveMilliseconds } from "@/components/leaving";
 import { formatDecimal } from "@/lib/format";
 import { useConnection, useHassValue } from "@/lib/hass/hooks";
 import { totalWatts } from "@/lib/hass/power";
@@ -121,26 +122,48 @@ async function exportStart(connection: Connection, gridIds: string[]): Promise<n
  */
 export function SurplusTip() {
   const surplus = useSurplus();
-  if (surplus === undefined) {
+  // What the tip says while it leaves.
+  const [last, setLast] = useState(surplus);
+  if (surplus !== undefined && surplus !== last) {
+    setLast(surplus);
+  }
+
+  const leaving = surplus === undefined && last !== undefined;
+  useEffect(() => {
+    if (!leaving) {
+      return;
+    }
+    const timer = setTimeout(() => setLast(undefined), leaveMilliseconds);
+    return () => clearTimeout(timer);
+  }, [leaving]);
+
+  const shown = surplus ?? last;
+  if (shown === undefined) {
     return null;
   }
 
   return (
-    <Card>
-      <div className="flex items-center gap-4">
-        <InfoIcon weight="fill" className="size-6 shrink-0 text-battery" aria-hidden="true" />
-        <div>
-          <h3 className="text-subtitle text-battery">
-            {t({ en: "Extra energy", it: "Energia in più" })}
-          </h3>
-          <p className="mt-0.5 text-detail text-ink-muted">
-            {t({
-              en: `Batteries full and ${formatDecimal(surplus)} kW going to the grid: a good time for the washing machine and the dishwasher`,
-              it: `Batterie piene e ${formatDecimal(surplus)} kW verso la rete: buon momento per lavatrice e lavastoviglie`,
-            })}
-          </p>
+    // The negative margin takes back the gap of the list it is in.
+    <Leaving
+      leaving={leaving}
+      className="starting:opacity-0 motion-safe:data-leaving:-mt-3 motion-safe:starting:-mt-3 motion-safe:starting:grid-rows-[0fr]"
+    >
+      <Card>
+        <div className="flex items-center gap-4">
+          <InfoIcon weight="fill" className="size-6 shrink-0 text-battery" aria-hidden="true" />
+          <div>
+            <h3 className="text-subtitle text-battery">
+              {t({ en: "Extra energy", it: "Energia in più" })}
+            </h3>
+            <p className="mt-0.5 text-detail text-ink-muted">
+              {t({
+                en: `Batteries full and ${formatDecimal(shown)} kW going to the grid: a good time for the washing machine and the dishwasher`,
+                it: `Batterie piene e ${formatDecimal(shown)} kW verso la rete: buon momento per lavatrice e lavastoviglie`,
+              })}
+            </p>
+          </div>
         </div>
-      </div>
-    </Card>
+      </Card>
+    </Leaving>
   );
 }
