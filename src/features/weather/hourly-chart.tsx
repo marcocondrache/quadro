@@ -24,7 +24,10 @@ interface HourlyChartProps {
   describe: (index: number) => string;
 }
 
-/** Hours apart, for the markers above the chart. */
+/**
+ * Hours apart, for the markers above the chart. Each stands over the middle of its
+ * hours, so the first and the last stay within the chart.
+ */
 const markerEvery = 3;
 
 export function HourlyChart(props: HourlyChartProps) {
@@ -96,7 +99,7 @@ function Markers({ hours, marker }: Pick<HourlyChartProps, "hours" | "marker">) 
     <div aria-hidden="true" className="relative h-6">
       {hours.map(
         (entry, index) =>
-          index % markerEvery === 0 && (
+          index % markerEvery === Math.floor(markerEvery / 2) && (
             <span
               key={entry.datetime}
               className="absolute top-0 flex -translate-x-1/2"
@@ -249,6 +252,7 @@ function SelectedHour({ series, index, count }: SelectedHourProps) {
   );
 }
 
+/** The lines run on over the margin of the chart, so they end with the content, over their labels. */
 function ValueAxis({ series }: { series: Series }) {
   const { scale, formatTick, unit } = series;
 
@@ -257,10 +261,10 @@ function ValueAxis({ series }: { series: Series }) {
       {scale.ticks.map((tick, index) => (
         <div
           key={tick}
-          className="absolute inset-x-0 border-t border-ink/10 text-label text-ink-muted tabular-nums"
+          className="absolute -right-11 left-0 border-t border-ink/10 text-label text-ink-muted tabular-nums"
           style={{ top: `${percentFromTop(scale, tick)}%` }}
         >
-          <span className="absolute top-1 left-full ml-2 whitespace-nowrap">
+          <span className="absolute top-1 right-0 text-right whitespace-nowrap">
             {formatTick(tick)}
             {index === 0 && unit && <span className="block">{unit}</span>}
           </span>
@@ -270,13 +274,16 @@ function ValueAxis({ series }: { series: Series }) {
   );
 }
 
+/** The first hour with room for half a label before it, so none hangs past the start of the chart. */
+const firstMark = 3;
+
 /** A mark every six hours, at the start of the hour. */
 function TimeAxis({ hours }: { hours: Forecast[] }) {
   return (
     <div aria-hidden="true">
       {hours.map((entry, index) => {
         const start = startOf(entry);
-        const isMark = index > 0 && new Date(start).getHours() % 6 === 0;
+        const isMark = index >= firstMark && new Date(start).getHours() % 6 === 0;
         return (
           isMark && (
             <div

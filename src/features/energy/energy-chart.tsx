@@ -120,16 +120,17 @@ function SelectedMoment({ label, position }: { label: string; position: number }
   );
 }
 
+/** The lines run on over the margin of the chart, so they end with the content, over their labels. */
 function ValueAxis({ scale, unit }: { scale: ReturnType<typeof chartScale>; unit: string }) {
   return (
     <div aria-hidden="true">
       {scale.ticks.map((tick, index) => (
         <div
           key={tick}
-          className="absolute inset-x-0 border-t border-ink/10 text-label text-ink-muted tabular-nums"
+          className="absolute -right-11 left-0 border-t border-ink/10 text-label text-ink-muted tabular-nums"
           style={{ top: `${percentFromTop(scale, tick)}%` }}
         >
-          <span className="absolute top-1 left-full ml-2">
+          <span className="absolute top-1 right-0 text-right">
             {Math.abs(tick).toLocaleString(formatLocale)}
             {index === 0 && <span className="block">{unit}</span>}
           </span>
@@ -165,7 +166,8 @@ function timeMarks(slots: EnergySlot[], period: EnergyPeriod) {
       return [{ position: middle, label: formatWeekday(start) }];
     }
     if (period === "month") {
-      return index % 7 === 1 ? [{ position: middle, label: formatDay(start) }] : [];
+      // Every week back from today, but the first: its label would hang past the start of the chart.
+      return index > 1 && index % 7 === 1 ? [{ position: middle, label: formatDay(start) }] : [];
     }
     if (period === "year") {
       return [{ position: middle, label: formatMonthInitial(start) }];
