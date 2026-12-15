@@ -34,8 +34,8 @@ export interface FloorPlan {
   rooms: PlanRoom[];
   doors: [Point, Point][];
   furniture: Box[];
-  /** Where the robot stands when it is docked, facing away from the station. */
-  dock: Pose | undefined;
+  /** The station, with its back to a wall. */
+  dock: Box | undefined;
   bounds: Box;
 }
 
@@ -85,7 +85,7 @@ export function planFromMap(map: MapData): FloorPlan | undefined {
       height: item[3],
       roomId: item[8],
     })),
-    dock: dockX === undefined ? undefined : { x: dockX, y: dockY, angle: dockAngle },
+    docked: dockX === undefined ? undefined : { x: dockX, y: dockY, angle: dockAngle },
   });
 }
 
@@ -158,7 +158,7 @@ export function planFromCamera(camera: HassEntity | undefined): FloorPlan | unde
     furniture: ((furnitures ?? []) as FurnitureAttributes[]).map(
       ({ width, height, room_id: roomId, ...center }) => ({ center, width, height, roomId }),
     ),
-    dock: readPose(dock),
+    docked: readPose(dock),
   });
 }
 
@@ -196,7 +196,7 @@ function areaOf(outline: Point[]): number {
   return width * height;
 }
 
-/** The position of the robot or of its dock, as the cameras tell it. */
+/** Where the robot is, or where it stands when docked, as the cameras tell it. */
 export function readPose(position: unknown): Pose | undefined {
   if (typeof position !== "object" || position === null) {
     return undefined;
@@ -214,19 +214,57 @@ interface Furniture {
   roomId: number;
 }
 
-interface UnfinishedPlan extends Omit<FloorPlan, "bounds" | "furniture"> {
+interface UnfinishedPlan extends Pick<FloorPlan, "rooms" | "doors"> {
   furniture: Furniture[];
+  /** Where the robot stands at the station, facing away from it. */
+  docked: Pose | undefined;
 }
 
-function finishPlan({ rooms, furniture, ...plan }: UnfinishedPlan): FloorPlan | undefined {
+function finishPlan({ rooms, doors, furniture, docked }: UnfinishedPlan): FloorPlan | undefined {
   return rooms.length === 0
     ? undefined
     : {
-        ...plan,
         rooms,
+        doors,
         furniture: furniture.map((item) => placeInRoom(item, rooms)),
+        dock: docked && placeDock(docked, rooms),
         bounds: boundsOf(rooms.flatMap(({ outline }) => outline)),
       };
+}
+
+const dockSize = { width: 460, depth: 400 };
+
+/** From the middle of the docked robot to the wall behind the station, when the plan has none near. */
+const usualWallDistance = 540;
+
+/**
+ * Puts the station square against the wall behind the docked robot. The heading of the robot is a
+ * few degrees off, and a wall of the plan is not exactly where the robot measured it.
+ */
+function placeDock(docked: Pose, rooms: PlanRoom[]): Box {
+  const back = ((Math.round(docked.angle / 90) + 2) * Math.PI) / 2;
+  const [backX, backY] = [Math.round(Math.cos(back)), Math.round(Math.sin(back))];
+  const behind = ({ x, y }: Point) => (x - docked.x) * backX + (y - docked.y) * backY;
+  const aside = ({ x, y }: Point) => (y - docked.y) * backX - (x - docked.x) * backY;
+
+  const walls = rooms.flatMap(({ outline }) =>
+    outline
+      .map((from, index) => [from, outline[(index + 1) % outline.length]])
+      .filter(([from, to]) => aside(from) * aside(to) < 0)
+      .map(([from]) => behind(from))
+      .filter((distance) => distance > 0),
+  );
+  const nearest = Math.min(...walls);
+  const wall = nearest < 2 * usualWallDistance ? nearest : usualWallDistance;
+
+  const corner = (distance: number, side: number): Point => ({
+    x: docked.x + backX * distance - backY * side,
+    y: docked.y + backY * distance + backX * side,
+  });
+  return boundsOf([
+    corner(wall, -dockSize.width / 2),
+    corner(wall - dockSize.depth, dockSize.width / 2),
+  ]);
 }
 
 /** The robot guesses where furniture stands, at times halfway through a wall. */

@@ -103,8 +103,6 @@ function FloorPattern({ id, width, height, joints, turned = false }: FloorPatter
   );
 }
 
-const dock = { depth: 400, width: 460, fromRobot: 330 };
-
 interface PlanLinesProps {
   plan: FloorPlan;
   /** The way the robot went, as `drawPath` draws it. */
@@ -151,6 +149,17 @@ export function PlanLines({ plan, path }: PlanLinesProps) {
           <path d={path} strokeWidth={28} className="stroke-ink/60" />
         </g>
       )}
+      {plan.dock && (
+        <rect
+          x={plan.dock.left}
+          y={-plan.dock.top}
+          width={plan.dock.width}
+          height={plan.dock.height}
+          rx={wallInset}
+          strokeWidth={24}
+          className="fill-elevated stroke-control"
+        />
+      )}
       {plan.rooms.map((room) => (
         <path
           key={room.id}
@@ -172,18 +181,6 @@ export function PlanLines({ plan, path }: PlanLinesProps) {
           className="stroke-raised"
         />
       ))}
-      {plan.dock && (
-        <rect
-          x={-dock.fromRobot - dock.depth / 2}
-          y={-dock.width / 2}
-          width={dock.depth}
-          height={dock.width}
-          rx={70}
-          strokeWidth={24}
-          className="fill-elevated stroke-control"
-          transform={`translate(${plan.dock.x} ${-plan.dock.y}) rotate(${-plan.dock.angle})`}
-        />
-      )}
     </svg>
   );
 }
