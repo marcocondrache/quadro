@@ -5,7 +5,7 @@ import { RowCaret } from "./row";
 
 interface TileProps {
   title: string;
-  /** The page the title and its caret lead to. */
+  /** The page the whole tile leads to. */
   href: string;
   className?: string;
   children: ReactNode;
@@ -16,11 +16,12 @@ export function Tile({ title, href, className = "", children }: TileProps) {
   const titleId = useId();
 
   return (
-    <Card labelledBy={titleId} className={className}>
+    <Card labelledBy={titleId} className={`relative ${className}`}>
       <h2 id={titleId} className="text-subtitle">
+        {/* The link covers the tile, yet only the title names it. */}
         <Link
           href={href}
-          className="-mx-2 -my-1 flex items-center justify-between gap-2 rounded-md px-2 py-1 text-ink no-underline outline-none transition-[background-color] duration-150 hover:bg-ink/5 focus-visible:outline-2 active:bg-ink/10 active:duration-0 focus-visible:outline-ink-muted"
+          className="flex items-center justify-between gap-2 text-ink no-underline outline-none after:absolute after:inset-0 after:rounded-md after:transition-[background-color] after:duration-150 hover:after:bg-ink/5 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ink-muted active:after:bg-ink/10 active:after:duration-0"
         >
           {title}
           <RowCaret />
