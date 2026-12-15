@@ -62,7 +62,7 @@ export function SetpointStepper({ entityId, target, min, max, off }: SetpointSte
         </NumberInputDecrement>
         <NumberInputControl
           aria-label={t({ en: "Set temperature", it: "Temperatura impostata" })}
-          className={`h-14 w-[5.5rem] min-w-0 flex-none border-0 bg-transparent p-0 text-center text-4xl font-light tabular-nums focus-visible:outline-2 focus-visible:outline-ink-muted ${off ? "text-ink-muted" : "text-ink"}`}
+          className={`h-14 w-[6.25rem] min-w-0 flex-none border-0 bg-transparent p-0 text-center text-4xl font-light tabular-nums focus-visible:outline-2 focus-visible:outline-ink-muted ${off ? "text-ink-muted" : "text-ink"}`}
         />
         <NumberInputIncrement
           aria-label={t({ en: "Raise the temperature", it: "Alza la temperatura" })}
