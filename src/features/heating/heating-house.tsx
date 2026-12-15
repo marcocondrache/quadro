@@ -52,6 +52,9 @@ export function HeatingHouse() {
   );
 }
 
+/** The water of the floor is slower than the refrigerant. */
+const waterSpeed = 0.6;
+
 function HeatFlows({ activity }: { activity: HeatPumpActivity }) {
   const { pipes, pipeWidth, tower, heatedFloor } = layout;
 
@@ -68,13 +71,13 @@ function HeatFlows({ activity }: { activity: HeatPumpActivity }) {
             points={pipes.supply}
             width={pipeWidth}
             color="var(--color-heat)"
-            seconds={12}
+            speed={waterSpeed}
           />
           <FlowLine
             points={pipes.return}
             width={pipeWidth}
             color="var(--color-heat-spent)"
-            seconds={4}
+            speed={waterSpeed}
           />
         </>
       )}

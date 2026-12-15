@@ -64,14 +64,15 @@
     }
   }
 
-  --animate-energy-flow: energy-flow 2s linear infinite;
-  /* A 35% long pulse that enters at one end of the cable and leaves at the other. */
+  --animate-energy-flow: energy-flow linear infinite;
+  /* Pulses that follow one another along a cable: each moves to where the one before it was. */
   @keyframes energy-flow {
     from {
-      stroke-dashoffset: 35;
+      /* A plain length: browsers jump between the ends of an animation that has a calc here. */
+      stroke-dashoffset: var(--pulse-start);
     }
     to {
-      stroke-dashoffset: -100;
+      stroke-dashoffset: 0;
     }
   }
 
