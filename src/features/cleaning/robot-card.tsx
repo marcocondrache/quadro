@@ -1,34 +1,21 @@
 import { Bar } from "@/components/bar";
 import { Card, CardAction, CardActions } from "@/components/card";
 import { formatMinutes, joinDetails } from "@/lib/format";
-import { useEntityService, useHassValue } from "@/lib/hass/hooks";
+import { useHassValue } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
 import { cleaningSettings } from "./cleaning-settings";
 import {
   cleaningMetrics,
   formatPercent,
-  hasJob,
+  currentRoom,
   isAtStation,
   readNumber,
   robotActivity,
-  robotId,
   robotLabel,
-  type RobotPhase,
   robotPhase,
   robotProblems,
 } from "./robot";
-import { useChosenRooms } from "./rooms";
-
-type RobotAction = "start" | "resume" | "pause" | "return";
-
-const actionsByPhase: Record<RobotPhase, RobotAction[]> = {
-  docked: ["start"],
-  idle: ["start", "return"],
-  returning: ["start"],
-  cleaning: ["pause", "return"],
-  paused: ["resume", "return"],
-  error: ["return"],
-};
+import { useRobotActions } from "./robot-actions";
 
 interface RobotCardProps {
   /** Leaves the card out while the robot is docked, idle, returning or unavailable. */
@@ -47,7 +34,7 @@ export function RobotCard({ onlyWhileWorking = false, className }: RobotCardProp
   }
 
   return (
-    <Card label="Robot" className={className} actions={phase && <RobotActions phase={phase} />}>
+    <Card label="Robot" className={className} actions={phase && <RobotActions />}>
       <h2 className="text-row">
         Robot{" "}
         <span className="text-ink-muted">
@@ -61,7 +48,12 @@ export function RobotCard({ onlyWhileWorking = false, className }: RobotCardProp
 }
 
 function CleaningProgress() {
-  const metrics = useHassValue(({ states }) => cleaningMetrics(states));
+  const detail = useHassValue(({ states }) =>
+    joinDetails(
+      isAtStation(states) ? undefined : currentRoom(states),
+      cleaningMetrics(states) || undefined,
+    ),
+  );
   const percent = useHassValue(({ states }) =>
     readNumber(states, cleaningSettings.cleaningProgress),
   );
@@ -69,7 +61,7 @@ function CleaningProgress() {
   return (
     <Progress
       label={t({ en: "Cleaned", it: "Pulito" })}
-      detail={metrics === "" ? undefined : metrics}
+      detail={detail || undefined}
       percent={percent}
     />
   );
@@ -135,59 +127,14 @@ function RobotProblems() {
   );
 }
 
-function RobotActions({ phase }: { phase: RobotPhase }) {
-  const atStation = useHassValue(({ states }) => isAtStation(states));
-  const blockedMidway = useHassValue(({ states }) => phase === "error" && hasJob(states[robotId]));
-  const { chosen } = useChosenRooms();
-  const run = useRobotActions();
-
-  const labels: Record<RobotAction, string> = {
-    start: startLabel(chosen.length),
-    resume: t({ en: "Resume", it: "Riprendi" }),
-    pause: t({ en: "Pause", it: "Pausa" }),
-    // Already there, the same command gives up the rest of the cleaning.
-    return: atStation
-      ? t({ en: "End cleaning", it: "Termina pulizia" })
-      : t({ en: "Return to dock", it: "Torna alla base" }),
-  };
-  const actions = blockedMidway ? actionsByPhase.paused : actionsByPhase[phase];
-
+function RobotActions() {
   return (
     <CardActions>
-      {actions.map((action) => (
-        <CardAction key={action} onClick={() => void run[action]()}>
-          {labels[action]}
+      {useRobotActions().map(({ id, label, run }) => (
+        <CardAction key={id} onClick={run}>
+          {label}
         </CardAction>
       ))}
     </CardActions>
   );
-}
-
-function startLabel(rooms: number): string {
-  if (rooms === 0) {
-    return t({ en: "Start cleaning", it: "Avvia pulizia" });
-  }
-  return rooms === 1
-    ? t({ en: "Clean 1 room", it: "Pulisci 1 stanza" })
-    : t({ en: `Clean ${rooms} rooms`, it: `Pulisci ${rooms} stanze` });
-}
-
-function useRobotActions(): Record<RobotAction, () => Promise<unknown>> {
-  const callEntityService = useEntityService();
-  const { chosen, clear } = useChosenRooms();
-
-  const callVacuum = (service: string) => callEntityService("vacuum", service, robotId);
-  const cleanRooms = async () => {
-    const segments = { segments: chosen };
-    if (await callEntityService("dreame_vacuum", "vacuum_clean_segment", robotId, segments)) {
-      clear();
-    }
-  };
-
-  return {
-    start: () => (chosen.length === 0 ? callVacuum("start") : cleanRooms()),
-    resume: () => callVacuum("start"),
-    pause: () => callVacuum("pause"),
-    return: () => callVacuum("return_to_base"),
-  };
 }

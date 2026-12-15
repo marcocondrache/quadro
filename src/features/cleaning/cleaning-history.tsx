@@ -1,64 +1,115 @@
+import { useState } from "react";
 import { Figure } from "@/components/figure";
-import { ReadingRow } from "@/components/row";
+import { Row } from "@/components/row";
 import { Section } from "@/components/section";
-import { formatMinutes, formatRecentDay, formatTime, formatWhole, joinDetails } from "@/lib/format";
-import { useEntity, useHassValue } from "@/lib/hass/hooks";
+import { onHass } from "@/features/media/media-pictures";
+import { formatRecentDay, formatTime, formatWhole } from "@/lib/format";
+import { useHassUrl, useHassValue } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
 import { cleaningSettings } from "./cleaning-settings";
-import { formatArea, readNumber } from "./robot";
+import { type Cleaning, cleaningResult, useCleanings } from "./cleanings";
+import { drawPath, planFromMap } from "./floor-plan";
+import { useMapData } from "./map-data";
+import { PlanFrame, PlanLines, placeOverRoom } from "./plan-frame";
+import { readNumber } from "./robot";
 
-const { history, totals } = cleaningSettings;
+const { totals } = cleaningSettings;
 
-const shownCleanings = 5;
-
-interface Cleaning {
-  time: number;
-  area: number;
-  minutes: number;
-  completed: boolean;
-}
-
-/** The last cleanings, after what the robot did since it came to the house. */
+/** The last cleanings beside the way the robot went in the chosen one. */
 export function CleaningHistory() {
-  const attributes = useEntity(history)?.attributes;
-  const cleanings = Object.values(attributes ?? {})
-    .flatMap(readCleaning)
-    // Stopped before they began.
-    .filter(({ area }) => area > 0)
-    .toSorted((a, b) => b.time - a.time)
-    .slice(0, shownCleanings);
+  const cleanings = useCleanings();
+  const [chosenId, setChosenId] = useState<number>();
+  const shown = cleanings.find(({ id }) => id === chosenId) ?? cleanings[0];
 
-  if (cleanings.length === 0) {
-    return null;
+  if (shown === undefined) {
+    return (
+      <p className="mt-8 text-center text-detail text-ink-muted md:text-left">
+        {t({ en: "No cleanings yet", it: "Ancora nessuna pulizia" })}
+      </p>
+    );
   }
 
   return (
-    <Section title={t({ en: "Last cleanings", it: "Ultime pulizie" })}>
-      <Totals />
-      <ul className="mt-3">
-        {cleanings.map((cleaning) => (
-          <li key={cleaning.time}>
-            <CleaningRow {...cleaning} />
-          </li>
-        ))}
-      </ul>
-    </Section>
+    <div className="mt-2 grid gap-x-10 gap-y-3 [--plan-height:clamp(14rem,40svh,30rem)] @2xl:grid-cols-[minmax(0,1fr)_22rem] md:mt-5 md:gap-y-6 md:[--plan-height:clamp(24rem,calc(100svh-12rem),42rem)]">
+      {/* Stays in sight while the list scrolls, as a tap there changes it. */}
+      <div className="sticky top-0 z-10 -mx-7 self-start bg-canvas px-7 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 md:top-4 md:mx-0 md:p-0">
+        <CleaningMap key={shown.id} cleaning={shown} />
+      </div>
+      <div className="min-w-0">
+        <Totals />
+        <Section title={t({ en: "Last cleanings", it: "Ultime pulizie" })} className="mt-8">
+          <ul className="-mx-3 mt-2 space-y-1">
+            {cleanings.map((cleaning) => (
+              <li key={cleaning.id}>
+                <Row
+                  onClick={() => setChosenId(cleaning.id)}
+                  aria-pressed={cleaning === shown}
+                  title={formatRecentDay(cleaning.id * 1000)}
+                  detail={cleaningResult(cleaning)}
+                  trailing={
+                    <span className="text-detail text-ink-muted tabular-nums">
+                      {formatTime(cleaning.id * 1000)}
+                    </span>
+                  }
+                  className="min-h-16 w-full px-3 py-2 aria-pressed:bg-raised"
+                />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      </div>
+    </div>
   );
 }
 
-function CleaningRow({ time, area, minutes, completed }: Cleaning) {
+function CleaningMap({ cleaning }: { cleaning: Cleaning }) {
+  const picture = useCleaningPicture(cleaning);
+  const answer = useMapData(picture && `${picture}&data=1`, picture && String(cleaning.id));
+  const plan = answer ? planFromMap(answer) : undefined;
+
+  if (picture === undefined) {
+    return (
+      <p className="flex h-(--plan-height) items-center justify-center text-detail text-ink-muted">
+        {t({
+          en: "The map of this cleaning is gone",
+          it: "La mappa di questa pulizia non c'è più",
+        })}
+      </p>
+    );
+  }
+  if (answer === null) {
+    return (
+      <img
+        src={`${picture}&info=0`}
+        alt={t({ en: "The way the robot went", it: "Il percorso del robot" })}
+        className="h-(--plan-height) w-full object-contain"
+      />
+    );
+  }
+
   return (
-    <ReadingRow
-      title={formatRecentDay(time)}
-      detail={joinDetails(
-        formatArea(area),
-        formatMinutes(minutes),
-        completed ? undefined : t({ en: "Interrupted", it: "Interrotta" }),
+    <PlanFrame plan={plan} className="-mx-3 md:mx-0">
+      {plan && (
+        <>
+          {plan.rooms.map((room) => (
+            <div key={room.id} className="absolute bg-raised" style={placeOverRoom(plan, room)} />
+          ))}
+          <PlanLines plan={plan} path={answer?.path ? drawPath(answer.path) : undefined} />
+        </>
       )}
-      value={formatTime(time)}
-      className="py-2"
-    />
+    </PlanFrame>
   );
+}
+
+/** The address of the map of a past cleaning, which carries the time it began as its `v`. */
+function useCleaningPicture({ id }: Cleaning): string | undefined {
+  const hassUrl = useHassUrl();
+  const picture = useHassValue(({ states }) => {
+    const pictures: unknown =
+      states[cleaningSettings.map]?.attributes.cleaning_history_picture ?? {};
+    return Object.values(pictures as Record<string, string>).find((url) => url.endsWith(`v=${id}`));
+  });
+  return picture && onHass(hassUrl, picture);
 }
 
 function Totals() {
@@ -67,7 +118,7 @@ function Totals() {
   const minutes = useHassValue(({ states }) => readNumber(states, totals.minutes));
 
   return (
-    <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-4 empty:hidden">
+    <dl className="flex flex-wrap gap-x-8 gap-y-4 empty:hidden">
       {cleanings !== undefined && (
         <Figure
           compact
@@ -93,29 +144,4 @@ function Totals() {
       )}
     </dl>
   );
-}
-
-/** Beside the cleanings, the attributes hold the entity's own name and icon. */
-function readCleaning(attribute: unknown): Cleaning[] {
-  if (typeof attribute !== "object" || attribute === null || !("timestamp" in attribute)) {
-    return [];
-  }
-  const { timestamp, cleaned_area, cleaning_time, completed } = attribute as Record<
-    string,
-    unknown
-  >;
-  return [
-    {
-      time: Number(timestamp) * 1000,
-      area: leadingNumber(cleaned_area),
-      minutes: leadingNumber(cleaning_time),
-      completed: completed !== false,
-    },
-  ];
-}
-
-/** The integration writes the unit too, as in "54 m²". */
-function leadingNumber(text: unknown): number {
-  const value = Number.parseFloat(String(text));
-  return Number.isNaN(value) ? 0 : value;
 }

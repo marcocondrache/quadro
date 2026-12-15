@@ -53,6 +53,13 @@ const robotSensors = [
   },
   { entityId: cleaningSettings.error, label: t({ en: "Robot errors", it: "Errori del robot" }) },
   { entityId: cleaningSettings.map, label: t({ en: "Robot map", it: "Mappa del robot" }) },
+  ...cleaningSettings.floors.map(({ label, map }) => ({
+    entityId: map,
+    label: t({
+      en: `Robot map, ${label.toLowerCase()}`,
+      it: `Mappa del robot, ${label.toLowerCase()}`,
+    }),
+  })),
   {
     entityId: cleaningSettings.history,
     label: t({ en: "Robot history", it: "Storico del robot" }),

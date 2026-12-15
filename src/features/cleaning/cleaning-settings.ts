@@ -7,6 +7,14 @@ export interface RobotChoice {
   options: Record<string, string | undefined>;
 }
 
+export interface Floor {
+  /** The name of its map in the robot, also an option of `floor`. */
+  id: string;
+  label: string;
+  /** A camera with its saved map. */
+  map: string;
+}
+
 export interface Consumable {
   label: string;
   /** A sensor with the life left, in percent. */
@@ -53,15 +61,22 @@ export const cleaningSettings = {
   dryingProgress: "sensor.l50s_pro_ultra_drying_progress",
   dryingMinutesLeft: "sensor.l50s_pro_ultra_drying_left",
 
+  /** Where the robot is, and what it cleaned so far. */
   map: "camera.l50s_pro_ultra_map",
-  floor: {
-    label: t({ en: "Floor", it: "Piano" }),
-    entityId: "select.l50s_pro_ultra_selected_map",
-    options: {
-      "Map 1": t({ en: "Ground floor", it: "Piano terra" }),
-      "Map 2": t({ en: "First floor", it: "Primo piano" }),
+  /** Tells the robot which floor it was carried to. */
+  floor: "select.l50s_pro_ultra_selected_map",
+  floors: [
+    {
+      id: "Map 1",
+      label: t({ en: "Ground floor", it: "Piano terra" }),
+      map: "camera.l50s_pro_ultra_map_1",
     },
-  } as RobotChoice,
+    {
+      id: "Map 2",
+      label: t({ en: "First floor", it: "Primo piano" }),
+      map: "camera.l50s_pro_ultra_map_2",
+    },
+  ] as Floor[],
 
   /** The names the robot gives to rooms. A number after one, as in "Hallway 2", is kept. */
   roomLabels: {
@@ -91,7 +106,7 @@ export const cleaningSettings = {
     },
   } as RobotChoice,
 
-  /** The robot offers only the ones its program leaves open. */
+  /** The robot offers only the modes and the levels its program leaves open. */
   modes: [
     {
       label: t({ en: "Mode", it: "Modalità" }),
@@ -108,6 +123,10 @@ export const cleaningSettings = {
         mopping_after_sweeping: vacuumThenMop,
       },
     },
+  ] as RobotChoice[],
+
+  /** From the lowest to the highest. */
+  levels: [
     {
       label: t({ en: "Suction", it: "Potenza" }),
       entityId: "select.l50s_pro_ultra_suction_level",

@@ -1,8 +1,7 @@
-import type { HassEntities } from "home-assistant-js-websocket";
 import { useHassValue } from "@/lib/hass/hooks";
 import { Observable, useObservable } from "@/lib/observable";
 import { controlsSettings } from "@/features/controls/controls-settings";
-import { cleaningSettings } from "./cleaning-settings";
+import { cleaningSettings, type Floor } from "./cleaning-settings";
 
 /** A room as the robot's map divides the floor. */
 export interface Room {
@@ -13,16 +12,27 @@ export interface Room {
 const noRooms: Room[] = [];
 const noIds: number[] = [];
 
-function currentFloor(states: HassEntities): string {
-  const floor: unknown = states[controlsSettings.robot]?.attributes.selected_map;
-  return typeof floor === "string" ? floor : "";
+/** The floors the robot has a map of. */
+export function useFloors(): Floor[] {
+  const known = useHassValue(({ states }) =>
+    Object.keys(states[controlsSettings.robot]?.attributes.rooms ?? {}).join("\n"),
+  ).split("\n");
+  return cleaningSettings.floors.filter(({ id }) => known.includes(id));
 }
 
-/** The rooms of the floor the robot is on. */
-export function useRooms(): Room[] {
+/** The floor the robot believes it is on. */
+export function useRobotFloor(): string | undefined {
+  return useHassValue(({ states }) => {
+    const floor: unknown = states[controlsSettings.robot]?.attributes.selected_map;
+    return typeof floor === "string" ? floor : undefined;
+  });
+}
+
+/** The rooms the robot can clean on a floor. */
+export function useRooms(floorId: string): Room[] {
   return useHassValue(({ states }) => {
     const rooms: unknown = states[controlsSettings.robot]?.attributes.rooms;
-    const ofFloor = (rooms as Record<string, unknown> | undefined)?.[currentFloor(states)];
+    const ofFloor = (rooms as Record<string, unknown> | undefined)?.[floorId];
     return Array.isArray(ofFloor) ? (ofFloor as Room[]) : noRooms;
   });
 }
@@ -47,44 +57,45 @@ export function useRoomProgress(): RoomProgress {
 }
 
 function useMapRoomIds(attribute: string): number[] {
-  return useHassValue(({ states }) => {
-    const ids: unknown = states[cleaningSettings.map]?.attributes[attribute];
-    return Array.isArray(ids) ? (ids as number[]) : noIds;
+  // As text, because every update of the map brings the same ids in a new array.
+  const ids = useHassValue(({ states }) => {
+    const list: unknown = states[cleaningSettings.map]?.attributes[attribute];
+    return Array.isArray(list) ? list.join(",") : "";
   });
+  return ids === "" ? noIds : ids.split(",").map(Number);
 }
 
 interface Choice {
   /** The ids start again on every floor. */
-  floor: string;
+  floorId: string;
   ids: readonly number[];
 }
 
 /** The rooms that "Start cleaning" cleans, none for the whole floor. */
 class RoomSelection extends Observable<Choice> {
   constructor() {
-    super({ floor: "", ids: noIds });
+    super({ floorId: "", ids: noIds });
   }
 
-  choose(floor: string, id: number, chosen: boolean) {
+  choose(floorId: string, id: number, chosen: boolean) {
     const current = this.read();
-    const others = current.floor === floor ? current.ids.filter((other) => other !== id) : noIds;
-    this.publish({ floor, ids: chosen ? [...others, id] : others });
+    const others = current.floorId === floorId ? current.ids.filter((other) => other !== id) : [];
+    this.publish({ floorId, ids: chosen ? [...others, id] : others });
   }
 
   clear() {
-    this.publish({ floor: "", ids: noIds });
+    this.publish({ floorId: "", ids: noIds });
   }
 }
 
 const selection = new RoomSelection();
 
-export function useChosenRooms() {
+export function useChosenRooms(floorId: string) {
   const choice = useObservable(selection);
-  const floor = useHassValue(({ states }) => currentFloor(states));
 
   return {
-    chosen: choice.floor === floor ? choice.ids : noIds,
-    choose: (id: number, chosen: boolean) => selection.choose(floor, id, chosen),
+    chosen: choice.floorId === floorId ? choice.ids : noIds,
+    choose: (id: number, chosen: boolean) => selection.choose(floorId, id, chosen),
     clear: () => selection.clear(),
   };
 }

@@ -6,6 +6,7 @@ const tones = {
   accent: "bg-accent",
   muted: "bg-ink-muted",
   ink: "bg-ink",
+  danger: "bg-danger",
 };
 
 type BarProps = Omit<ComponentProps<typeof Meter>, "children" | "className"> & {

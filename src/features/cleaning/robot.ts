@@ -105,12 +105,11 @@ export function formatArea(squareMeters: number): string {
   return `${formatNumber(squareMeters, formatLocale)} m²`;
 }
 
-/** Where the robot is and how far it got, for example "Living room · 12 m² · 18 min". */
+/** How far the robot got, for example "12 m² · 18 min". */
 export function cleaningMetrics(states: HassEntities): string {
   const { cleaned_area: area, cleaning_time: minutes } = states[robotId]?.attributes ?? {};
 
   return joinDetails(
-    isAtStation(states) ? undefined : currentRoom(states),
     typeof area === "number" && area > 0 ? formatArea(area) : undefined,
     typeof minutes === "number" && minutes > 0 ? formatMinutes(minutes) : undefined,
   );
@@ -118,12 +117,16 @@ export function cleaningMetrics(states: HassEntities): string {
 
 /** What needs a hand, one line each: what stopped the robot, then the parts of its station. */
 export function robotProblems(states: HassEntities): string {
-  const parts = cleaningSettings.stationParts.map(
-    ({ entityId, problems }) => problems[states[entityId]?.state ?? ""],
-  );
-  const known = [errorText(states), ...parts].filter((problem) => problem !== undefined);
+  return [errorText(states), stationProblems(states)].filter(Boolean).join("\n");
+}
+
+/** What the station is missing, one line each. */
+export function stationProblems(states: HassEntities): string {
+  const problems = cleaningSettings.stationParts
+    .map((part) => part.problems[states[part.entityId]?.state ?? ""])
+    .filter((problem) => problem !== undefined);
   // Two sensors can report the same tank.
-  return [...new Set(known)].join("\n");
+  return [...new Set(problems)].join("\n");
 }
 
 function errorText(states: HassEntities): string | undefined {
@@ -138,7 +141,7 @@ function errorText(states: HassEntities): string | undefined {
   return cleaningSettings.errorLabels[code] ?? (description || undefined);
 }
 
-function currentRoom(states: HassEntities): string | undefined {
+export function currentRoom(states: HassEntities): string | undefined {
   const name = readText(states, cleaningSettings.currentRoom);
   return name === undefined ? undefined : roomLabel(name);
 }

@@ -1,18 +1,18 @@
+import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { lazy, Suspense, useState } from "react";
-import { ReadingRow, Row } from "@/components/row";
+import { Bar } from "@/components/bar";
+import { IconButton } from "@/components/icon-button";
 import { Section } from "@/components/section";
 import { formatWhole } from "@/lib/format";
 import { useEntityService, useHassValue } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
 import { cleaningSettings, type Consumable } from "./cleaning-settings";
 import { formatPercent, readNumber } from "./robot";
+import { isDue } from "./station-detail";
 
 const ConfirmDialog = lazy(() => import("@/components/confirm-dialog"));
 
 const { consumables } = cleaningSettings;
-
-/** From here on a part wants attention. */
-const lowPercent = 10;
 
 /** The life left of the parts that wear out or get dirty. */
 export function Maintenance() {
@@ -26,7 +26,7 @@ export function Maintenance() {
   }
 
   return (
-    <Section title={t({ en: "Maintenance", it: "Manutenzione" })}>
+    <Section title={t({ en: "Parts", it: "Ricambi" })}>
       <ul className="mt-1">
         {consumables.map((consumable) => (
           <ConsumableRow
@@ -55,27 +55,41 @@ function ConsumableRow({ consumable, onReset }: ConsumableRowProps) {
     return null;
   }
 
-  const low = left <= lowPercent;
-  const due = washable
-    ? t({ en: "Time to clean", it: "Da pulire" })
-    : t({ en: "Time to replace", it: "Da sostituire" });
-  const detail = low ? due : hours === undefined ? undefined : hoursLabel(hours);
-  const value = (
-    <span className={`tabular-nums ${low ? "text-danger" : ""}`}>{formatPercent(left)}</span>
-  );
+  const due = isDue(left);
+  const detail = due
+    ? washable
+      ? t({ en: "Time to clean", it: "Da pulire" })
+      : t({ en: "Time to replace", it: "Da sostituire" })
+    : hours === undefined
+      ? undefined
+      : hoursLabel(hours);
 
   return (
-    <li>
-      {reset ? (
-        <Row
-          onClick={onReset}
-          title={label}
-          detail={detail}
-          trailing={value}
-          className="-mx-3 min-h-16 w-[calc(100%+1.5rem)] px-3 py-2"
+    <li className="flex items-center gap-4 py-3">
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-4 text-row">
+          <h3>{label}</h3>
+          <span className={`tabular-nums ${due ? "text-danger" : ""}`}>{formatPercent(left)}</span>
+        </div>
+        <Bar
+          aria-hidden
+          value={left}
+          max={100}
+          tone={due ? "danger" : "ink"}
+          className="mt-2 h-1 rounded-full bg-elevated"
         />
-      ) : (
-        <ReadingRow title={label} detail={detail} value={value} className="py-2" />
+        {detail && (
+          <p className={`mt-1.5 text-detail ${due ? "text-danger" : "text-ink-muted"}`}>{detail}</p>
+        )}
+      </div>
+      {reset && (
+        <IconButton
+          onClick={onReset}
+          aria-label={t({ en: `Reset: ${label}`, it: `Azzera: ${label}` })}
+          className="-mr-2.5 text-ink-muted hover:text-ink"
+        >
+          <ArrowCounterClockwiseIcon weight="bold" className="size-5" aria-hidden="true" />
+        </IconButton>
       )}
     </li>
   );

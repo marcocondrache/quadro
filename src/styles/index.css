@@ -10,6 +10,11 @@
   --color-elevated: #363637;
   --color-line: #2d2d2d;
   --color-control: #6b6c6c;
+  --color-wall: #55585c;
+  /* Opaque, as a room may lie over the corner of another. */
+  --color-room-chosen: color-mix(in oklab, var(--color-accent) 82%, var(--color-canvas));
+  --color-room-done: color-mix(in oklab, var(--color-accent) 62%, var(--color-canvas));
+  --color-room-now: color-mix(in oklab, var(--color-accent) 34%, var(--color-canvas));
   --color-ink: #f3f3f3;
   --color-ink-muted: #8a8b8b;
   --color-accent: #3d6be2;

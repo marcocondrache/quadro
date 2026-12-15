@@ -4,7 +4,8 @@ import { Section } from "@/components/section";
 import { isAvailable, useEntityService, useHassValue } from "@/lib/hass/hooks";
 import { t } from "@/lib/i18n";
 import { cleaningSettings } from "./cleaning-settings";
-import { robotActivity, robotId } from "./robot";
+import { readNumber, robotActivity, robotId, stationProblems } from "./robot";
+import { dryingLabel } from "./station-detail";
 
 const { washMops, dryMops, emptyDust } = cleaningSettings.station;
 
@@ -29,7 +30,7 @@ export function Station() {
   }
 
   return (
-    <Section title={t({ en: "Station", it: "Stazione" })}>
+    <Section title={t({ en: "Station", it: "Stazione" })} detail={<StationStatus />}>
       <ControlBar label={t({ en: "Station", it: "Stazione" })}>
         <ControlButton
           icon={DropIcon}
@@ -57,6 +58,26 @@ export function Station() {
         />
       </ControlBar>
     </Section>
+  );
+}
+
+/** What it needs, what it is doing, or that nothing is missing. */
+function StationStatus() {
+  const problems = useHassValue(({ states }) => stationProblems(states));
+  const drying = useHassValue(({ states }) =>
+    robotActivity(states) === "drying"
+      ? dryingLabel(readNumber(states, cleaningSettings.dryingMinutesLeft))
+      : undefined,
+  );
+
+  return problems === "" ? (
+    (drying ??
+      t({
+        en: "Tanks, dust bag and detergent are in order",
+        it: "Serbatoi, sacchetto e detersivo sono in ordine",
+      }))
+  ) : (
+    <span className="whitespace-pre-line text-danger">{problems}</span>
   );
 }
 

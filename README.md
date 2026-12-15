@@ -108,7 +108,9 @@ house; what is left empty is left out of the pages:
 - `src/features/cleaning/cleaning-settings.ts`: the entities of the robot, as the
   [Dreame integration](https://github.com/Tasshack/dreame-vacuum) names them, with
   the names of its floors, rooms, programs and errors. The rooms themselves come
-  from the robot's map.
+  from the robot's map, with a camera for the saved map of each floor. The plan
+  always shows, but its doors and the way the robot went are read over HTTP, so
+  they need quadro's origin in `cors_allowed_origins`.
 - `src/features/schedules/schedules-settings.ts`: the automations of "Schedules",
   by subject. While none is listed, the page shows every automation.
 
