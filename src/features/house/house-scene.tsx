@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 import { ForegroundWeather } from "@/features/weather/foreground-weather";
 import { Sky } from "@/features/weather/sky";
 import { skyAt } from "@/features/weather/sky-position";
@@ -98,16 +98,24 @@ function HouseImages({ dayImage, nightImage, daylight }: HouseImagesProps) {
   }
 
   return (
-    <div className="absolute inset-0 transition-opacity duration-300 ease-out starting:opacity-0">
-      {daylight < 1 && <img src={nightImage} alt="" className="absolute inset-0 size-full" />}
-      {daylight > 0 && (
-        <img
-          src={dayImage}
-          alt=""
-          className="absolute inset-0 size-full"
-          style={{ opacity: daylight }}
-        />
-      )}
-    </div>
+    <>
+      {daylight < 1 && <HouseImage src={nightImage} opacity={1} />}
+      {daylight > 0 && <HouseImage src={dayImage} opacity={daylight} />}
+    </>
+  );
+}
+
+/** Fades in once it has loaded: any sooner, the fade would be over before there is a house to see. */
+function HouseImage({ src, opacity }: { src: string; opacity: number }) {
+  const [loaded, setLoaded] = useState(false);
+
+  return (
+    <img
+      src={src}
+      alt=""
+      onLoad={() => setLoaded(true)}
+      className="absolute inset-0 size-full transition-opacity duration-300 ease-out"
+      style={{ opacity: loaded ? opacity : 0 }}
+    />
   );
 }
