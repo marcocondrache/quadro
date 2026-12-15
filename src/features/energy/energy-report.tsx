@@ -6,13 +6,13 @@ import { formatDecimal } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { EnergyBreakdown } from "./energy-breakdown";
 import { EnergyChart } from "./energy-chart";
+import { EnergyCost } from "./energy-cost";
 import { EnergyDevices } from "./energy-devices";
 import type { EnergyNode } from "./energy-entities";
 import { formatSlot, formatWholeKwh } from "./energy-format";
 import { useEnergyHistory, type EnergyPeriod } from "./energy-history";
 import { energyNodes } from "./energy-nodes";
 import type { EnergyPaths } from "./energy-paths";
-import { EnergySavings } from "./energy-savings";
 import { energySubjects, sidesOf, sideTotal, type EnergySide } from "./energy-subjects";
 import { describeTomorrow, useSolarForecast, type SolarForecast } from "./solar-forecast";
 
@@ -117,13 +117,9 @@ export function EnergyReport() {
         ))}
       </div>
 
-      <EnergyDevices
-        usage={history?.devices}
-        periodStart={slots[0]?.start}
-        period={periodTitle(period)}
-      />
+      <EnergyDevices usage={history?.devices} periodStart={slots[0]?.start} />
 
-      <EnergySavings totals={history?.totals} period={periodTitle(period)} />
+      <EnergyCost totals={history?.totals} />
     </div>
   );
 }

@@ -112,8 +112,8 @@ house; what is left empty is left out of the pages:
   by subject. While none is listed, the page shows every automation.
 
 Two parts of the energy page come from Home Assistant's Energy dashboard rather
-than from quadro: "Savings" appears once a grid price is set on the grid, and
-"Forecast" and Weather's "Sun" once a solar forecast is set on the panels.
+than from quadro: "Cost and savings" appears once a grid price is set on the
+grid, and "Forecast" and Weather's "Sun" once a solar forecast is set on the panels.
 
 ## Deployment
 

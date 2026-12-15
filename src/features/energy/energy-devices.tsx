@@ -24,8 +24,6 @@ interface EnergyDevicesProps {
   usage: DeviceUsage | undefined;
   /** When the period starts, to tell when the devices were measured for less of it. */
   periodStart: number | undefined;
-  /** The name of the period, as "Last 7 days". */
-  period: string;
 }
 
 /**
@@ -33,7 +31,7 @@ interface EnergyDevicesProps {
  * circuits and devices of the Energy dashboard, the most used first, each with what
  * it counts too, and what none of them measured.
  */
-export function EnergyDevices({ usage, periodStart, period }: EnergyDevicesProps) {
+export function EnergyDevices({ usage, periodStart }: EnergyDevicesProps) {
   const devices = useEnergyPreferences()?.device_consumption;
   if (!devices?.length) {
     return null;
@@ -53,9 +51,8 @@ export function EnergyDevices({ usage, periodStart, period }: EnergyDevicesProps
       divided
       title={t({ en: "Consumption", it: "Consumi" })}
       detail={
-        measuredSince === undefined
-          ? period
-          : t({ en: `Since ${formatDay(measuredSince)}`, it: `Dal ${formatDay(measuredSince)}` })
+        measuredSince !== undefined &&
+        t({ en: `Since ${formatDay(measuredSince)}`, it: `Dal ${formatDay(measuredSince)}` })
       }
     >
       {/* Side by side, the circuits run down one column and then the other. */}
