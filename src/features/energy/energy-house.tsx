@@ -4,6 +4,7 @@ import nightHouse from "@/assets/energy-house-night.webp";
 import { HouseScene, type Frames } from "@/features/house/house-scene";
 import { useEntity } from "@/lib/hass/hooks";
 import { usePower } from "@/lib/hass/power";
+import { BatteryLights } from "./battery-lights";
 import { EnergyCable } from "./energy-cable";
 import { EnergyCallout } from "./energy-callout";
 import { useEnergyEntities, type EnergyNode } from "./energy-entities";
@@ -27,6 +28,8 @@ export function EnergyHouse() {
     home: usePower(entities.home),
   };
   const flows = energyFlows(power);
+  // Not a number while the sensor is missing or unavailable.
+  const charge = Number.parseFloat(level ?? "");
 
   return (
     <HouseScene
@@ -36,6 +39,7 @@ export function EnergyHouse() {
       frames={frames}
       lines={
         <>
+          {!Number.isNaN(charge) && <BatteryLights level={charge} flow={flows.battery} />}
           {nodes.map((node) => (
             <EnergyCable key={node} node={node} flow={flows[node]} />
           ))}

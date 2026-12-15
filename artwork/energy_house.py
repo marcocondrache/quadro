@@ -49,6 +49,8 @@ CABLE_RADIUS = 0.055
 UPPER, LOWER = 1.54, 1.32
 BATTERY_END, HOUSE_ENTRY = 2.85, 7.28
 BATTERY_FACE, INVERTER_FACE = -0.35, -0.20
+BATTERIES = (0.95, 1.95)
+CHARGE_HEIGHT, CHARGE_DEPTH = (0.17, 1.51), (-0.21, -0.15)
 
 
 def rail(x, height):
@@ -108,11 +110,11 @@ def build_inverter(front, mats):
 
 
 def build_batteries(front, mats):
-    for x in (0.95, 1.95):
+    for x in BATTERIES:
         width = (x, x + 0.90)
         front.part("Battery chassis", width, (0.06, 1.62), (-0.26, 0), mats["frame"], 0.045)
         front.part("Battery cover", width, (0.06, 1.62), (BATTERY_FACE, -0.24), mats["device"], 0.045)
-        front.part("Battery light", (x - 0.006, x), (0.17, 1.51), (-0.21, -0.15), mats["charge"])
+        front.part("Battery light", (x - 0.006, x), CHARGE_HEIGHT, CHARGE_DEPTH, mats["charge"])
 
 
 def cable_material():
@@ -149,6 +151,14 @@ def visible_cables():
     return cables
 
 
+def battery_lights():
+    """The middle of the light on the side of each battery, from its bottom to its top."""
+    # The cover of the battery before it hides the back half of the second light.
+    front, back = CHARGE_DEPTH
+    depth = front + (back - front) / 4
+    return [[(x, depth, height) for height in CHARGE_HEIGHT] for x in BATTERIES]
+
+
 def build_scene(moment):
     reset_scene()
     mats = house_materials(moment)
@@ -170,4 +180,5 @@ if __name__ == "__main__":
         cableWidth=layout.width_at(2 * CABLE_RADIUS, VIEWS[args.view]),
         devices={name: layout.project(point) for name, point in DEVICES.items()},
         cables={name: layout.paths(conduits) for name, conduits in visible_cables().items()},
+        batteryLights=layout.paths(battery_lights()),
     )
