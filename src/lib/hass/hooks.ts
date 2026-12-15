@@ -1,7 +1,7 @@
 import { callService, type HassEntity } from "home-assistant-js-websocket";
 import { useSyncExternalStore } from "react";
 import { useHassStore } from "./context";
-import type { HassState } from "./store";
+import { noStates, type HassState } from "./store";
 
 /**
  * Reads a value from the store and re-renders only when it changes.
@@ -16,6 +16,11 @@ export function useHassValue<T>(read: (state: HassState) => T): T {
 /** Unchanged entities keep their object identity, so this re-renders only for `entityId`. */
 export function useEntity(entityId: string): HassEntity | undefined {
   return useHassValue((state) => state.states[entityId]);
+}
+
+/** Tells an entity that is missing from one that Home Assistant has not sent yet. */
+export function useStatesArrived(): boolean {
+  return useHassValue(({ states }) => states !== noStates);
 }
 
 /** Calls a service on some entities. Resolves to false when it fails. */

@@ -5,6 +5,9 @@ export interface HassState {
   states: HassEntities;
 }
 
+/** What the store holds until Home Assistant sends its entities, right after connecting. */
+export const noStates: HassEntities = {};
+
 /**
  * Holds the latest Home Assistant state outside React. Home Assistant pushes
  * state changes many times a second, so components subscribe to the slice they
@@ -14,7 +17,7 @@ export class HassStore extends Observable<HassState> {
   readonly connection: Connection;
 
   constructor(connection: Connection) {
-    super({ states: {} });
+    super({ states: noStates });
     this.connection = connection;
   }
 
