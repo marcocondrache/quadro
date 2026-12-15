@@ -9,14 +9,14 @@ import { LanguageSetting } from "./language-setting";
 import { SignOutDialog } from "./sign-out-dialog";
 import { pushTransition } from "@/layout/page-transition";
 
-const rowClass = "min-h-16 w-full px-5 py-2";
+const rowClass = "min-h-16 w-full px-3 py-2";
 
 export function SettingsList() {
   const address = useHassUrl();
   const [signingOut, setSigningOut] = useState(false);
 
   return (
-    <div className="-mx-5">
+    <div className="-mx-3">
       <ul className="space-y-2">
         <li>
           <Row
@@ -29,7 +29,7 @@ export function SettingsList() {
           />
         </li>
         <li>
-          <LanguageSetting className="px-5 py-2" />
+          <LanguageSetting className="px-3 py-2" />
         </li>
         {address && (
           <li>
@@ -45,7 +45,7 @@ export function SettingsList() {
           </li>
         )}
       </ul>
-      <Separator className="mx-5 my-4 w-auto" />
+      <Separator className="mx-3 my-4 w-auto" />
       <Row
         onClick={() => setSigningOut(true)}
         className={`${rowClass} text-danger`}

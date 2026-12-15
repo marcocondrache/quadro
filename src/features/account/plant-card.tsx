@@ -14,7 +14,7 @@ interface PlantCardProps {
 /** An outlined card for one plant of the house, like a product in the Tesla app. */
 export function PlantCard({ name, model, readings }: PlantCardProps) {
   return (
-    <article className="h-full rounded-md border-2 border-line p-5 wrap-anywhere">
+    <article className="h-full rounded-md border-2 border-line px-2.5 py-5 wrap-anywhere md:px-5">
       <div className="flex items-baseline justify-between gap-4">
         <h3 className="m-0 text-subtitle">{name}</h3>
         {model && <span className="text-right text-detail text-ink-muted">{model}</span>}

@@ -28,7 +28,7 @@ function PlayerCard({ player }: { player: MediaPlayer }) {
   return (
     <section
       aria-label={t({ en: "Now playing", it: "In riproduzione" })}
-      className="relative flex items-center gap-4 overflow-hidden rounded-md bg-raised py-3 pr-2 pl-4"
+      className="relative -mx-3 flex items-center gap-4 overflow-hidden rounded-md bg-raised py-3 pr-2 pl-3 md:mx-0 md:pl-4"
     >
       <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-elevated">
         {picture ? (

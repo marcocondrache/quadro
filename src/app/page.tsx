@@ -27,7 +27,7 @@ export default function OverviewPage() {
       {/* No heading, as Tesla shows none above its charging card. Empty, it takes no space. */}
       <section
         aria-label={t({ en: "Now", it: "Adesso" })}
-        className="-mx-5 mt-4 flex flex-col gap-3 empty:hidden md:mx-0"
+        className="mt-4 flex flex-col gap-3 empty:hidden"
       >
         <NowPlayingCard />
         <RobotCard onlyWhileWorking />
@@ -51,7 +51,7 @@ export default function OverviewPage() {
           </Tile>
         </div>
       ) : (
-        <div className="-mx-5 mt-2">
+        <div className="-mx-3 mt-2">
           <OverviewNav />
         </div>
       )}

@@ -13,7 +13,7 @@ export default function CleaningPage() {
   return (
     <PageTransition>
       <PageHeader title={t({ en: "Cleaning", it: "Pulizie" })} status={<CleaningStatus />} />
-      <RobotCard className="-mx-5 mt-6 md:mx-0" />
+      <RobotCard className="mt-6" />
       <FanSpeed />
       <RoomSwitches />
       <Maintenance />

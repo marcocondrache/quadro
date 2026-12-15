@@ -27,7 +27,7 @@ export function ZoneControls({ entityId }: { entityId: string }) {
           t({ en: `Inside ${formatDegrees(current)}`, it: `Interno ${formatDegrees(current)}` })}
       </p>
       {/* The sides have the same width, so the setpoint stays in the middle without them. */}
-      <div className="-mx-3 mt-3 grid min-h-16 grid-cols-[3.5rem_1fr_3.5rem] items-center">
+      <div className="mt-3 grid min-h-16 grid-cols-[3.5rem_1fr_3.5rem] items-center md:-mx-3">
         <div>
           {modes.includes("heat") && modes.includes("off") && (
             <PowerButton entityId={entityId} on={!off} />

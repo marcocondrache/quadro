@@ -65,7 +65,7 @@ function Day({ day, week, name, current }: DayProps) {
   const { templow: low, temperature: high } = day;
 
   return (
-    <li className="grid grid-cols-[2.75rem_1.5rem_2.25rem_2.5rem_1fr_2.5rem] items-center gap-3 py-3 text-subtitle tabular-nums">
+    <li className="grid grid-cols-[3.25rem_1.5rem_2.25rem_2.5rem_1fr_2.5rem] items-center gap-3 py-3 text-subtitle tabular-nums">
       <span>{name}</span>
       <ConditionGlyph condition={day.condition} />
       <Chance percent={day.precipitation_probability} />

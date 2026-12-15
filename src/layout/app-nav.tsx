@@ -75,7 +75,7 @@ function PageRows() {
       <WeatherRow />
       <SchedulesRow />
       <li role="presentation">
-        <Separator className="mx-5 my-2 w-auto md:mx-7" />
+        <Separator className="mx-3 my-2 w-auto md:mx-7" />
       </li>
       <NavRow href="/settings" icon={GearIcon} title={t({ en: "Settings", it: "Impostazioni" })} />
     </>
@@ -197,7 +197,7 @@ function NavRow({ href, exact = false, icon: RowIcon, title, detail }: NavRowPro
       <Row
         render={<Link href={href} transitionTypes={pushTransition} />}
         aria-current={current ? "page" : undefined}
-        className="min-h-16 w-full px-5 py-2 md:px-7 aria-[current=page]:bg-raised"
+        className="min-h-16 w-full px-3 py-2 md:px-7 aria-[current=page]:bg-raised"
         icon={
           <RowIcon
             weight="fill"

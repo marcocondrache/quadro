@@ -16,7 +16,7 @@ export function HomePlants() {
 
   return (
     <Section title={t({ en: "My systems", it: "I miei impianti" })} className="mt-8">
-      <ul className="mt-4 grid gap-4 @2xl:grid-cols-2">
+      <ul className="-mx-3 mt-4 grid gap-4 md:mx-0 @2xl:grid-cols-2">
         {energy.map(({ device }) => (
           <DeviceCard key={device.id} device={device} />
         ))}

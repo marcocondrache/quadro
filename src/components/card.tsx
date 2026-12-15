@@ -12,15 +12,18 @@ interface CardProps {
   children: ReactNode;
 }
 
-/** A raised surface, like the charging card of the Tesla app. */
+/**
+ * A raised surface, like the charging card of the Tesla app. On phones it reaches past
+ * the content by its own padding, so its text lines up with the text around it.
+ */
 export function Card({ label, labelledBy, actions, className = "", children }: CardProps) {
   return (
     <section
       aria-label={label}
       aria-labelledby={labelledBy}
-      className={`overflow-hidden rounded-md bg-raised ${className}`}
+      className={`-mx-3 overflow-hidden rounded-md bg-raised md:mx-0 ${className}`}
     >
-      <div className="px-5 py-4">{children}</div>
+      <div className="px-3 py-4 md:px-5">{children}</div>
       {actions}
     </section>
   );
