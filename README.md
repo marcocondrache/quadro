@@ -105,9 +105,10 @@ house; what is left empty is left out of the pages:
 - `src/features/media/media-settings.ts`: the TVs and speakers, the apps that
   play on each, their remotes and Spotify's names for them, and the favorites.
   While it lists no players, every `media_player` is a player of its own.
-- `src/features/cleaning/cleaning-settings.ts`: the robot's battery, room, error
-  and consumable sensors, the rooms to choose from, and names for its speeds and
-  errors.
+- `src/features/cleaning/cleaning-settings.ts`: the entities of the robot, as the
+  [Dreame integration](https://github.com/Tasshack/dreame-vacuum) names them, with
+  the names of its floors, rooms, programs and errors. The rooms themselves come
+  from the robot's map.
 - `src/features/schedules/schedules-settings.ts`: the automations of "Schedules",
   by subject. While none is listed, the page shows every automation.
 

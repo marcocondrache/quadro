@@ -1,41 +1,87 @@
 import { formatNumber } from "@ui-sdk/core/number";
-import { callService, type HassEntities, type HassEntity } from "home-assistant-js-websocket";
+import type { HassEntities, HassEntity } from "home-assistant-js-websocket";
 import { controlsSettings } from "@/features/controls/controls-settings";
-import { formatWhole, joinDetails } from "@/lib/format";
-import { useConnection, useHassValue } from "@/lib/hass/hooks";
+import { formatMinutes, formatWhole, joinDetails } from "@/lib/format";
+import { isAvailable, useHassValue } from "@/lib/hass/hooks";
 import { formatLocale } from "@/lib/i18n";
 import { cleaningSettings } from "./cleaning-settings";
-import { stateLabels } from "./robot-labels";
+import { activityLabels, phaseLabels } from "./robot-labels";
+import { roomLabel } from "./rooms";
 
 export const robotId = controlsSettings.robot;
 
-/** `VacuumEntityFeature.CLEAN_AREA` of Home Assistant. */
-const cleanAreaFeature = 16384;
+const phases = ["docked", "idle", "cleaning", "returning", "paused", "error"] as const;
 
-export function supportsRoomCleaning(robot: HassEntity | undefined): boolean {
-  return ((robot?.attributes.supported_features ?? 0) & cleanAreaFeature) !== 0;
+export type RobotPhase = (typeof phases)[number];
+
+/**
+ * Where the robot is in its job, or undefined when it doesn't answer. The state of the
+ * vacuum alone misleads: halfway through a cleaning it is "returning" or "docked" when the
+ * mops need a wash, and once done it is "cleaning" again for the last one.
+ */
+export function robotPhase(states: HassEntities): RobotPhase | undefined {
+  const robot = states[robotId];
+  if (!isAvailable(robot)) {
+    return undefined;
+  }
+  if (robot.state === "error" || robot.state === "paused") {
+    return robot.state;
+  }
+  if (hasJob(robot)) {
+    return "cleaning";
+  }
+  if (robot.state === "cleaning" && robot.attributes.started === false) {
+    return "docked";
+  }
+  return phases.find((phase) => phase === robot.state);
 }
 
-/** Calls a `vacuum` service on the robot. Resolves to false when it fails. */
-export function useRobotService() {
-  const connection = useConnection();
-
-  return (service: string, data?: object): Promise<boolean> =>
-    callService(connection, "vacuum", service, data, { entity_id: robotId }).then(
-      () => true,
-      () => false,
-    );
+/** Whether a cleaning is under way, also while it waits at the station. */
+export function hasJob(robot: HassEntity | undefined): boolean {
+  return robot?.attributes.started === true;
 }
 
-/** For example "Docked · 100%" or "Cleaning · Living room". */
+const stationActivities = new Set([
+  "washing",
+  "clean_add_water",
+  "washing_paused",
+  "auto_emptying",
+  "drying",
+  "charging",
+  "charging_completed",
+  "intelligent_recharging",
+  "smart_charging",
+]);
+
+export function robotActivity(states: HassEntities): string | undefined {
+  return readText(states, cleaningSettings.activity);
+}
+
+export function isAtStation(states: HassEntities): boolean {
+  return stationActivities.has(robotActivity(states) ?? "");
+}
+
+/** For example "Docked" or "Washing the mops". */
+export function robotLabel(states: HassEntities): string | undefined {
+  const phase = robotPhase(states);
+  if (phase === undefined) {
+    return undefined;
+  }
+  // These say more than what the robot was doing when it stopped.
+  if (phase === "paused" || phase === "error") {
+    return phaseLabels[phase];
+  }
+  return activityLabels[robotActivity(states) ?? ""] ?? phaseLabels[phase];
+}
+
+/** For example "Docked · 100%" or "Vacuuming · Living room". */
 export function useRobotDetail(): string | undefined {
   return useHassValue(({ states }) => {
-    const state = states[robotId]?.state ?? "";
-    const label = stateLabels[state];
+    const label = robotLabel(states);
     if (label === undefined) {
       return undefined;
     }
-    if (state === "cleaning") {
+    if (robotPhase(states) === "cleaning" && !isAtStation(states)) {
       return joinDetails(label, currentRoom(states));
     }
     const battery = batteryLevel(states);
@@ -44,16 +90,19 @@ export function useRobotDetail(): string | undefined {
 }
 
 export function batteryLevel(states: HassEntities): number | undefined {
-  const sensor = Number.parseFloat(states[cleaningSettings.battery]?.state ?? "");
-  if (!Number.isNaN(sensor)) {
-    return sensor;
-  }
   const attribute = states[robotId]?.attributes.battery_level;
-  return typeof attribute === "number" ? attribute : undefined;
+  return (
+    readNumber(states, cleaningSettings.battery) ??
+    (typeof attribute === "number" ? attribute : undefined)
+  );
 }
 
 export function formatPercent(percent: number): string {
   return `${formatWhole(percent)}%`;
+}
+
+export function formatArea(squareMeters: number): string {
+  return `${formatNumber(squareMeters, formatLocale)} m²`;
 }
 
 /** Where the robot is and how far it got, for example "Living room · 12 m² · 18 min". */
@@ -61,22 +110,28 @@ export function cleaningMetrics(states: HassEntities): string {
   const { cleaned_area: area, cleaning_time: minutes } = states[robotId]?.attributes ?? {};
 
   return joinDetails(
-    currentRoom(states),
-    typeof area === "number" && area > 0 ? `${formatNumber(area, formatLocale)} m²` : undefined,
-    typeof minutes === "number" && minutes > 0
-      ? `${formatNumber(minutes, formatLocale)} min`
-      : undefined,
+    isAtStation(states) ? undefined : currentRoom(states),
+    typeof area === "number" && area > 0 ? formatArea(area) : undefined,
+    typeof minutes === "number" && minutes > 0 ? formatMinutes(minutes) : undefined,
   );
 }
 
-/** What stopped the robot, when the error sensor says. */
-export function errorText(states: HassEntities): string | undefined {
-  const sensor = states[cleaningSettings.error];
-  const code = sensorText(sensor);
+/** What needs a hand, one line each: what stopped the robot, then the parts of its station. */
+export function robotProblems(states: HassEntities): string {
+  const parts = cleaningSettings.stationParts.map(
+    ({ entityId, problems }) => problems[states[entityId]?.state ?? ""],
+  );
+  const known = [errorText(states), ...parts].filter((problem) => problem !== undefined);
+  // Two sensors can report the same tank.
+  return [...new Set(known)].join("\n");
+}
+
+function errorText(states: HassEntities): string | undefined {
+  const code = readText(states, cleaningSettings.error);
   if (code === undefined || code === "no_error") {
     return undefined;
   }
-  const description = [sensor?.attributes.description]
+  const description = [states[cleaningSettings.error]?.attributes.description]
     .flat()
     .filter((part) => typeof part === "string")
     .join(" ");
@@ -84,10 +139,16 @@ export function errorText(states: HassEntities): string | undefined {
 }
 
 function currentRoom(states: HassEntities): string | undefined {
-  return sensorText(states[cleaningSettings.currentRoom]);
+  const name = readText(states, cleaningSettings.currentRoom);
+  return name === undefined ? undefined : roomLabel(name);
 }
 
-function sensorText(sensor: HassEntity | undefined): string | undefined {
-  const state = sensor?.state;
+export function readNumber(states: HassEntities, entityId: string): number | undefined {
+  const value = Number.parseFloat(states[entityId]?.state ?? "");
+  return Number.isNaN(value) ? undefined : value;
+}
+
+function readText(states: HassEntities, entityId: string): string | undefined {
+  const state = states[entityId]?.state;
   return state === "unavailable" || state === "unknown" || state === "" ? undefined : state;
 }

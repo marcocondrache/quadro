@@ -1,5 +1,5 @@
 import { formatNumber } from "@ui-sdk/core/number";
-import { formatLocale } from "@/lib/i18n";
+import { formatLocale, t } from "@/lib/i18n";
 
 const oneDecimal = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
 
@@ -17,6 +17,17 @@ export function formatKilowatts(watts: number): string {
 
 export function formatDegrees(degrees: number): string {
   return `${formatDecimal(degrees)}°`;
+}
+
+/** For example "45 min" or "2 h 30 min". */
+export function formatMinutes(minutes: number): string {
+  const whole = Math.round(minutes);
+  const hours = Math.floor(whole / 60);
+  const rest = whole % 60;
+
+  return [hours > 0 ? `${formatWhole(hours)} h` : "", rest > 0 || hours === 0 ? `${rest} min` : ""]
+    .filter((part) => part !== "")
+    .join(" ");
 }
 
 /** Puts the known details on one line, for example "Running · Water at 24°". */
@@ -41,4 +52,18 @@ export function formatWeekday(timestamp: number): string {
 /** For example "12 Dec", or "Dec 12" in the United States. */
 export function formatDay(timestamp: number): string {
   return day.format(timestamp);
+}
+
+/** "Today", "Yesterday", then the date. */
+export function formatRecentDay(timestamp: number): string {
+  const now = new Date();
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  const date = new Date(timestamp).toDateString();
+
+  if (date === now.toDateString()) {
+    return t({ en: "Today", it: "Oggi" });
+  }
+  return date === yesterday.toDateString()
+    ? t({ en: "Yesterday", it: "Ieri" })
+    : formatDay(timestamp);
 }

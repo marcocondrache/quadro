@@ -27,8 +27,13 @@ export function useStatesArrived(): boolean {
 export function useEntityService() {
   const { connection } = useHassStore();
 
-  return (domain: string, service: string, entityId: string | string[]): Promise<boolean> =>
-    callService(connection, domain, service, {}, { entity_id: entityId }).then(
+  return (
+    domain: string,
+    service: string,
+    entityId: string | string[],
+    data: object = {},
+  ): Promise<boolean> =>
+    callService(connection, domain, service, data, { entity_id: entityId }).then(
       () => true,
       () => false,
     );

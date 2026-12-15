@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { formatDay, formatTime } from "@/lib/format";
+import { formatRecentDay, formatTime } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { historyDays, useGateHistory, type GatePress } from "./gate-history";
 
@@ -37,7 +37,7 @@ export function GateHistoryList() {
 
   const days = new Map<string, GatePress[]>();
   for (const press of history) {
-    const label = dayLabel(press.time);
+    const label = formatRecentDay(press.time);
     days.set(label, [...(days.get(label) ?? []), press]);
   }
   return (
@@ -80,16 +80,4 @@ function PressRow({ gate, time, userName }: GatePress) {
       </time>
     </div>
   );
-}
-
-/** "Today", "Yesterday", then the date. */
-function dayLabel(time: number): string {
-  const now = new Date();
-  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-  const date = new Date(time).toDateString();
-
-  if (date === now.toDateString()) {
-    return t({ en: "Today", it: "Oggi" });
-  }
-  return date === yesterday.toDateString() ? t({ en: "Yesterday", it: "Ieri" }) : formatDay(time);
 }

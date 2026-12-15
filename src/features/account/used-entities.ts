@@ -40,16 +40,23 @@ const mediaEntities = mediaSettings.players.flatMap(
   ],
 );
 
+// Left out, as the robot turns them off when they don't apply, which would report them as
+// unavailable: its room, its progress, and the settings its program decides.
 const robotSensors = [
+  {
+    entityId: cleaningSettings.activity,
+    label: t({ en: "Robot activity", it: "Attività del robot" }),
+  },
   {
     entityId: cleaningSettings.battery,
     label: t({ en: "Robot battery", it: "Batteria del robot" }),
   },
-  {
-    entityId: cleaningSettings.currentRoom,
-    label: t({ en: "Robot room", it: "Stanza del robot" }),
-  },
   { entityId: cleaningSettings.error, label: t({ en: "Robot errors", it: "Errori del robot" }) },
+  { entityId: cleaningSettings.map, label: t({ en: "Robot map", it: "Mappa del robot" }) },
+  {
+    entityId: cleaningSettings.history,
+    label: t({ en: "Robot history", it: "Storico del robot" }),
+  },
   ...cleaningSettings.consumables.map(({ label, entityId }) => ({
     entityId,
     label: t({ en: `Robot ${label.toLowerCase()}`, it: `${label} del robot` }),
