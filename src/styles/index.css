@@ -32,6 +32,9 @@
   /* Inter needs a little more than 500 to match the weight of Tesla's Universal Sans. */
   --font-weight-medium: 560;
 
+  /* Starts faster than Tailwind's own. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
   --animate-tile-left: tile-left linear infinite;
   @keyframes tile-left {
     to {
@@ -164,10 +167,46 @@ a {
   :is([data-slot="button"], [data-slot="toggle"], [data-slot$="-trigger"], [data-slot$="-close"]) {
     /* With ui-sdk's own, which keeps a pending button from dimming at once. */
     transition:
-      scale 150ms ease-out,
+      scale 150ms var(--ease-out),
       filter 0s linear 0.3s;
 
     &:active:not([data-disabled]) {
+      scale: 0.96;
+    }
+  }
+
+  /* Lists and menus grow out of the button that opens them, a dialog out of its middle. ui-sdk waits for them to leave. */
+  :is(
+    [data-slot="select-content"],
+    [data-slot="menu-content"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="alert-dialog-backdrop"]
+  ) {
+    transition:
+      opacity 150ms var(--ease-out),
+      scale 150ms var(--ease-out);
+
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+    }
+  }
+
+  :is([data-slot="select-content"], [data-slot="menu-content"]) {
+    transform-origin: var(--transform-origin);
+  }
+
+  :is([data-slot="alert-dialog-content"], [data-slot="alert-dialog-backdrop"]):not(
+    [data-ending-style]
+  ) {
+    transition-duration: 200ms;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :is(
+      [data-slot="select-content"],
+      [data-slot="menu-content"],
+      [data-slot="alert-dialog-content"]
+    ):is([data-starting-style], [data-ending-style]) {
       scale: 0.96;
     }
   }
@@ -198,11 +237,11 @@ a {
 }
 
 ::view-transition-old(.page):only-child {
-  animation: page-fade-out 150ms ease-out both;
+  animation: page-fade-out 150ms var(--ease-out) both;
 }
 
 ::view-transition-new(.page):only-child {
-  animation: page-fade-in 200ms ease-out both;
+  animation: page-fade-in 200ms var(--ease-out) both;
 }
 
 /*
@@ -215,12 +254,12 @@ a {
   :root:active-view-transition-type(push) {
     &::view-transition-old(.page):only-child {
       animation:
-        page-fade-out 150ms ease-out both,
-        page-out-left 200ms ease-out both;
+        page-fade-out 150ms var(--ease-out) both,
+        page-out-left 200ms var(--ease-out) both;
     }
     &::view-transition-new(.page):only-child {
       animation:
-        page-fade-in 200ms ease-out both,
+        page-fade-in 200ms var(--ease-out) both,
         page-in-right 350ms cubic-bezier(0.2, 0, 0, 1) both;
     }
   }
@@ -228,12 +267,12 @@ a {
   :root:active-view-transition-type(pop) {
     &::view-transition-old(.page):only-child {
       animation:
-        page-fade-out 150ms ease-out both,
-        page-out-right 200ms ease-out both;
+        page-fade-out 150ms var(--ease-out) both,
+        page-out-right 200ms var(--ease-out) both;
     }
     &::view-transition-new(.page):only-child {
       animation:
-        page-fade-in 200ms ease-out both,
+        page-fade-in 200ms var(--ease-out) both,
         page-in-left 350ms cubic-bezier(0.2, 0, 0, 1) both;
     }
   }
