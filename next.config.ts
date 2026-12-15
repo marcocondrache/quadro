@@ -6,7 +6,12 @@ const config: NextConfig = {
   reactCompiler: true,
   // `next dev` would otherwise rewrite AGENTS.md.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: {
+    agentUpgrade: false,
+    // A panel stays open for hours: by default, a tap waits for the network after 5 minutes.
+    staleTimes: { static: 24 * 60 * 60 },
+    turbopackRustReactCompiler: true,
+  },
 };
 
 export default config;
