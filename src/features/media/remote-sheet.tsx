@@ -164,7 +164,7 @@ function Sources({ entityId }: { entityId: string }) {
 }
 
 function ArrowPad({ send }: { send: (command: keyof RemoteCommands) => void }) {
-  const key = "size-16 rounded-md text-ink-muted hover:bg-elevated hover:text-ink";
+  const key = "size-16 rounded-md text-ink-muted hover:text-ink";
 
   return (
     <div className="mx-auto grid w-fit grid-cols-3 grid-rows-3 place-items-center rounded-full bg-elevated/40 p-2">
@@ -184,7 +184,7 @@ function ArrowPad({ send }: { send: (command: keyof RemoteCommands) => void }) {
       </IconButton>
       <Button
         onClick={() => send("ok")}
-        className="row-start-2 size-16 rounded-full border-0 bg-elevated text-detail hover:bg-control/60"
+        className="row-start-2 size-16 rounded-full border-0 bg-elevated text-detail hover:bg-control/60 active:bg-control/60"
       >
         OK
       </Button>
@@ -248,23 +248,23 @@ function Rocker({ label, onUp, onDown }: RockerProps) {
       aria-label={label}
       className="flex flex-col items-center rounded-full bg-elevated/40 p-1"
     >
-      <IconButton
+      <Button
         aria-label={t({ en: `${label} up`, it: `${label} su` })}
         onClick={onUp}
-        className="size-12 rounded-full hover:bg-elevated"
+        className="size-12 rounded-full border-0 bg-transparent hover:bg-elevated active:bg-elevated"
       >
         <PlusIcon weight="bold" className="size-5" aria-hidden="true" />
-      </IconButton>
+      </Button>
       <span className="py-1 text-label text-ink-muted" aria-hidden="true">
         {label}
       </span>
-      <IconButton
+      <Button
         aria-label={t({ en: `${label} down`, it: `${label} giù` })}
         onClick={onDown}
-        className="size-12 rounded-full hover:bg-elevated"
+        className="size-12 rounded-full border-0 bg-transparent hover:bg-elevated active:bg-elevated"
       >
         <MinusIcon weight="bold" className="size-5" aria-hidden="true" />
-      </IconButton>
+      </Button>
     </div>
   );
 }
@@ -280,13 +280,13 @@ function RemoteKey({
 }) {
   return (
     <div className="flex flex-col items-center gap-1">
-      <IconButton
+      <Button
         aria-label={label}
         onClick={onPress}
-        className="size-14 rounded-full bg-elevated/40 hover:bg-elevated"
+        className="size-14 rounded-full border-0 bg-elevated/40 hover:bg-elevated active:bg-elevated"
       >
         {children}
-      </IconButton>
+      </Button>
       <span className="text-label text-ink-muted" aria-hidden="true">
         {label}
       </span>
