@@ -164,14 +164,24 @@ a {
 
 /* Every button gives a little under the finger. Rows and the actions along a card's edge light up instead, with `active:scale-none`. */
 @layer components {
-  :is([data-slot="button"], [data-slot="toggle"], [data-slot$="-trigger"], [data-slot$="-close"]) {
+  :is(
+    [data-slot="button"],
+    [data-slot="toggle"],
+    [data-slot$="-trigger"],
+    [data-slot$="-close"],
+    [data-slot="number-input-decrement"],
+    [data-slot="number-input-increment"]
+  ) {
     /* With ui-sdk's own, which keeps a pending button from dimming at once. */
     transition:
       scale 150ms var(--ease-out),
+      background-color 150ms ease,
       filter 0s linear 0.3s;
 
     &:active:not([data-disabled]) {
       scale: 0.96;
+      /* Lights up at once, and fades once released. */
+      transition-duration: 150ms, 0s, 0s;
     }
   }
 

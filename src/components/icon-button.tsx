@@ -10,7 +10,7 @@ export function IconButton({ className = "", ...props }: IconButtonProps) {
   return (
     <Button
       {...props}
-      className={`size-11 rounded-lg border-0 bg-transparent hover:bg-raised ${className}`}
+      className={`size-11 rounded-lg border-0 bg-transparent hover:bg-ink/5 active:bg-ink/10 ${className}`}
     />
   );
 }

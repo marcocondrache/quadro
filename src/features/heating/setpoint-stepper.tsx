@@ -23,7 +23,7 @@ const format: Intl.NumberFormatOptions = {
 };
 
 const caretClass =
-  "flex h-11 w-9 shrink-0 items-center justify-center rounded-md border-0 bg-transparent p-0 text-ink-muted hover:bg-ink/5 hover:text-ink";
+  "flex h-11 w-9 shrink-0 items-center justify-center rounded-md border-0 bg-transparent p-0 text-ink-muted hover:bg-ink/5 hover:text-ink active:bg-ink/10 active:text-ink";
 
 interface SetpointStepperProps {
   entityId: string;
