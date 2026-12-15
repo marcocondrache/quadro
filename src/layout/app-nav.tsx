@@ -133,8 +133,8 @@ function CleaningRow() {
 }
 
 /**
- * One `recorder/statistic_during_period` per solar meter, rather than the day's
- * history the overview's "Today" tile reads: this row is on every page.
+ * One `recorder/statistic_during_period` per solar meter, rather than the day of
+ * every meter the overview's "Today" tile reads: this row is on every page.
  */
 function EnergyRow() {
   const kwh = useSolarToday();

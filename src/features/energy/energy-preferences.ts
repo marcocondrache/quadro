@@ -62,7 +62,8 @@ const longestRetryDelay = 30_000;
 /**
  * Fetches the preferences while anything is subscribed: again after a failure,
  * with a growing delay, and after the websocket reconnects. The last answer stays
- * while a newer one is on its way or failing.
+ * while a newer one is on its way or failing, and when the newer one says the same:
+ * what was fetched for it is kept by its identity.
  */
 class PreferencesStore extends Observable<EnergyPreferences | undefined> {
   readonly #connection: Connection;
@@ -102,7 +103,9 @@ class PreferencesStore extends Observable<EnergyPreferences | undefined> {
       const preferences = await this.#connection.sendMessagePromise<EnergyPreferences>({
         type: "energy/get_prefs",
       });
-      this.publish(preferences);
+      if (JSON.stringify(preferences) !== JSON.stringify(this.read())) {
+        this.publish(preferences);
+      }
     } catch (error) {
       console.error("Could not read the energy configuration", error);
       this.#scheduleRetry();

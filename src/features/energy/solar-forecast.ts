@@ -60,7 +60,7 @@ async function fetchForecast(connection: Connection, entries: string[]): Promise
 
 const noForecast = new Observable<SolarForecast | undefined>(undefined);
 
-// Keyed by the preferences, so new ones bring a new forecast, as after a reconnect.
+// Keyed by the preferences, so new ones bring a new forecast.
 const stores = new WeakMap<EnergyPreferences, Polled<SolarForecast>>();
 
 function forecastOf(
@@ -73,7 +73,7 @@ function forecastOf(
   }
   const store =
     stores.get(preferences) ??
-    new Polled(() => fetchForecast(connection, entries), forecastInterval);
+    new Polled(connection, () => fetchForecast(connection, entries), forecastInterval);
   stores.set(preferences, store);
   return store;
 }

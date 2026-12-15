@@ -1,4 +1,4 @@
-import { useEnergyHistory } from "./energy-history";
+import { useTotalsToday } from "./energy-history";
 import { energySubjects, selfSufficientPaths, shareOf, sideTotal } from "./energy-subjects";
 
 export interface EnergyToday {
@@ -11,12 +11,9 @@ export interface EnergyToday {
 
 const { solar, home } = energySubjects;
 
-/**
- * Today's totals, from the same history as the day on the energy page: while both
- * are on screen, they share its requests. Undefined until it arrives.
- */
+/** Today's totals, as the day on the energy page has them. Undefined until they arrive. */
 export function useEnergyToday(): EnergyToday | undefined {
-  const totals = useEnergyHistory("day")?.totals;
+  const totals = useTotalsToday();
   if (!totals) {
     return undefined;
   }

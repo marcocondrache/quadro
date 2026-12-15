@@ -74,7 +74,7 @@ function useCurrency(): string | undefined {
   const connection = useConnection();
   const store =
     currencies.get(connection) ??
-    new Polled(() => getConfig(connection).then(({ currency }) => currency), hour);
+    new Polled(connection, () => getConfig(connection).then(({ currency }) => currency), hour);
   currencies.set(connection, store);
   return useObservable(store);
 }

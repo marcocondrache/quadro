@@ -35,14 +35,14 @@ async function fetchSolarToday(
 
 type SolarToday = Polled<number | undefined>;
 
-// Keyed by the preferences, so new ones bring a new total, as after a reconnect.
+// Keyed by the preferences, so new ones bring a new total.
 const stores = new WeakMap<EnergyPreferences, SolarToday>();
 
 function solarTodayOf(connection: Connection, preferences: EnergyPreferences): SolarToday {
   const statisticIds = statisticsOf(preferences, "solar", "stat_energy_from");
   const store =
     stores.get(preferences) ??
-    new Polled(() => fetchSolarToday(connection, statisticIds), statisticsInterval);
+    new Polled(connection, () => fetchSolarToday(connection, statisticIds), statisticsInterval);
   stores.set(preferences, store);
   return store;
 }
