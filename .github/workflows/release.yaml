@@ -12,6 +12,7 @@ on:
       - "postcss.config.mjs"
       - "tsconfig.json"
       - "deploy/**"
+      - "wrangler.jsonc"
       - "public/**"
       - "Dockerfile"
       - ".github/workflows/release.yaml"
@@ -65,3 +66,38 @@ jobs:
         with:
           version: ${{ needs.semantic-release.outputs.version }}
           gh-token: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy-cloudflare:
+    name: deploy
+    needs: semantic-release
+    if: needs.semantic-release.outputs.version != ''
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    concurrency:
+      group: deploy-cloudflare
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Build
+        env:
+          # The service worker keeps a cache per version: without one, no device would see a new release.
+          NEXT_PUBLIC_VERSION: ${{ needs.semantic-release.outputs.version }}
+        run: mise run build
+      - name: Set the address of Home Assistant
+        if: vars.HASS_URL != ''
+        env:
+          HASS_URL: ${{ vars.HASS_URL }}
+        run: |
+          jq -n '{ hassUrl: env.HASS_URL }' > out/config.json
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bunx wrangler deploy

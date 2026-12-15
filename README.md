@@ -121,8 +121,9 @@ grid, and "Forecast" and Weather's "Sun" once a solar forecast is set on the pan
 ## Deployment
 
 `mise run build` exports the app as static files to `out/`: one HTML file per
-page, and the scripts, styles and images under `/_next/static`. Releases publish
-`ghcr.io/marcocondrache/quadro`: nginx serving them on port 8080. Everything under
+page, and the scripts, styles and images under `/_next/static`. Releases deploy them
+to Cloudflare, as `wrangler.jsonc` says, and publish `ghcr.io/marcocondrache/quadro`:
+nginx serving the same files on port 8080. Everything under
 `/_next/static` is content-hashed and cached for good; the pages are revalidated
 on every load, so a new release shows up on the next one. An app left open on
 the home screen looks for a release whenever it comes back to the front, and
@@ -141,3 +142,7 @@ docker run -p 8080:8080 \
   -v ./config.json:/usr/share/nginx/html/config.json:ro \
   ghcr.io/marcocondrache/quadro
 ```
+
+On Cloudflare the same file comes from the `HASS_URL` variable of the repository.
+The deployment needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets,
+and a token that can edit Workers and the routes of the domain.
